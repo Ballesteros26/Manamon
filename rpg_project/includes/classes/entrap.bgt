@@ -1,0 +1,25 @@
+// includes/classes/entrap.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class entrap : ability {
+
+    entrap() {
+        super();
+    }
+
+    void reset()
+    {
+        string local_3;
+        ability::reset();
+        this.type = 9;
+        this.runs = 14;
+        this.set_name("Entrap");
+        this.description = "While the Manamon is on the field, the opposing Manamon can neither flee nor substitute for another Manamon.";
+        local_3 = (("of %possessive_ownername% " + this.name) + " ability.");
+        this.add_text(local_3, -1);
+        this.prevent_foes_escaping = true;
+    }
+
+}

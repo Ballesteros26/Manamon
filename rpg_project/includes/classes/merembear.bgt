@@ -1,0 +1,45 @@
+// includes/classes/merembear.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class merembear : character {
+
+    merembear() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_4;
+        character::reset();
+        this.set_type(78);
+        local_3 = string("");
+        local_4 = string("");
+        this.set_name("Merembear", false, local_4, local_3);
+        this.set_initial_stats(61.0, 100.0, 83.0, 80.0, 73.0, 66.0, 0.0);
+        this.base_experience = 151.0;
+        this.base_gold = 24.0;
+        this.add_elements(1, -1);
+        this.set_description("A menacing orange furred bear. The females usually have sharper claws than the males, and the males tend to have larger sharper teeth. The males also tend to have more fat on their bodies than the females. Bright red stripes crisscross the male's back, where as a series of dark red stripes lay across the female's back. Both have prominant noses, and red hot ash will usually fly from it when they sneeze.");
+        local_4 = (((((((this.name + " is the best friend a vulnerable human ever had. A fierce sense of loyalty, plus an extreme aptitude for combat make it a force to be feared. Feral ") + this.name) + " protect their children from the day they are born. Neighbor ") + this.name) + " will hunt food for the new parent ") + this.name) + " until the cub is ready to defend itself.");
+        this.set_manapedia_entry(local_4);
+        this.set_rareness(50);
+        this.set_height(3.38);
+        this.set_weight(154.44);
+        this.add_ability(15);
+        this.add_skill(1, 1);
+        this.add_skill(132, 3);
+        this.add_skill(112, 9);
+        this.add_skill(37, 13);
+        this.add_skill(58, 18);
+        this.add_skill(4, 23);
+        this.add_skill(196, 32);
+        this.add_skill(94, 36);
+        this.add_skill(119, 42);
+        this.add_skill(35, 47);
+    }
+
+}

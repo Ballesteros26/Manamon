@@ -1,0 +1,62 @@
+// includes/classes/scorch.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class scorch : status {
+
+    scorch() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        status::reset();
+        this.type = 3;
+        local_3 = "scorch";
+        this.set_name(local_3);
+        this.runs = 6;
+        this.significant_status = true;
+        this.persistent = true;
+        this.status_message = "scorched";
+    }
+
+    bool act(character@[]@ arg0, character@[]@ arg1, character@ arg2 = null)
+    {
+        int local_1;
+        string local_11;
+        sound@ local_16;
+        string local_15;
+        local_1 = int(percentage(this.owner.stat[0].base, 15.0));
+        if (local_1 < 1) {
+            local_1 = 1;
+        }
+        local_11 = string("");
+        @local_16 = play_se("scorch", true, 0.0, 0, local_11, false);
+        this.owner.hurt(local_1, null, false, 1.0);
+        local_15 = (((this.owner.display_name + " suffered ") + local_1) + " damage from its scorched body.");
+        battle_message(local_15, false);
+        return false;
+    }
+
+    void speak_infect_text()
+    {
+        string local_5;
+        local_5 = (this.owner.display_name + " has been scorched!");
+        battle_message(local_5, false);
+    }
+
+    bool can_infect(character@ arg0)
+    {
+        if (!status::can_infect(arg0)) {
+            return false;
+        }
+        if (arg0.has_element(1)) {
+            return false;
+        }
+        return true;
+    }
+
+}

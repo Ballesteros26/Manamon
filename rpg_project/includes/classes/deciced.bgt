@@ -1,0 +1,48 @@
+// includes/classes/deciced.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class deciced : character {
+
+    deciced() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_4;
+        string local_5;
+        character::reset();
+        this.set_type(85);
+        local_3 = string("");
+        local_4 = string("");
+        this.set_name("Deciced", false, local_4, local_3);
+        this.set_initial_stats(60.0, 105.0, 100.0, 70.0, 67.0, 80.0, 0.0);
+        this.base_experience = 145.0;
+        this.base_gold = 30.0;
+        this.add_elements(12, -1);
+        this.add_elements(11, -1);
+        local_5 = (this.name + " is a dark blue fish with dark brown fins. It always carries a small chunk of ice on its back, jutting out slightly over its head. The ice is in the shape of a heart, its middle splintered and broken. Its blue haunting eyes are always vacantly staring out of a flabby over large head. Spikes grow, usually unseen, on its underbelly.");
+        this.set_description(local_5);
+        local_5 = (((((this.name + " is more feared by swimming humans than even sharks. ") + this.name) + " are said to transform from Burgan when its tamer is cruel or filled with hate. ") + get_possessive(this.name)) + " nests eerily resemble coffins.");
+        this.set_manapedia_entry(local_5);
+        this.set_rareness(60);
+        this.set_height(2.77);
+        this.set_weight(7.9);
+        this.add_ability(16);
+        this.add_skill(104, 1);
+        this.add_skill(28, 5);
+        this.add_skill(6, 10);
+        this.add_skill(39, 16);
+        this.add_skill(158, 22);
+        this.add_skill(32, 29);
+        this.add_skill(159, 37);
+        this.add_skill(78, 43);
+        this.add_skill(149, 51);
+        this.add_skill(178, 56);
+    }
+
+}

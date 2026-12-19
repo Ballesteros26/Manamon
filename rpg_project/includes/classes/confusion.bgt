@@ -1,0 +1,81 @@
+// includes/classes/confusion.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class confusion : status {
+
+    confusion() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        status::reset();
+        this.type = 6;
+        local_3 = "Confusion";
+        this.set_name(local_3);
+        this.runs = 7;
+        this.persistent = false;
+        this.priority = 6;
+        this.run_if_cannot_attack = false;
+        this.status_message = "confused";
+    }
+
+    bool act(character@[]@ arg0, character@[]@ arg1, character@ arg2 = null)
+    {
+        string local_7;
+        sound@ local_10;
+        character@ local_13;
+        string local_9;
+        if (this.standard_status_handler()) {
+            return true;
+        }
+        local_7 = (this.owner.display_name + " is confused!");
+        speak(local_7, false, true, true);
+        local_7 = string("");
+        @local_10 = play_se("confusion", true, float(this.owner.voice_pan), 0, local_7, false);
+        wait_for_voice(false);
+        if (random(1, 100) < 50) {
+            return false;
+        }
+        @local_13 = this.owner;
+        local_9 = (((this.owner.display_name + " attacked itself, dealing ") + do_confusion_damage(local_13)) + " damage!");
+        battle_message(local_9, false);
+        fight.move.action = 1;
+        return false;
+    }
+
+    void infect()
+    {
+        this.length = random(1, 5);
+        status::infect();
+    }
+
+    void speak_infect_text()
+    {
+        string local_5;
+        local_5 = (this.owner.display_name + " has been confused!");
+        battle_message(local_5, false);
+    }
+
+    void uninfect()
+    {
+        status::uninfect();
+    }
+
+    void speak_uninfect_text()
+    {
+        string local_5;
+        local_5 = (this.owner.display_name + " is no longer confused!");
+        battle_message(local_5, false);
+    }
+
+    bool is_primary_status()
+    {
+        return true;
+    }
+
+}

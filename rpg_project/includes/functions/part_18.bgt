@@ -1,0 +1,1165 @@
+// includes/functions/part_18.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+void launch_manapedia()
+{
+    character@[]@ local_15;
+    string local_5;
+    sound@ local_10;
+    string local_11;
+    int local_12;
+    manapedia_sort_object@ local_16;
+    manapedia_filter_node@ local_17;
+    int __nvgt_ret_78;
+    character@[]@ local_18;
+    character@[]@ local_13;
+    manapedia_filter_node@ local_1;
+    int local_20;
+    manapedia_sort_object@ local_2;
+    local_5 = string("");
+    @local_10 = play_se("manapedia/start", true, 0.0, 0, local_5, false);
+    local_11 = "Welcome to the Manapedia. Press S to check how many manamon you've seen, G to see how many you've caught, F to filter Manamon, and R to sort Manamon. Note that only Manamon you've seen will be displayed when using filters or sorting.";
+    local_12 = -1;
+    while (true) {
+        if (false) {
+            break;
+        }
+        @local_16 = local_2;
+        @local_17 = local_1;
+        __nvgt_ret_78 = populate_manapedia_menu(local_17, local_16, local_15);
+        @local_18 = local_15;
+        @local_13 = local_18;
+        if (menu.get_item_count() <= 0) {
+            speak("No Manamon could be found matching your filter.", true, true, false);
+            @local_1 = local_17;
+            continue;
+        }
+        if (local_12 < 0) {
+            local_12 = __nvgt_ret_78;
+        }
+        @menu_focus_party = local_13;
+        local_5 = (local_11 + "Browsing manamon.");
+        local_20 = menu_run_extended(local_5, true, local_12, true, false, true);
+        if (local_20 == 0) {
+            return;
+        }
+        local_11 = "";
+        if (local_20 == -2) {
+            @local_17 = filter_manamon();
+            @local_1 = local_17;
+            local_12 = -1;
+            continue;
+        }
+        if (local_20 == -3) {
+            @local_16 = sort_manamon();
+            @local_2 = local_16;
+            local_12 = -1;
+            continue;
+        }
+        local_12 = menu_last_result;
+        view_manapedia_entry(int(string_to_number(menu_get_item_name(local_20))));
+    }
+}
+
+int populate_manapedia_menu(manapedia_filter_node@ arg0, manapedia_sort_object@ arg1, character@[]@&out arg2 = void)
+{
+    int local_1;
+    character@[]@ local_3;
+    character@[]@ local_4;
+    int local_5;
+    manapedia_display_helper[]@ local_6;
+    int local_7;
+    manapedia_filter_node@ local_11;
+    manapedia_filter_node@ local_12;
+    manapedia_sort_object@ local_13;
+    manapedia_sort_object@ local_14;
+    character@ local_17;
+    string local_19;
+    int local_23;
+    manapedia_display_helper@ local_24;
+    int local_8;
+    string local_27;
+    string local_28;
+    int local_10;
+    local_1 = -1;
+    menu_reset(false);
+    menu.wrap = true;
+    set_manapedia_sounds();
+    menu_manapedia = true;
+    @local_3 = array<character@>();
+    @local_4 = local_3;
+    @arg2 = local_4;
+    local_5 = 0;
+    @local_6 = array<manapedia_display_helper>();
+    local_7 = 1;
+    for (; local_7 < 159; local_7++) {
+        local_8 = (manamon_table[local_7].seen ? 1 : 0);
+        @local_11 = arg0;
+        @local_12 = null;
+        @local_13 = arg1;
+        @local_14 = null;
+        if (((local_11 !is local_12) || (local_13 !is local_14)) && !manamon_table[local_7].seen) {
+            continue;
+        }
+        @local_13 = arg1;
+        @local_14 = null;
+        if ((!manamon_table[local_7].caught && (local_13 !is local_14)) && arg1.only_display_captured()) {
+            continue;
+        }
+        @local_11 = arg0;
+        @local_12 = null;
+        if ((local_11 !is local_12) && !arg0.meets_filter(local_7)) {
+            continue;
+        }
+        local_5++;
+        if ((local_1 <= -1) && manamon_table[local_7].seen) {
+            local_1 = local_5;
+        }
+        @local_17 = create_manamon(local_7);
+        local_19 = "unknown, ";
+        if (local_8 != 0) {
+            local_19 = (local_17.name + ", ");
+        }
+        local_19 += ("ID " + local_7);
+        local_23 = 0;
+        if (local_8 == 0) {
+            local_23 = 1;
+        }
+        @local_24 = manapedia_display_helper();
+        local_24.creature_type = local_7;
+        local_24.item_name = local_7;
+        local_24.item_text = local_19;
+        local_24.disabled = (local_23 != 0);
+        @local_24.sort_object = arg1;
+        @local_24.creature = local_17;
+        local_6.insert_last(local_24);
+    }
+    @local_14 = arg1;
+    @local_13 = null;
+    if (local_14 !is local_13) {
+        if (!arg1.descending) {
+            local_6.sort_ascending();
+        } else {
+            local_6.sort_descending();
+        }
+    }
+    local_7 = local_6.get_length();
+    for (local_8 = 0; local_8 < local_7; local_8++) {
+        @local_17 = create_manamon(int(string_to_number(local_6[local_8].item_name)));
+        local_3.insert_last(local_17);
+        local_27 = local_6[local_8].item_name;
+        local_28 = local_6[local_8].item_text;
+        menu_add_item(local_28, local_27, local_6[local_8].disabled);
+    }
+    if (local_1 == -1) {
+        local_1 = 1;
+    }
+    local_10 = (menu.get_item_count() / 10);
+    if (local_10 < 1) {
+        local_10 = 1;
+    }
+    menu.left_right_movement = local_10;
+    return local_1;
+}
+
+void set_manapedia_sounds()
+{
+    menu_move_noise = "manapedia/scroll";
+    menu_confirm_noise = "manapedia/view_entry";
+    menu_disabled_noise = "";
+}
+
+void view_manapedia_entry(int arg0)
+{
+    character@ local_2;
+    string local_8;
+    string local_9;
+    transformation_entry@[]@ local_12;
+    transformation_entry@ local_11;
+    transformation_entry@ local_13;
+    character@ local_14;
+    string local_15;
+    int[]@ local_20;
+    int local_21;
+    while (true) {
+        menu_reset(false);
+        set_manapedia_sounds();
+        menu_manapedia = true;
+        @local_2 = create_manamon(arg0);
+        @menu_focus_character = local_2;
+        local_8 = string("");
+        local_9 = ((("Name, " + local_2.name) + ", ID ") + arg0);
+        menu_add_item(local_9, local_8, true);
+        @local_12 = transformation_tree;
+        @local_11 = get_transformation_parent(local_2.type, local_12);
+        @local_13 = null;
+        if (local_11 !is local_13) {
+            @local_11 = local_11;
+        }
+        @local_13 = null;
+        if (local_11 !is local_13) {
+            @local_14 = create_manamon(local_11.current_species);
+            local_15 = local_14.name;
+            if (!local_14.creature_info.seen) {
+                local_15 = "unknown species";
+            }
+            local_9 = string("");
+            local_8 = ("Transformation of " + local_15);
+            menu_add_item(local_8, local_9, true);
+        }
+        local_9 = string("");
+        local_8 = ("Physical Description: " + local_2.get_description());
+        menu_add_item(local_8, local_9, true);
+        if (manamon_table[arg0].caught) {
+            local_9 = string("");
+            local_8 = ("Manapedia Entry, " + local_2.get_manapedia_entry());
+            menu_add_item(local_8, local_9, true);
+        }
+        menu_add_item("View known locations", "location", false);
+        if (manamon_table[arg0].caught) {
+            local_9 = string("");
+            local_8 = (((((local_2.name + " weighs ") + local_2.get_weight()) + " KG and is ") + local_2.get_height()) + " meters tall.");
+            menu_add_item(local_8, local_9, false);
+        }
+        local_15 = "You do not own this Manamon.";
+        if (manamon_table[arg0].caught) {
+            local_15 = "You own this Manamon.";
+        }
+        local_8 = string("");
+        menu_add_item(local_15, local_8, true);
+        if (manamon_table[arg0].caught) {
+            local_8 = string("");
+            @local_20 = local_2.get_elements(true);
+            local_9 = ("Elements, " + list_elements(local_20));
+            menu_add_item(local_9, local_8, true);
+        }
+        local_8 = ("Viewing manapedia entry for " + local_2.name);
+        local_21 = menu_run_extended(local_8, true, 1, true, false, true);
+        if (local_21 == 0) {
+            return;
+        }
+        if (local_21 < -1) {
+            speak("You can't filter or sort from here.", true, true, false);
+            continue;
+        }
+        if (menu_get_item_name(local_21) == "location") {
+            view_manamon_locations(arg0);
+            continue;
+        }
+        return;
+    }
+}
+
+void view_manamon_locations(int arg0)
+{
+    string[]@ local_1;
+    character@ local_2;
+    int local_5;
+    int local_6;
+    int local_7;
+    int local_8;
+    string[]@ local_12;
+    string local_11;
+    string local_17;
+    string local_18;
+    string local_16;
+    @local_1 = array<string>();
+    @local_2 = create_manamon(arg0);
+    menu_reset(false);
+    menu_move_noise = "manapedia/scroll";
+    menu_manapedia = true;
+    local_5 = 0;
+    local_6 = world.get_length();
+    local_7 = 0;
+    local_8 = 0;
+    for (; local_8 < local_6; local_8++) {
+        if (world[local_8].random_encounters.is_empty()) {
+            continue;
+        }
+        if (world[local_8].is_destroyed()) {
+            continue;
+        }
+        @local_12 = array<string>();
+        @local_12 = local_1;
+        if (!(world[local_8].has_random_encounter(arg0) && (name_is_in_list(local_12, world[local_8].name) == string(false)))) {
+            continue;
+        }
+        local_1.insert_last(world[local_8].name);
+        if (!world[local_8].visited) {
+            local_5++;
+            continue;
+        }
+        local_11 = string("");
+        menu_add_item(world[local_8].name, local_11, false);
+        if (local_7 != 0) {
+            continue;
+        }
+        local_7 = 1;
+    }
+    if (local_5 > 0) {
+        local_17 = "locations";
+        if (local_5 == 1) {
+            local_17 = "location";
+        }
+        local_18 = "And ";
+        if (local_7 == 0) {
+            local_18 = (local_2.name + " can be found ");
+        }
+        local_11 = string("");
+        local_16 = (((((local_18 + "in ") + local_5) + " ") + local_17) + " you have not yet visited.");
+        menu_add_item(local_16, local_11, false);
+    }
+    if ((local_5 == 0) && (local_7 == 0)) {
+        local_11 = string("");
+        menu_add_item("Location information unavailable", local_11, false);
+    }
+    menu.menu_type = 1;
+    menu_run_extended("Location list", true, 0, false, false, true);
+}
+
+manapedia_filter_node@ filter_manamon()
+{
+    string local_4;
+    int local_6;
+    manapedia_filter_node@ local_16;
+    manapedia_filter_node@ local_11;
+    menu_reset(false);
+    set_manapedia_sounds();
+    local_4 = string(0);
+    menu_add_item("View only seen Manamon", local_4, false);
+    local_4 = string(1);
+    menu_add_item("View only captured Manamon", local_4, false);
+    local_4 = string(2);
+    menu_add_item("View only Manamon you've not captured", local_4, false);
+    local_6 = menu_run_extended("Select your filter", true, 1, true, false, true);
+    if (local_6 == 0) {
+        return null;
+    }
+    @local_16 = manapedia_filter_node();
+    local_16.filter = int(string_to_number(menu_get_item_name(local_6)));
+    @local_11 = local_16;
+    return local_11;
+}
+
+manapedia_sort_object@ sort_manamon()
+{
+    int local_6;
+    string local_3;
+    string local_12;
+    manapedia_sort_object@ local_13;
+    manapedia_sort_object@ local_11;
+    menu_reset(false);
+    set_manapedia_sounds();
+    menu_add_item("No sorting", "none", false);
+    local_3 = string(0);
+    menu_add_item("Sort alphabeticly", local_3, false);
+    local_3 = string(1);
+    menu_add_item("Sort by height", local_3, false);
+    local_3 = string(2);
+    menu_add_item("Sort by weight", local_3, false);
+    local_6 = menu_run_extended("Please select your sort criteria. The height and weight sort options only display Manamon you've captured.", true, 1, true, false, true);
+    if (local_6 == 0) {
+        return null;
+    }
+    local_12 = menu_get_item_name(local_6);
+    if (local_12 == "none") {
+        return local_11;
+    }
+    @local_13 = manapedia_sort_object();
+    local_13.sort_type = int(string_to_number(local_12));
+    menu_reset(false);
+    local_3 = local_13.get_ascend_text();
+    menu_add_item(local_3, "ascending", false);
+    local_3 = local_13.get_descend_text();
+    menu_add_item(local_3, "descending", false);
+    local_6 = menu_run_extended("Select the sort order.", true, 1, true, false, true);
+    if (local_6 == 0) {
+        return local_11;
+    }
+    local_12 = menu_get_item_name(local_6);
+    if (local_12 == "ascending") {
+        local_13.descending = false;
+    } else {
+        local_13.descending = true;
+    }
+    @local_11 = local_13;
+    return local_11;
+}
+
+bool interact_keys()
+{
+    if ((key_pressed(KEY_RETURN) || key_pressed(KEY_SPACE)) || (!control_keys_down() && key_pressed(KEY_C))) {
+        return true;
+    }
+    return false;
+}
+
+void check_input()
+{
+    string local_8;
+    event_timer@ local_10;
+    event_timer@ local_11;
+    string local_14;
+    sound@ local_15;
+    manage_quick_item_keys();
+    if (debug_panel && !get_SCRIPT_COMPILED()) {
+        if (key_pressed(KEY_F1)) {
+            pause_all(0, 0, 0.0, false);
+            main_ambience.pause();
+            debug_panel_menu();
+            resume_all(0, 0, 0.0, false);
+            main_ambience.play_looped();
+        }
+    }
+    debug_hotkeys();
+    if (key_pressed(KEY_G)) {
+        local_8 = (total_gold + " gold");
+        speak(local_8, false, true, true);
+    }
+    if (!shift_keys_down() && key_pressed(KEY_T)) {
+        local_8 = calculate_gametime(gametime, true);
+        speak(local_8, false, true, true);
+    }
+    @local_10 = current_timer;
+    @local_11 = null;
+    if (((local_10 !is local_11) && shift_keys_down()) && key_pressed(KEY_T)) {
+        local_8 = calculate_gametime(current_timer.get_time_remaining(), true);
+        speak(local_8, false, true, true);
+    }
+    if (key_pressed(KEY_R)) {
+        local_8 = ("Location, " + current_map.name);
+        speak(local_8, false, true, true);
+    }
+    if (key_pressed(KEY_ESCAPE) || key_pressed(KEY_X)) {
+        pause_game(true);
+        local_8 = string("");
+        local_14 = "menu";
+        @local_15 = play_se(local_14, false, 0.0, 0, local_8, false);
+        rest(200);
+        pause_menu();
+        resume_game(true);
+        find_tiles();
+    }
+}
+
+bool shift_keys_down()
+{
+    if (key_down(KEY_LSHIFT) || key_down(KEY_RSHIFT)) {
+        return true;
+    }
+    return false;
+}
+
+bool control_keys_down()
+{
+    if (key_down(KEY_LCONTROL) || key_down(KEY_RCONTROL)) {
+        return true;
+    }
+    return false;
+}
+
+void check_character(character@ arg0, bool arg1 = true, bool arg2 = false)
+{
+    character@ local_1;
+    character@ local_2;
+    string local_14;
+    battle@ local_22;
+    battle@ local_23;
+    string local_24;
+    int[]@ local_25;
+    tamer@ local_27;
+    tamer@ local_28;
+    int[]@ local_29;
+    item@ local_31;
+    item@ local_32;
+    @local_1 = arg0;
+    @local_2 = null;
+    if (local_1 is local_2) {
+        return;
+    }
+    if (arg2 && !manamon_table[arg0.type].seen) {
+        return;
+    }
+    @local_1 = arg0;
+    manamon_name_hotkeys(local_1);
+    if (arg2) {
+        return;
+    }
+    if (key_pressed(KEY_H)) {
+        if (arg1) {
+            local_14 = (((((arg0.display_name + " has ") + arg0.stat[0].current) + " out of ") + arg0.stat[0].base) + " health.");
+            speak(local_14, false, true, true);
+        } else {
+            local_14 = (((arg0.display_name + " has ") + round(get_percent(arg0.stat[0].base, arg0.stat[0].current), 0)) + " percent health remaining.");
+            speak(local_14, false, true, true);
+        }
+    }
+    if (!shift_keys_down() && key_pressed(KEY_L)) {
+        local_14 = ((arg0.display_name + " is level ") + arg0.level);
+        speak(local_14, false, true, true);
+    }
+    if (key_pressed(KEY_Y)) {
+        @local_22 = fight;
+        @local_23 = null;
+        if (arg0.creature_info.caught || ((local_22 !is local_23) && fight.is_online_battle())) {
+            local_24 = (arg0.name + " is");
+            @local_25 = arg0.get_synthetic_elements();
+            if (!local_25.is_empty()) {
+                local_24 += " naturally";
+            }
+            @local_1 = arg0;
+            local_24 += ((" " + elemental_message(local_1, false)) + " type");
+            if (!local_25.is_empty()) {
+                @local_27 = arg0.owner_tamer;
+                @local_28 = player;
+                if (local_27 is local_28) {
+                    @local_29 = array<int>();
+                    @local_29 = local_25;
+                    local_24 += ((((", but this " + arg0.name) + " is also ") + list_elements(local_29)) + " type");
+                } else {
+                    local_24 += ", but something's odd about this one.";
+                }
+            }
+            speak(local_24, false, true, true);
+        }
+    }
+    if (key_pressed(KEY_N)) {
+        local_14 = arg0.get_description();
+        speak(local_14, false, true, true);
+    }
+    if (key_pressed(KEY_G)) {
+        local_24 = ("You have not captured " + a_or_an(arg0.name, false, false));
+        if (arg0.creature_info.caught) {
+            local_24 = ("You own " + a_or_an(arg0.name, false, false));
+        }
+        local_24 += ".";
+        speak(local_24, false, true, true);
+    }
+    if (key_pressed(KEY_Q)) {
+        @local_2 = arg0;
+        local_14 = get_equipment_text(local_2);
+        speak(local_14, false, true, true);
+    }
+    if (key_pressed(KEY_U)) {
+        @local_2 = arg0;
+        local_24 = get_status_message(local_2);
+        if (local_24 != "") {
+            speak(local_24, false, true, true);
+        } else {
+            local_14 = (arg0.display_name + " does not have any status effects.");
+            speak(local_14, false, true, true);
+        }
+    }
+    if (arg1) {
+        if (key_pressed(KEY_P)) {
+            local_14 = ((arg0.display_name + "'s training points, ") + arg0.get_usable_training_points());
+            speak(local_14, false, true, true);
+        }
+        if (key_pressed(KEY_S)) {
+            local_14 = ((arg0.display_name + "'s strength, ") + arg0.stat[1].display());
+            speak(local_14, false, true, true);
+        }
+        if (key_pressed(KEY_F)) {
+            local_14 = ((arg0.display_name + "'s speed, ") + arg0.stat[5].display());
+            speak(local_14, false, true, true);
+        }
+        if (key_pressed(KEY_T)) {
+            local_14 = ((arg0.display_name + "'s magic attack, ") + arg0.stat[3].display());
+            speak(local_14, false, true, true);
+        }
+        if (key_pressed(KEY_E)) {
+            local_14 = ((arg0.display_name + "'s magic defense, ") + arg0.stat[4].display());
+            speak(local_14, false, true, true);
+        }
+        if (key_pressed(KEY_D)) {
+            local_14 = ((arg0.display_name + "'s defense, ") + arg0.stat[2].display());
+            speak(local_14, false, true, true);
+        }
+        if (key_pressed(KEY_O)) {
+            @local_31 = arg0.held_item;
+            @local_32 = null;
+            if (local_31 !is local_32) {
+                local_14 = ((arg0.display_name + " is holding ") + a_or_an(arg0.held_item.name, false, false));
+                speak(local_14, false, true, true);
+            } else {
+                local_14 = (arg0.display_name + " isn't holding an item.");
+                speak(local_14, false, true, true);
+            }
+        }
+        if (false && key_pressed(KEY_M)) {
+            local_14 = (((((arg0.display_name + " has ") + arg0.stat[6].current) + " out of ") + arg0.stat[6].base) + " magic points.");
+            speak(local_14, false, true, true);
+        }
+        if (shift_keys_down() && key_pressed(KEY_L)) {
+            local_24 = (((arg0.display_name + " has ") + arg0.current_exp) + " experience points");
+            if (arg0.level < 100) {
+                local_24 += (((" and needs " + (arg0.experience_formula(-1) - double(arg0.current_exp))) + " experience to reach level ") + (arg0.level + 1));
+            }
+            speak(local_24, false, true, true);
+        }
+    }
+}
+
+void manage_quick_item_keys()
+{
+    int local_1;
+    for (local_1 = 0; local_1 <= 9; local_1++) {
+        if (number_key_pressed(local_1)) {
+            use_quick_item(local_1);
+        }
+    }
+}
+
+bool backup_keys()
+{
+    if (key_pressed(KEY_ESCAPE) || key_pressed(KEY_X)) {
+        return true;
+    }
+    return false;
+}
+
+bool prior_key_pressed()
+{
+    if (key_pressed(KEY_PRIOR) || (control_keys_down() && key_pressed(KEY_NUMPAD9))) {
+        return true;
+    }
+    return false;
+}
+
+bool next_key_pressed()
+{
+    if (key_pressed(KEY_NEXT) || (control_keys_down() && key_pressed(KEY_NUMPAD3))) {
+        return true;
+    }
+    return false;
+}
+
+bool home_key_pressed()
+{
+    if (key_pressed(KEY_HOME) || (control_keys_down() && key_pressed(KEY_NUMPAD7))) {
+        return true;
+    }
+    return false;
+}
+
+bool end_key_pressed()
+{
+    if (key_pressed(KEY_END) || (control_keys_down() && key_pressed(KEY_NUMPAD1))) {
+        return true;
+    }
+    return false;
+}
+
+bool home_key_down()
+{
+    if (key_down(KEY_HOME) || (control_keys_down() && key_down(KEY_NUMPAD7))) {
+        return true;
+    }
+    return false;
+}
+
+bool end_key_down()
+{
+    if (key_down(KEY_END) || (control_keys_down() && key_down(KEY_NUMPAD1))) {
+        return true;
+    }
+    return false;
+}
+
+void manamon_name_hotkeys(character@ arg0)
+{
+    string local_5;
+    string local_8;
+    if (control_keys_down() && key_pressed(KEY_F4)) {
+        speak(arg0.display_name, true, true, true);
+    }
+    if ((!control_keys_down() && !shift_keys_down()) && key_pressed(KEY_M)) {
+        if (arg0.deviant) {
+            local_5 = "deviant ";
+        }
+        local_5 += arg0.name;
+        speak(local_5, false, true, true);
+    }
+    if ((!control_keys_down() && shift_keys_down()) && key_pressed(KEY_M)) {
+        local_8 = ("manamon/" + arg0.name);
+        pronounce(local_8);
+    }
+    if ((control_keys_down() && !shift_keys_down()) && key_pressed(KEY_M)) {
+        spell_word(arg0.name);
+    }
+}
+
+bool number_key_pressed(int arg0)
+{
+    if (arg0 <= 9) {
+        if (arg0 >= 0) {
+            switch (arg0) {
+                case 0:
+                    if (key_pressed(KEY_0) || key_pressed(KEY_NUMPAD0)) {
+                        return true;
+                    }
+                    break;
+                case 1:
+                    if (key_pressed(KEY_1) || key_pressed(KEY_NUMPAD1)) {
+                        return true;
+                    }
+                    break;
+                case 2:
+                    if (key_pressed(KEY_2) || key_pressed(KEY_NUMPAD2)) {
+                        return true;
+                    }
+                    break;
+                case 3:
+                    if (key_pressed(KEY_3) || key_pressed(KEY_NUMPAD3)) {
+                        return true;
+                    }
+                    break;
+                case 4:
+                    if (key_pressed(KEY_4) || key_pressed(KEY_NUMPAD4)) {
+                        return true;
+                    }
+                    break;
+                case 5:
+                    if (key_pressed(KEY_5) || key_pressed(KEY_NUMPAD5)) {
+                        return true;
+                    }
+                    break;
+                case 6:
+                    if (key_pressed(KEY_6) || key_pressed(KEY_NUMPAD6)) {
+                        return true;
+                    }
+                    break;
+                case 7:
+                    if (key_pressed(KEY_7) || key_pressed(KEY_NUMPAD7)) {
+                        return true;
+                    }
+                    break;
+                case 8:
+                    if (key_pressed(KEY_8) || key_pressed(KEY_NUMPAD8)) {
+                        return true;
+                    }
+                    break;
+                case 9:
+                    if (!(key_pressed(KEY_9) || key_pressed(KEY_NUMPAD9))) {
+                        break;
+                    }
+                    return true;
+            }
+        }
+    }
+    return false;
+}
+
+string menu_get_item_name(int arg0)
+{
+    return menu.get_item_name(arg0);
+}
+
+void menu_set_silent_shortcut(int arg0, bool arg1 = true)
+{
+    menu.item_list[(arg0 - 1)].silent_shortcut = arg1;
+}
+
+void menu_add_key_shortcut(int arg0, int arg1 = - 1, int arg2 = - 1, int arg3 = - 1)
+{
+    int[]@ local_4;
+    int[]@ local_1;
+    @local_4 = menu.item_list[(arg0 - 1)].key_shortcut;
+    @local_1 = local_4;
+    if (arg1 > -1) {
+        local_1.insert_last(arg1);
+    }
+    if (arg2 > -1) {
+        local_1.insert_last(arg2);
+    }
+    if (arg3 > -1) {
+        local_1.insert_last(arg3);
+    }
+}
+
+int menu_add_item(string arg0, string arg1 = "", bool arg2 = false)
+{
+    return menu.add_item_tts(arg0, arg1, arg2);
+}
+
+int menu_run_extended(string arg0, bool arg1, int arg2, bool arg3, bool arg4 = false, bool arg5 = true)
+{
+    string local_4;
+    int local_2;
+    int local_9;
+    while (true) {
+        if (arg4) {
+            local_4 = "cancel";
+            local_2 = menu_add_item("Cancel", local_4, false);
+        }
+        if (all_menus_cancel && (menu.allow_escape || arg4)) {
+            return 0;
+        }
+        all_menus_cancel = false;
+        local_9 = menu.run_extended(arg0, arg1, arg2, arg3);
+        if (voice.speaking()) {
+            voice.stop();
+        }
+        if (arg5 && (local_9 == -1)) {
+            menu_error();
+            continue;
+        }
+        if (arg4 && (local_9 == local_2)) {
+            play_cancel_noise();
+            menu_last_result = local_9;
+            return 0;
+        }
+        if ((local_9 > 0) && !menu_deleted_recording) {
+            play_menu_confirm_noise();
+        }
+        menu_last_result = local_9;
+        return local_9;
+    }
+    return -1;
+}
+
+void menu_reset(bool arg0 = false)
+{
+    menu.reset(arg0);
+    @menu_focus_character = null;
+    @menu_focus_party = null;
+    @menu_focus_item_list = null;
+    @menu_focus_skills = null;
+    menu.allow_escape = true;
+    @menu_focus_shop = null;
+    menu_confirm_noise = "menuconfirm";
+    menu_move_noise = "menumove";
+    menu_disabled_noise = "disabled";
+    menu_only_select_manamon = -1;
+    menu_viewing_partition = false;
+    menu_manamon_index_modifier = 0;
+    menu_item_index_modifier = 0;
+    menu_manapedia = false;
+    menu_viewing_recordings = false;
+    menu_deleted_recording = false;
+    menu_check_for_disconnects = true;
+}
+
+void pause_menu()
+{
+    int local_7;
+    string local_12;
+    collect@ local_13;
+    item@ local_14;
+    item@ local_15;
+    while (true) {
+        if (false) {
+            break;
+        }
+        menu_reset(false);
+        if (!your_party.is_empty()) {
+            menu_add_item("Party", "party", false);
+        }
+        menu_add_item("Inventory", "inventory", false);
+        if (has_manapedia) {
+            menu_add_item("Manapedia", "manapedia", false);
+        }
+        menu_add_item("Save Game", "save", false);
+        menu_add_item("Exit game", "exit", false);
+        if (unlocked_online_play) {
+            menu_add_item("Unknown Gifts", "gifts", false);
+        }
+        menu_add_item("Options", "options", false);
+        local_7 = menu_run_extended("Select an option", true, 1, true, true, true);
+        if (local_7 == 0) {
+            return;
+        }
+        local_12 = menu_get_item_name(local_7);
+        if (local_12 == "party") {
+            party_menu();
+        }
+        if (local_12 == "inventory") {
+            if (!allow_inventory_access) {
+                speak("You don't have access to this right now.", true, true, false);
+                continue;
+            }
+            @local_13 = inventory_menu(true, true, false);
+            @local_14 = last_item;
+            @local_15 = null;
+            if ((local_14 !is local_15) && last_item.exit_bag) {
+                last_item.exit_bag = false;
+                return;
+            }
+        }
+        if (local_12 == "manapedia") {
+            launch_manapedia();
+        }
+        if (local_12 == "save") {
+            save_screen();
+        }
+        if (local_12 == "options") {
+            options_menu();
+        }
+        if (local_12 == "exit") {
+            if (multiple_choice("Warning, this will close the game without saving. Really proceed?", "No[nc]Yes", "alarm", false, true, true) == 2) {
+                exit_game();
+            }
+        }
+        if (local_12 == "gifts") {
+            if (!can_access_unknown_gifts()) {
+                storyline_scroll("You can't access Unknown Gifts from here.", true, true, false);
+                continue;
+            }
+            if (!is_registered(true)) {
+                speak_voice_message("forbidden_feature");
+                continue;
+            }
+            unknown_gift_menu();
+        }
+    }
+}
+
+collect@ inventory_menu(bool arg0 = true, bool arg1 = true, bool arg2 = false)
+{
+    collect@ local_3;
+    string local_7;
+    collect@ local_2;
+    collect@ local_8;
+    item@ local_13;
+    item@ local_14;
+    if (all_menus_cancel) {
+        return null;
+    }
+    speak_pocket_and_item();
+    pause_new_interacts = true;
+    while (true) {
+        if (false) {
+            break;
+        }
+        if (key_pressed(KEY_ESCAPE) || key_pressed(KEY_X)) {
+            play_cancel_noise();
+            @local_3 = local_2;
+            break;
+        }
+        if (key_pressed(KEY_F5) || all_menus_cancel) {
+            if (!all_menus_cancel) {
+                play_cancel_noise();
+            }
+            all_menus_cancel = true;
+            @local_3 = local_2;
+            break;
+        }
+        if (arg0) {
+            if (key_pressed(KEY_RIGHT)) {
+                pocket_right();
+            } else {
+                if (key_pressed(KEY_LEFT)) {
+                    pocket_left();
+                }
+            }
+        }
+        if (key_pressed(KEY_UP)) {
+            item_up();
+        } else {
+            if (key_pressed(KEY_DOWN)) {
+                item_down();
+            } else {
+                if (home_key_pressed()) {
+                    jump_to_first_item();
+                } else {
+                    if (end_key_pressed()) {
+                        jump_to_last_item();
+                    }
+                }
+            }
+        }
+        local_7 = get_inventory_item_text();
+        allow_copy_text(local_7);
+        @local_2 = bag[pocket_cursor].get_focused_item();
+        @local_8 = local_2;
+        @local_2 = local_8;
+        view_item_keystrokes(local_2);
+        waiting(true, true);
+        if (interact_keys()) {
+            @local_2 = null;
+            if ((local_8 is local_2) || !arg1) {
+                play_cancel_noise();
+                @local_3 = local_2;
+                break;
+            }
+            play_menu_confirm_noise();
+            if (arg2) {
+                @local_3 = local_8;
+                break;
+            }
+            if (battle_in_progress() && !local_8.is_battle_item()) {
+                speak("This item cannot be used here.", true, true, false);
+                continue;
+            }
+            @local_2 = local_8;
+            @local_13 = last_item;
+            @local_14 = null;
+            if (collect_actions_menu(local_2) || ((local_13 !is local_14) && last_item.exit_bag)) {
+                @local_3 = local_8;
+                break;
+            }
+            speak_pocket_and_item();
+        }
+    }
+    pause_new_interacts = false;
+    return local_3;
+}
+
+void speak_item(bool arg0 = true)
+{
+    string local_5;
+    local_5 = get_inventory_item_text();
+    speak(local_5, false, arg0, true);
+}
+
+string get_inventory_item_text()
+{
+    string local_1;
+    int local_2;
+    string local_9;
+    local_2 = bag[pocket_cursor].item_cursor;
+    if (bag[pocket_cursor].is_focused_valid()) {
+        local_1 = bag[pocket_cursor].items[local_2].get_name();
+        local_9 = bag[pocket_cursor].items[local_2].get_additional_display_information();
+        if (local_9 != "") {
+            local_1 += (", " + local_9);
+        }
+    } else {
+        local_1 = "Cancel";
+    }
+    return local_1;
+}
+
+void item_up()
+{
+    int local_1;
+    local_1 = bag[pocket_cursor].item_cursor;
+    bag[pocket_cursor].item_up();
+    if (local_1 != bag[pocket_cursor].item_cursor) {
+        play_menu_move_noise();
+        speak_item(true);
+    }
+}
+
+void item_down()
+{
+    int local_1;
+    local_1 = bag[pocket_cursor].item_cursor;
+    bag[pocket_cursor].item_down();
+    if (local_1 != bag[pocket_cursor].item_cursor) {
+        play_menu_move_noise();
+        speak_item(true);
+    }
+}
+
+void jump_to_first_item()
+{
+    int local_1;
+    string local_6;
+    string local_10;
+    sound@ local_11;
+    local_1 = bag[pocket_cursor].item_cursor;
+    bag[pocket_cursor].jump_to_first();
+    if (local_1 != bag[pocket_cursor].item_cursor) {
+        local_6 = string("");
+        local_10 = "home";
+        @local_11 = play_se(local_10, false, 0.0, 0, local_6, false);
+        speak_item(true);
+    }
+}
+
+void jump_to_last_item()
+{
+    int local_1;
+    string local_6;
+    string local_10;
+    sound@ local_11;
+    local_1 = bag[pocket_cursor].item_cursor;
+    bag[pocket_cursor].jump_to_last();
+    if (local_1 != bag[pocket_cursor].item_cursor) {
+        local_6 = string("");
+        local_10 = "end";
+        @local_11 = play_se(local_10, false, 0.0, 0, local_6, false);
+        speak_item(true);
+    }
+}
+
+void pocket_left()
+{
+    play_pocket_switch_noise();
+    pocket_cursor -= 1;
+    if (pocket_cursor < 0) {
+        pocket_cursor = (bag.get_length() - 1);
+    }
+    speak_pocket_and_item();
+}
+
+void pocket_right()
+{
+    int local_2;
+    play_pocket_switch_noise();
+    pocket_cursor += 1;
+    local_2 = pocket_cursor;
+    if (local_2 >= bag.get_length()) {
+        pocket_cursor = 0;
+    }
+    speak_pocket_and_item();
+}
+
+void speak_pocket()
+{
+    string local_6;
+    local_6 = get_pocket_name(pocket_cursor);
+    speak(local_6, false, true, true);
+}
+
+void view_item_keystrokes(collect@ arg0)
+{
+    collect@ local_1;
+    collect@ local_2;
+    string local_5;
+    equipment@ local_10;
+    equipment@ local_9;
+    string local_8;
+    @local_1 = arg0;
+    @local_2 = null;
+    if (local_1 !is local_2) {
+        if (key_pressed(KEY_N)) {
+            local_5 = arg0.get_description();
+            if (local_5 != "") {
+                speak(local_5, false, true, true);
+            }
+        }
+        if (arg0.is_equipment()) {
+            @local_10 = cast<equipment@>(arg0);
+            @local_9 = local_10;
+            if (key_pressed(KEY_S)) {
+                local_9.speak_info(1);
+            }
+            if (key_pressed(KEY_D)) {
+                local_9.speak_info(2);
+            }
+            if (key_pressed(KEY_F)) {
+                local_9.speak_info(5);
+            }
+            if (key_pressed(KEY_T)) {
+                local_9.speak_info(3);
+            }
+            if (key_pressed(KEY_E)) {
+                local_9.speak_info(4);
+            }
+            if (key_pressed(KEY_R)) {
+                local_8 = (plus_or_minus_number(local_9.critical_rate) + " percent critical rate");
+                speak(local_8, false, true, true);
+            }
+            if (key_pressed(KEY_U)) {
+                local_8 = (plus_or_minus_number(local_9.get_stat_bonus(7)) + " accuracy");
+                speak(local_8, false, true, true);
+            }
+            if (key_pressed(KEY_Q)) {
+            }
+        }
+    }
+}

@@ -1,0 +1,31 @@
+// includes/classes/stifle.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class stifle : skill {
+
+    stifle() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_8;
+        string local_9;
+        skill::reset();
+        this.effect = 4;
+        this.set_max_up(20);
+        this.set_type(137);
+        this.accuracy = 85;
+        this.add_element(5);
+        this.add_status(13, 100, false, 2, 3, false);
+        this.set_special(true, true);
+        this.set_description("The user suppresses the foe's ability to use damaging special attacks for a few turns.");
+        local_8 = string("");
+        local_9 = "Stifle";
+        this.set_name(local_9, local_8);
+    }
+
+}

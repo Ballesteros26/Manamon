@@ -1,0 +1,132 @@
+// includes/classes/storage_facility_list.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class storage_facility_list {
+    character@[] manamon_list;
+    string name;
+
+    storage_facility_list() {
+        name = string();
+    }
+
+    void reset()
+    {
+        int local_1;
+        int local_3;
+        character@ local_4;
+        character@ local_5;
+        local_1 = manamon_list.get_length();
+        local_3 = 0;
+        for (; local_3 < local_1; local_3++) {
+            @local_4 = manamon_list[local_3];
+            @local_5 = null;
+            if (local_4 is local_5) {
+                continue;
+            }
+            manamon_list[local_3].reset();
+        }
+        manamon_list.resize(0);
+        name = "";
+    }
+
+    void add_manamon(character@ arg0)
+    {
+        int local_2;
+        local_2 = this.find_empty_slot();
+        @manamon_list[local_2] = arg0;
+    }
+
+    character@[]@ get_manamon_list()
+    {
+        return manamon_list;
+    }
+
+    int find_empty_slot()
+    {
+        int local_1;
+        int local_3;
+        character@ local_4;
+        character@ local_5;
+        local_1 = manamon_list.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_4 = manamon_list[local_3];
+            @local_5 = null;
+            if (local_4 is local_5) {
+                return local_3;
+            }
+        }
+        return -1;
+    }
+
+    bool is_full()
+    {
+        if (this.find_empty_slot() == -1) {
+            return true;
+        }
+        return false;
+    }
+
+    void serialize(dictionary@ arg0, string arg1)
+    {
+        int local_4;
+        int local_8;
+        character@ local_9;
+        character@ local_10;
+        string local_11;
+        dictionary@ local_12;
+        arg0.set((arg1 + "name"), name);
+        local_4 = manamon_list.get_length();
+        arg0.set((arg1 + "manamon_list"), int64(local_4));
+        local_8 = 0;
+        for (; local_8 < local_4; local_8++) {
+            @local_9 = manamon_list[local_8];
+            @local_10 = null;
+            if (local_9 is local_10) {
+                arg0.set((((arg1 + "manamon_list_") + local_8) + "empty"), 0);
+                continue;
+            }
+            if (arg0.exists((((arg1 + "manamon_list_") + local_8) + "empty"))) {
+                arg0.delete((((arg1 + "manamon_list_") + local_8) + "empty"));
+            }
+            local_11 = (((arg1 + "manamon_list_") + local_8) + ".");
+            @local_12 = arg0;
+            manamon_list[local_8].serialize(local_12, local_11);
+        }
+    }
+
+    void deserialize(dictionary@ arg0, string arg1)
+    {
+        int local_5;
+        string __nvgt_out_3_26;
+        bool __nvgt_ret_26;
+        int64 __nvgt_out_7_72;
+        int local_9;
+        int64 __nvgt_out_7_203;
+        character@ local_12;
+        string local_13;
+        dictionary@ local_14;
+        character@[]@ local_15;
+        __nvgt_ret_26 = arg0.get((arg1 + "name"), __nvgt_out_3_26);
+        name = __nvgt_out_3_26;
+        arg0.get((arg1 + "manamon_list"), __nvgt_out_7_72);
+        local_5 = int(__nvgt_out_7_72);
+        local_9 = 0;
+        for (; local_9 < local_5; local_9++) {
+            if (arg0.exists((((arg1 + "manamon_list_") + local_9) + "empty"))) {
+                manamon_list.insert_last(null);
+                continue;
+            }
+            arg0.get((((arg1 + "manamon_list_") + local_9) + ".type"), __nvgt_out_7_203);
+            @local_12 = create_manamon(int(__nvgt_out_7_203));
+            local_13 = (((arg1 + "manamon_list_") + local_9) + ".");
+            @local_14 = arg0;
+            local_12.deserialize(local_14, local_13);
+            @local_15 = manamon_list;
+            @local_12.owner_party = local_15;
+            manamon_list.insert_last(local_12);
+        }
+    }
+
+}

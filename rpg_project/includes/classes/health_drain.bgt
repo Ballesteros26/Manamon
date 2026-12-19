@@ -1,0 +1,130 @@
+// includes/classes/health_drain.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class health_drain : status {
+    character@[]@ receive_party;
+    int receive_index;
+    character@ last_receiver;
+    double percent_to_heal;
+    double percent_damage_to_deal;
+
+    health_drain() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        status::reset();
+        this.runs = 13;
+        this.pseudo_status = true;
+        this.persistent = false;
+        percent_to_heal = 100.0;
+        percent_damage_to_deal = 5.0;
+    }
+
+    bool act(character@[]@ arg0, character@[]@ arg1, character@ arg2 = null)
+    {
+        character@[]@ local_1;
+        character@[]@ local_2;
+        character@ local_4;
+        character@ local_5;
+        character@ local_8;
+        character@ local_9;
+        int local_10;
+        string local_24;
+        sound@ local_25;
+        int local_27;
+        int local_28;
+        @local_1 = receive_party;
+        @local_2 = null;
+        if (local_1 is local_2) {
+            this.uninfect();
+            return true;
+        }
+        @local_4 = last_receiver;
+        @local_5 = null;
+        if ((local_4 !is local_5) && last_receiver.is_dead()) {
+            if (receive_party.get_length() <= receive_index) {
+                receive_index = (receive_party.get_length() - 1);
+            }
+        }
+        if ((receive_party.is_empty() || (receive_index < 0)) || (receive_index >= receive_party.get_length())) {
+            this.uninfect();
+            return true;
+        }
+        @local_1 = receive_party;
+        @local_8 = receive_party[receive_index];
+        @local_9 = last_receiver;
+        if (local_8 !is local_9) {
+            this.fix_receive_index();
+            @local_1 = receive_party;
+            @local_5 = receive_party[receive_index];
+            @local_8 = local_5;
+        }
+        @last_receiver = local_8;
+        local_10 = int(round(percentage(this.owner.stat[0].base, percent_damage_to_deal), 0));
+        if (local_10 < 1) {
+            local_10 = 1;
+        }
+        local_24 = ((this.creating_skill.internal_name + "/") + "drain");
+        @local_25 = play_se(local_24, true, 0.0, 0, "sounds/moves/", false);
+        this.owner.hurt(local_10, local_5, false, 1.0);
+        local_24 = this.get_damage_text(local_10);
+        battle_message(local_24, false);
+        local_27 = int(round(percentage(double(local_10), percent_to_heal), 0));
+        if (local_27 < 1) {
+            local_27 = 1;
+        }
+        local_28 = int(local_8.stat[0].current);
+        @local_5 = local_8;
+        heal(local_5, local_27);
+        if (double(local_28) != local_8.stat[0].current) {
+            local_24 = string("");
+            @local_25 = play_se("heal", false, 0.0, 0, local_24, false);
+            rest(250);
+            local_24 = (((local_8.display_name + " regained ") + (local_8.stat[0].current - double(local_28))) + " health.");
+            battle_message(local_24, false);
+        }
+        return false;
+    }
+
+    void infect()
+    {
+        character@ local_1;
+        @local_1 = this.get_infector();
+        @receive_party = fight.get_friendly_party(local_1);
+        receive_index = get_party_member_index(receive_party, local_1);
+        @last_receiver = receive_party[receive_index];
+        status::infect();
+    }
+
+    void speak_uninfect_text()
+    {
+    }
+
+    string get_damage_text(int arg0)
+    {
+        return ((((this.owner.display_name + " suffered ") + arg0) + " damage from ") + this.name) + ".";
+    }
+
+    void fix_receive_index()
+    {
+        int local_1;
+        int local_3;
+        character@ local_5;
+        character@ local_6;
+        local_1 = receive_party.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_5 = receive_party[local_3];
+            @local_6 = last_receiver;
+            if (local_5 is local_6) {
+                receive_index = local_3;
+                return;
+            }
+        }
+    }
+
+}

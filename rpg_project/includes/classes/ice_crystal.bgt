@@ -1,0 +1,24 @@
+// includes/classes/ice_crystal.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class ice_crystal : key_item, collect {
+
+    ice_crystal() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        key_item::reset();
+        this.type = 66;
+        local_3 = "Ice Crystal";
+        this.set_name(local_3);
+        this.description = "A beautiful chunk of solid ice.";
+        this.static_quantity = false;
+    }
+
+}

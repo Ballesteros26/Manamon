@@ -1,0 +1,276 @@
+// includes/classes/find_tile.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class find_tile {
+    int[] slots;
+    int volume;
+    int x;
+    int y;
+    int direction;
+    bool direction_sounds;
+    int[] tile_types;
+    bool include_boundaries;
+    bool ignore_count;
+    tile@[][]@ world;
+    string filename;
+    bool stop_if_on_tile;
+    int only_on_tile;
+    float volume_step;
+    int pan;
+    bool is_wall;
+
+    find_tile() {
+        filename = string();
+        volume = -3;
+        pan = 4;
+        this.reset();
+    }
+
+    void reset()
+    {
+        slots.resize(4);
+        this.reset_slots(false);
+        volume = -3;
+        x = 0;
+        y = 0;
+        filename = "";
+        direction = 0;
+        direction_sounds = false;
+        tile_types.resize(0);
+        include_boundaries = false;
+        ignore_count = false;
+        @world = null;
+        stop_if_on_tile = true;
+        only_on_tile = -1;
+        volume_step = 8.0;
+        pan = 4;
+        is_wall = false;
+    }
+
+    void reset_slots(bool arg0 = false)
+    {
+        int local_1;
+        int local_3;
+        local_1 = slots.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (slots[local_3] > -1) {
+                pool.destroy_sound(slots[local_3]);
+            }
+            slots[local_3] = -1;
+        }
+    }
+
+    int get_pan(int arg0)
+    {
+        int local_3;
+        if ((arg0 == 0) || (arg0 == 1)) {
+            return 0;
+        }
+        if (pan == 0) {
+            return 0;
+        }
+        local_3 = 1;
+        if (arg0 == 2) {
+            local_3 = -1;
+        }
+        return pan * local_3;
+    }
+
+    void find()
+    {
+        int[]@ local_5;
+        int[]@ local_9;
+        map@ local_10;
+        map@ local_11;
+        int local_12;
+        double local_16;
+        string local_19;
+        string local_32;
+        if (stop_if_on_tile) {
+            @local_5 = tile_types;
+            if (number_is_in_list(local_5, world[xpos][ypos].id)) {
+                this.reset_slots(true);
+                return;
+            }
+        }
+        if ((only_on_tile > -1) && (world[xpos][ypos] != only_on_tile)) {
+            this.reset_slots(true);
+            return;
+        }
+        @local_9 = array<int>(4);
+        for (direction = 0; direction < 4; direction += 1) {
+            ignore_count = false;
+            @local_10 = current_map;
+            @local_11 = null;
+            if ((local_10 !is local_11) && current_map.disable_wall_noises) {
+                return;
+            }
+            if ((direction == 3) || (direction == 2)) {
+                local_12 = int16(x);
+            } else {
+                local_12 = int16(y);
+            }
+            while (true) {
+                if (false) {
+                    break;
+                }
+                if ((direction == 0) || (direction == 3)) {
+                    local_12 += 1;
+                } else {
+                    local_12 -= 1;
+                }
+                if (this.stop_searching(int(local_12))) {
+                    if (ignore_count) {
+                        local_9[direction] = -9999;
+                    } else {
+                        local_9[direction] = int(local_12);
+                    }
+                    break;
+                }
+            }
+        }
+        for (direction = 0; direction < 4; direction += 1) {
+            if (local_9[direction] == -9999) {
+            } else {
+                if (slots[direction] != -1) {
+                    if ((direction == 3) || (direction == 2)) {
+                        pool.update_sound_2d(slots[direction], local_9[direction], y);
+                    } else {
+                        pool.update_sound_2d(slots[direction], x, local_9[direction]);
+                    }
+                }
+                pool.volume_step = volume_step;
+                pool.behind_pitch_decrease = 0.0;
+                if (slots[direction] == -1) {
+                    local_16 = double(volume);
+                    if (is_wall && using_classic_wall_tones) {
+                        local_16 = 0.0;
+                    }
+                    local_19 = "sounds/";
+                    if (is_wall) {
+                        local_19 += (get_wall_sonar_path() + "/");
+                    } else {
+                        local_19 += "sonar/";
+                    }
+                    if ((direction == 3) || (direction == 2)) {
+                        local_32 = ((local_19 + this.get_sonar_filename()) + ".wav");
+                        slots[direction] = pool.play_extended_2d(local_32, xpos, ypos, local_9[direction], y, 0, 0, 0, 0, true, 0.0, float(this.get_pan(direction)), float(local_16), 100.0, true);
+                    } else {
+                        local_32 = ((local_19 + this.get_sonar_filename()) + ".wav");
+                        slots[direction] = pool.play_extended_2d(local_32, xpos, ypos, x, local_9[direction], 0, 0, 0, 0, true, 0.0, 0.0, float(local_16), 100.0, true);
+                    }
+                }
+            }
+        }
+        restore_pool_defaults();
+    }
+
+    void pause()
+    {
+        for (direction = 0; direction < 4; direction += 1) {
+            pool.pause_sound(slots[direction]);
+        }
+    }
+
+    void resume()
+    {
+        for (direction = 0; direction < 4; direction += 1) {
+            pool.resume_sound(slots[direction]);
+        }
+    }
+
+    bool stop_searching(int arg0)
+    {
+        tile@ local_7;
+        tile@ local_5;
+        if ((direction == 3) || (direction == 2)) {
+            if (((arg0 < 0) || (world.get_length() <= arg0)) || (world[arg0].length() <= y)) {
+                if (!include_boundaries) {
+                    ignore_count = true;
+                }
+                return true;
+            }
+        }
+        if ((direction == 0) || (direction == 1)) {
+            if ((arg0 < 0) || (world[x].get_length() <= arg0)) {
+                if (!include_boundaries) {
+                    ignore_count = true;
+                }
+                return true;
+            }
+        }
+        if ((direction == 3) || (direction == 2)) {
+            @local_7 = world[arg0][y];
+            @local_5 = local_7;
+        } else {
+            @local_7 = world[x][arg0];
+            @local_5 = local_7;
+        }
+        if (this.has_id(local_5.id)) {
+            return true;
+        }
+        return false;
+    }
+
+    string get_sonar_filename()
+    {
+        string local_5;
+        string local_3;
+        if (!direction_sounds) {
+            return filename;
+        }
+        if (direction_sounds) {
+            if (direction == 0) {
+                local_5 = (filename + "_north");
+                return local_5;
+            }
+            if (direction == 1) {
+                local_3 = (filename + "_south");
+                return local_3;
+            }
+            if (direction == 3) {
+                local_5 = (filename + "_east");
+                return local_5;
+            }
+            if (direction == 2) {
+                local_3 = (filename + "_west");
+                return local_3;
+            }
+        }
+        return "";
+    }
+
+    void add_tile(int arg0)
+    {
+        tile_types.insert_last(arg0);
+    }
+
+    void add_default_tiles()
+    {
+        set_default_encounter_tiles(tile_types);
+    }
+
+    bool has_id(int arg0)
+    {
+        int local_1;
+        int local_3;
+        local_1 = tile_types.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (tile_types[local_3] == arg0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void start(int arg0, int arg1)
+    {
+        x = arg0;
+        y = arg1;
+        @world = current_map.world;
+        this.find();
+    }
+
+}

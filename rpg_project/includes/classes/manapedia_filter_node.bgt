@@ -1,0 +1,26 @@
+// includes/classes/manapedia_filter_node.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class manapedia_filter_node {
+    int filter;
+
+    manapedia_filter_node() {
+    }
+
+    bool meets_filter(int arg0)
+    {
+        if ((filter == 0) && !manamon_table[arg0].seen) {
+            return false;
+        }
+        if ((filter == 1) && !manamon_table[arg0].caught) {
+            return false;
+        }
+        if ((filter == 2) && manamon_table[arg0].caught) {
+            return false;
+        }
+        return true;
+    }
+
+}

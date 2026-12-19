@@ -1,0 +1,56 @@
+// includes/classes/rage_fire.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class rage_fire : interact {
+    timer fire_time;
+
+    rage_fire() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        interact::reset();
+        this.sound_file = "rage_fire";
+        this.type = 7;
+        pool.destroy_sound(this.slot);
+        this.slot = -1;
+        this.pan_step = 1.5;
+        this.volume_step = 1.9500000476837158;
+        this.always_act = true;
+        this.solid = false;
+        this.save_additional_info = true;
+    }
+
+    void init()
+    {
+        interact::init();
+    }
+
+    void act()
+    {
+        if (fire_time.get_elapsed() >= 850.0) {
+            this.rx += 1;
+            this.by -= 1;
+            this.update_sound_range();
+            fire_time.restart();
+        }
+        if (this.is_inside(xpos, ypos)) {
+            gameover();
+        }
+    }
+
+    void pause()
+    {
+        fire_time.pause();
+    }
+
+    void resume()
+    {
+        fire_time.resume();
+    }
+
+}

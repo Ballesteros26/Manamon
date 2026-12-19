@@ -1,0 +1,127 @@
+// includes/classes/storage_facility.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class storage_facility {
+    storage_facility_list[] lists;
+    int list_index;
+
+    storage_facility() {
+        this.reset();
+    }
+
+    void reset()
+    {
+        int local_1;
+        int local_3;
+        local_1 = lists.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            lists[local_3].reset();
+        }
+        lists.resize(0);
+        list_index = 0;
+    }
+
+    void add_list()
+    {
+        int local_3;
+        lists.resize((lists.get_length() + 1));
+        local_3 = (lists.get_length() - 1);
+        lists[local_3].manamon_list.resize(partition_size);
+    }
+
+    string get_partition_name(int arg0 = - 1, bool arg1 = true)
+    {
+        string local_2;
+        int local_3;
+        string local_5;
+        if (arg0 == -1) {
+            arg0 = list_index;
+        }
+        local_3 = 0;
+        if (lists[arg0].name != "") {
+            local_3 = 1;
+        }
+        if ((local_3 == 0) || arg1) {
+            local_5 = ("partition " + (arg0 + 1));
+            local_2 = local_5;
+            if (local_3 != 0) {
+                local_2 += ", ";
+            }
+        }
+        if (local_3 != 0) {
+            local_2 += lists[arg0].name;
+        }
+        return local_2;
+    }
+
+    void set_list_index(int arg0)
+    {
+        string local_3;
+        string local_7;
+        sound@ local_8;
+        list_index = arg0;
+        local_3 = string("");
+        local_7 = "switch_partition";
+        @local_8 = play_se(local_7, true, 0.0, 0, local_3, false);
+    }
+
+    void serialize(dictionary@ arg0, string arg1)
+    {
+        int local_6;
+        int local_7;
+        string local_9;
+        dictionary@ local_10;
+        arg0.set((arg1 + "list_index"), int64(list_index));
+        local_6 = lists.get_length();
+        arg0.set((arg1 + "lists"), int64(local_6));
+        for (local_7 = 0; local_7 < local_6; local_7++) {
+            local_9 = (((arg1 + "_lists_") + local_7) + ".");
+            @local_10 = arg0;
+            lists[local_7].serialize(local_10, local_9);
+        }
+    }
+
+    void deserialize(dictionary@ arg0, string arg1)
+    {
+        int local_7;
+        int64 __nvgt_out_4_21;
+        int64 __nvgt_out_4_61;
+        int local_9;
+        string local_11;
+        dictionary@ local_12;
+        arg0.get((arg1 + "list_index"), __nvgt_out_4_21);
+        list_index = int(__nvgt_out_4_21);
+        arg0.get((arg1 + "lists"), __nvgt_out_4_61);
+        local_7 = int(__nvgt_out_4_61);
+        if (local_7 == 0) {
+            alert("Data", "Save file corruption, all transportal data lost. Attempting to at the very least recover everything else.");
+            manamon_storage.add_list();
+            return;
+        }
+        lists.resize(local_7);
+        for (local_9 = 0; local_9 < local_7; local_9++) {
+            local_11 = (((arg1 + "_lists_") + local_9) + ".");
+            @local_12 = arg0;
+            lists[local_9].deserialize(local_12, local_11);
+        }
+    }
+
+    bool is_transportal_full()
+    {
+        int local_4;
+        int local_5;
+        if ((allowed_partitions < 0) || (lists.get_length() < allowed_partitions)) {
+            return false;
+        }
+        local_4 = lists.get_length();
+        for (local_5 = 0; local_5 < local_4; local_5++) {
+            if (!lists[local_5].is_full()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+}

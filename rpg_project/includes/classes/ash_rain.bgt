@@ -1,0 +1,31 @@
+// includes/classes/ash_rain.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class ash_rain : skill {
+
+    ash_rain() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_8;
+        string local_9;
+        skill::reset();
+        this.effect = 4;
+        this.set_max_up(15);
+        this.set_type(37);
+        this.accuracy = 85;
+        this.add_element(1);
+        this.set_special(true, true);
+        this.add_status(3, 100, false, -1, -1, false);
+        this.set_description("Burning hot ash falls from the sky in torrents. It scorches the foe.");
+        local_8 = string("");
+        local_9 = "Ash Rain";
+        this.set_name(local_9, local_8);
+    }
+
+}

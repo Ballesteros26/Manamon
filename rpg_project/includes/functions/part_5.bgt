@@ -1,0 +1,1720 @@
+// includes/functions/part_5.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+bool get_opposite(bool arg0)
+{
+    if (arg0) {
+        return false;
+    }
+    return true;
+}
+
+void infect_with_status(character@ arg0, int arg1)
+{
+    status@ local_1;
+    status@ local_3;
+    string local_4;
+    string local_8;
+    @local_1 = arg0.give_status(arg1, false);
+    @local_3 = null;
+    if (local_1 is local_3) {
+        return;
+    }
+    switch (arg1) {
+        case 0:
+            local_4 = (arg0.display_name + " has been poisoned!");
+    }
+    local_8 = local_4;
+    battle_message(local_8, false);
+}
+
+int get_cost_for_item(int arg0)
+{
+    item@ local_1;
+    @local_1 = generate_item(arg0, 1);
+    return local_1.cost;
+}
+
+void get_voice(character@ arg0)
+{
+    int local_1;
+    int local_3;
+    voice_manager@ local_6;
+    local_1 = voices.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        if (voices[local_3].owner_type == arg0.type) {
+            @local_6 = @voices[local_3];
+            @arg0.voice = local_6;
+        }
+    }
+}
+
+int choose_quantity(string arg0, int arg1, int arg2, bool arg3 = true, shop@ arg4 = null, int arg5 = - 1)
+{
+    int local_2;
+    string local_3;
+    shop@ local_8;
+    shop@ local_9;
+    string local_12;
+    string local_13;
+    menu_reset(false);
+    for (local_2 = arg1; local_2 <= arg2; local_2++) {
+        local_3 = number_to_words(double(local_2), true);
+        @local_8 = arg4;
+        @local_9 = null;
+        if (local_8 !is local_9) {
+            local_3 += (((", " + (arg5 * local_2)) + " ") + arg4.get_currency((arg5 * local_2)));
+        }
+        local_12 = ("" + local_2);
+        local_13 = local_3;
+        menu_add_item(local_13, local_12, false);
+    }
+    local_2 = menu_run_extended(arg0, true, 1, true, arg3, true);
+    if (local_2 == 0) {
+        return -1;
+    }
+    local_3 = menu.get_item_name(local_2);
+    return int(string_to_number(local_3));
+}
+
+bool remove_item(collect@ arg0, int arg1 = 1)
+{
+    pocket@ local_4;
+    pocket@ local_1;
+    int local_5;
+    collect@ local_7;
+    collect@ local_8;
+    equipment@ local_9;
+    character@ local_11;
+    character@ local_12;
+    equipment@ local_10;
+    @local_4 = @bag[arg0.get_item_classification()];
+    @local_1 = local_4;
+    for (local_5 = 0; local_5 < local_1.items.get_length(); local_5++) {
+        @local_7 = local_1.items[local_5];
+        @local_8 = arg0;
+        if (local_7 is local_8) {
+            if (arg0.is_equipment()) {
+                @local_9 = cast<equipment@>(local_1.items[local_5]);
+                @local_11 = local_9.owner;
+                @local_12 = null;
+                if (local_11 !is local_12) {
+                    @local_10 = local_9;
+                    local_9.owner.unequip_accessory(local_10);
+                }
+                local_1.items.remove_at(local_5);
+                return true;
+            }
+            local_1.items[local_5].subtract_quantity(arg1);
+            return true;
+        }
+    }
+    return false;
+}
+
+void obtain_creature(character@ arg0, bool arg1 = false, string arg2 = "", string arg3 = "%playername% received %manamonname%", bool arg4 = false)
+{
+    character@ local_1;
+    character@ local_2;
+    tamer@ local_8;
+    string local_12;
+    character@[]@ local_16;
+    @local_1 = arg0;
+    @local_2 = null;
+    if (local_1 is local_2) {
+        return;
+    }
+    @local_1 = arg0;
+    received_manamon(local_1);
+    arg0.capture_text = arg2;
+    if (arg0.original_tamer == "") {
+        arg0.original_tamer = player.name;
+    }
+    if (arg0.original_tamer_id == "") {
+        arg0.original_tamer_id = player.tamer_id;
+    }
+    arg3 = string_replace(arg3, "%playername%", player.name, true);
+    arg3 = string_replace(arg3, "%manamonname%", arg0.name, true);
+    arg0.set_deviant(false);
+    arg0.controlled = true;
+    @local_8 = player;
+    @arg0.owner_tamer = local_8;
+    if (!arg1) {
+        play_me("join_party", true, get_opposite(arg4), true);
+        if (arg4) {
+            fight.play_victory_bgm();
+        }
+        storyline_scroll(arg3, true, true, false);
+        if (battle_in_progress()) {
+            rest(500);
+            @local_1 = arg0;
+            local_12 = get_scroll_friendly_description(local_1, false);
+            storyline_scroll(local_12, true, true, false);
+        }
+        if ((arg0.nickname == "") || (arg0.nickname == arg0.name)) {
+            @local_1 = arg0;
+            nickname_screen(local_1);
+        }
+    }
+    @local_16 = your_party;
+    if (!party_is_full(local_16)) {
+        @local_16 = your_party;
+        @arg0.owner_party = local_16;
+        your_party.insert_last(arg0);
+    } else {
+        @local_2 = arg0;
+        if (!arg1) {
+            local_12 = (((("Your party is full, so the " + arg0.name) + " was stored in partition ") + (add_manamon_to_storage(local_2) + 1)) + " in your transportal.");
+            storyline_scroll(local_12, true, true, false);
+        }
+    }
+    local_12 = string("");
+    arg0.set_display_name(local_12);
+}
+
+double type_effectiveness(int arg0, int arg1)
+{
+    if (arg1 == -1) {
+        return 1.0;
+    }
+    if (arg1 == 1) {
+        if (arg0 <= 20) {
+            if (arg0 >= 1) {
+                switch (arg0) {
+                    case 1:
+                        return 0.5;
+                    case 3:
+                        return 0.5;
+                    case 8:
+                        return 0.5;
+                    case 16:
+                        return 0.5;
+                    case 20:
+                        return 0.5;
+                    case 2:
+                        return 2.0;
+                    case 15:
+                        return 2.0;
+                    case 19:
+                        return 2.0;
+                    case 12:
+                        return 0.5;
+                }
+            }
+        }
+    }
+    if (arg1 == 2) {
+        if (arg0 <= 20) {
+            if (arg0 >= 1) {
+                switch (arg0) {
+                    case 3:
+                        return 2.0;
+                    case 4:
+                        return 2.0;
+                    case 1:
+                        return 0.5;
+                    case 2:
+                        return 0.5;
+                    case 12:
+                        return 0.5;
+                    case 17:
+                        return 0.5;
+                    case 20:
+                        return 0.5;
+                }
+            }
+        }
+    }
+    if (arg1 == 3) {
+        if (arg0 <= 17) {
+            if (arg0 >= 1) {
+                switch (arg0) {
+                    case 1:
+                        return 2.0;
+                    case 7:
+                        return 2.0;
+                    case 8:
+                        return 2.0;
+                    case 12:
+                        return 2.0;
+                    case 16:
+                        return 2.0;
+                    case 2:
+                        return 0.5;
+                    case 3:
+                        return 0.5;
+                    case 4:
+                        return 0.5;
+                    case 13:
+                        return 0.5;
+                    case 15:
+                        return 0.5;
+                    case 17:
+                        return 0.5;
+                }
+            }
+        }
+    }
+    if (arg1 == 4) {
+        if (arg0 <= 20) {
+            if (arg0 >= 4) {
+                switch (arg0) {
+                    case 5:
+                        return 2.0;
+                    case 15:
+                        return 2.0;
+                    case 4:
+                        return 0.5;
+                    case 7:
+                        return 0.5;
+                    case 17:
+                        return 0.5;
+                    case 20:
+                        return 0.5;
+                }
+            }
+        }
+    }
+    if (arg1 == 5) {
+        if (arg0 <= 20) {
+            if (arg0 >= 1) {
+                switch (arg0) {
+                    case 9:
+                        return 2.0;
+                    case 10:
+                        return 2.0;
+                    case 11:
+                        return 2.0;
+                    case 20:
+                        return 2.0;
+                    case 8:
+                        return 2.0;
+                    case 1:
+                        return 0.5;
+                    case 5:
+                        return 0.5;
+                    case 18:
+                        return 0.5;
+                    case 6:
+                        return -200.0;
+                }
+            }
+        }
+    }
+    if (arg1 == 6) {
+        if (arg0 <= 12) {
+            if (arg0 >= 1) {
+                switch (arg0) {
+                    case 6:
+                        return 2.0;
+                    case 5:
+                        return 2.0;
+                    case 12:
+                        return 2.0;
+                    case 10:
+                        return 2.0;
+                    case 1:
+                        return 0.5;
+                    case 2:
+                        return 0.5;
+                    case 3:
+                        return 0.5;
+                    case 4:
+                        return 0.5;
+                }
+            }
+        }
+    }
+    if (arg1 == 7) {
+        if (arg0 <= 19) {
+            if (arg0 >= 3) {
+                switch (arg0) {
+                    case 4:
+                        return 2.0;
+                    case 12:
+                        return 2.0;
+                    case 19:
+                        return 2.0;
+                    case 3:
+                        return 0.5;
+                    case 8:
+                        return 0.5;
+                    case 18:
+                        return 0.5;
+                    case 15:
+                        return -200.0;
+                }
+            }
+        }
+    }
+    if (arg1 == 8) {
+        if (arg0 <= 19) {
+            if (arg0 >= 1) {
+                switch (arg0) {
+                    case 1:
+                        return 2.0;
+                    case 7:
+                        return 2.0;
+                    case 12:
+                        return 2.0;
+                    case 16:
+                        return 2.0;
+                    case 19:
+                        return 2.0;
+                    case 3:
+                        return 0.5;
+                    case 5:
+                        return 0.5;
+                    case 8:
+                        return 0.5;
+                    case 15:
+                        return 0.5;
+                    case 17:
+                        return 0.5;
+                    case 13:
+                        return 0.5;
+                }
+            }
+        }
+    }
+    if (arg1 == 9) {
+        if (arg0 <= 21) {
+            if (arg0 >= 5) {
+                switch (arg0) {
+                    case 9:
+                        return 2.0;
+                    case 10:
+                        return 2.0;
+                    case 11:
+                        return 2.0;
+                    case 13:
+                        return 2.0;
+                    case 21:
+                        return 2.0;
+                    case 5:
+                        return 0.5;
+                    case 16:
+                        return 0.5;
+                    case 14:
+                        return -200.0;
+                    case 18:
+                        return -200.0;
+                }
+            }
+        }
+    }
+    if (arg1 == 10) {
+        if (arg0 <= 21) {
+            if (arg0 >= 5) {
+                switch (arg0) {
+                    case 9:
+                        return 2.0;
+                    case 13:
+                        return 2.0;
+                    case 21:
+                        return 2.0;
+                    case 11:
+                        return 0.5;
+                    case 17:
+                        return 0.5;
+                    case 5:
+                        return -200.0;
+                    case 16:
+                        return -200.0;
+                }
+            }
+        }
+    }
+    if (arg1 == 11) {
+        if (arg0 <= 21) {
+            if (arg0 >= 8) {
+                switch (arg0) {
+                    case 13:
+                        return 2.0;
+                    case 16:
+                        return 2.0;
+                    case 8:
+                        return 2.0;
+                    case 18:
+                        return 2.0;
+                    case 11:
+                        return 0.5;
+                    case 10:
+                        return 0.5;
+                    case 9:
+                        return 0.5;
+                    case 21:
+                        return 0.5;
+                }
+            }
+        }
+    }
+    if (arg1 == 12) {
+        if (arg0 <= 20) {
+            if (arg0 != 1) {
+                if (arg0 != 3) {
+                    if (arg0 >= 12) {
+                        switch (arg0) {
+                            case 13:
+                                return 2.0;
+                            case 17:
+                                return 2.0;
+                            case 18:
+                                return 2.0;
+                            case 19:
+                                return 2.0;
+                            case 20:
+                                return 2.0;
+                            case 12:
+                                return 0.5;
+                        }
+                    }
+                }
+            }
+            return 2.0;
+        }
+    }
+    if (arg1 == 13) {
+        if (arg0 <= 20) {
+            if (arg0 >= 5) {
+                switch (arg0) {
+                    case 5:
+                        return 2.0;
+                    case 8:
+                        return 2.0;
+                    case 10:
+                        return 2.0;
+                    case 9:
+                        return 2.0;
+                    case 20:
+                        return 2.0;
+                    case 11:
+                        return 0.5;
+                    case 13:
+                        return 0.5;
+                    case 6:
+                        return 0.5;
+                }
+            }
+        }
+    }
+    if (arg1 == 14) {
+        switch (arg0) {
+            case 18:
+                return 2.0;
+            case 21:
+                return -200.0;
+        }
+    }
+    if (arg1 == 15) {
+        if (arg0 <= 19) {
+            if (arg0 >= 2) {
+                switch (arg0) {
+                    case 2:
+                        return 2.0;
+                    case 3:
+                        return 2.0;
+                    case 12:
+                        return 2.0;
+                    case 19:
+                        return 0.5;
+                    case 16:
+                        return 0.5;
+                    case 8:
+                        return 0.5;
+                    case 13:
+                        return 0.5;
+                    case 4:
+                        return -200.0;
+                }
+            }
+        }
+    }
+    if (arg1 == 16) {
+        if (arg0 <= 18) {
+            if (arg0 != 5) {
+                if (arg0 >= 15) {
+                    switch (arg0) {
+                        case 15:
+                            return 2.0;
+                        case 16:
+                            return 0.5;
+                        case 18:
+                            return 0.5;
+                    }
+                }
+            }
+            return 2.0;
+        }
+    }
+    if (arg1 == 17) {
+        if (arg0 <= 21) {
+            if (arg0 != 9) {
+                if (arg0 != 10) {
+                    if (arg0 >= 17) {
+                        switch (arg0) {
+                            case 21:
+                                return 2.0;
+                            case 17:
+                                return 0.5;
+                            case 18:
+                                return 0.5;
+                        }
+                    }
+                }
+            }
+            return 2.0;
+        }
+    }
+    if (arg1 == 21) {
+        if (arg0 <= 18) {
+            if (arg0 >= 6) {
+                switch (arg0) {
+                    case 6:
+                        return 2.0;
+                    case 13:
+                        return 2.0;
+                    case 11:
+                        return 2.0;
+                    case 14:
+                        return 0.5;
+                    case 18:
+                        return 0.5;
+                }
+            }
+        }
+    }
+    if (arg1 == 18) {
+        if (arg0 <= 19) {
+            if (arg0 >= 5) {
+                switch (arg0) {
+                    case 5:
+                        return 2.0;
+                    case 7:
+                        return 2.0;
+                    case 9:
+                        return 2.0;
+                    case 17:
+                        return 2.0;
+                    case 13:
+                        return 0.5;
+                    case 11:
+                        return 0.5;
+                    case 19:
+                        return 0.5;
+                }
+            }
+        }
+    }
+    if (arg1 == 19) {
+        if (arg0 <= 20) {
+            if (arg0 >= 1) {
+                switch (arg0) {
+                    case 2:
+                        return 2.0;
+                    case 3:
+                        return 2.0;
+                    case 15:
+                        return 2.0;
+                    case 20:
+                        return 2.0;
+                    case 18:
+                        return 2.0;
+                    case 17:
+                        return 2.0;
+                    case 1:
+                        return 0.5;
+                    case 7:
+                        return 0.5;
+                    case 8:
+                        return 0.5;
+                    case 14:
+                        return 0.5;
+                    case 6:
+                        return 0.5;
+                }
+            }
+        }
+    }
+    if (arg1 == 20) {
+        if (arg0 <= 20) {
+            if (arg0 >= 1) {
+                switch (arg0) {
+                    case 1:
+                        return 2.0;
+                    case 15:
+                        return 2.0;
+                    case 18:
+                        return 2.0;
+                    case 3:
+                        return 0.5;
+                    case 20:
+                        return 0.5;
+                    case 6:
+                        return 0.5;
+                    case 17:
+                        return 0.5;
+                    case 12:
+                        return 0.5;
+                    case 5:
+                        return 0.5;
+                    case 13:
+                        return 0.5;
+                    case 11:
+                        return 0.5;
+                    case 9:
+                        return 0.5;
+                    case 19:
+                        return 0.5;
+                    case 14:
+                        return 0.5;
+                }
+            }
+        }
+    }
+    return 1.0;
+}
+
+void wait_for_interact_key()
+{
+    character@[]@ local_2;
+    character@ local_3;
+    string local_6;
+    string local_9;
+    sound@ local_10;
+    while (true) {
+        if (false) {
+            break;
+        }
+        @local_2 = your_party;
+        @local_3 = menu_focus_character;
+        bool __nvgt_held_3_30 = is_part_of_party(local_3, local_2);
+        @local_3 = menu_focus_character;
+        check_character(local_3, __nvgt_held_3_30, false);
+        waiting(true, true);
+        if (interact_keys()) {
+            break;
+        }
+    }
+    local_6 = string("");
+    local_9 = "story";
+    @local_10 = play_se(local_9, true, 0.0, 0, local_6, false);
+}
+
+internal_stat@ create_stat_instance(int arg0)
+{
+    internal_stat@ local_1;
+    if (arg0 == 0) {
+        @local_1 = internal_stat();
+    }
+    if (arg0 == 1) {
+        @local_1 = health_points();
+    }
+    if (arg0 == 2) {
+        @local_1 = magic_points();
+    }
+    return local_1;
+}
+
+string get_stat_name(int arg0)
+{
+    if (arg0 <= 8) {
+        if (arg0 >= 0) {
+            switch (arg0) {
+                case 0:
+                    return "Health";
+                case 1:
+                    return "Strength";
+                case 2:
+                    return "Defense";
+                case 3:
+                    return "Magic Attack";
+                case 4:
+                    return "Magic Defense";
+                case 5:
+                    return "Speed";
+                case 6:
+                    return "Magic Points";
+                case 7:
+                    return "Accuracy";
+                case 8:
+                    return "evasiveness";
+            }
+        }
+    }
+    return "";
+}
+
+double get_stage_percent(int8 arg0)
+{
+    int local_1;
+    local_1 = int(arg0);
+    if (local_1 <= 5) {
+        if (local_1 >= -5) {
+            switch (local_1) {
+                case -5:
+                    return 30.0;
+                case -4:
+                    return 40.0;
+                case -3:
+                    return 55.0;
+                case -2:
+                    return 70.0;
+                case -1:
+                    return 85.0;
+                case 0:
+                    return 100.0;
+                case 1:
+                    return 130.0;
+                case 2:
+                    return 160.0;
+                case 3:
+                    return 190.0;
+                case 4:
+                    return 220.0;
+                case 5:
+                    return 250.0;
+            }
+        }
+    }
+    alert("no", "No no, an error has occurred! Bad things");
+    return 100.0;
+}
+
+int get_accuracy_stage_percent(int8 arg0)
+{
+    int local_1;
+    local_1 = int(arg0);
+    if (local_1 <= 5) {
+        if (local_1 >= -5) {
+            switch (local_1) {
+                case -5:
+                    return 30;
+                case -4:
+                    return 40;
+                case -3:
+                    return 50;
+                case -2:
+                    return 60;
+                case -1:
+                    return 75;
+                case 0:
+                    return 100;
+                case 1:
+                    return 105;
+                case 2:
+                    return 115;
+                case 3:
+                    return 130;
+                case 4:
+                    return 150;
+                case 5:
+                    return 170;
+            }
+        }
+    }
+    alert("no", "No no, a very strange error has occurred! Bad things");
+    return 100;
+}
+
+int get_evasion_stage_percent(int8 arg0)
+{
+    int local_1;
+    local_1 = int(arg0);
+    if (local_1 <= 5) {
+        if (local_1 >= -5) {
+            switch (local_1) {
+                case -5:
+                    return 1;
+                case -4:
+                    return 7;
+                case -3:
+                    return 15;
+                case -2:
+                    return 30;
+                case -1:
+                    return 60;
+                case 0:
+                    return 100;
+                case 1:
+                    return 115;
+                case 2:
+                    return 130;
+                case 3:
+                    return 145;
+                case 4:
+                    return 160;
+                case 5:
+                    return 170;
+            }
+        }
+    }
+    alert("no", "No no, a very strange error has occurred! Bad things with evasion");
+    return 100;
+}
+
+string get_element_name(int arg0)
+{
+    if (arg0 <= 22) {
+        if (arg0 >= 1) {
+            switch (arg0) {
+                case 1:
+                    return "Flame";
+                case 2:
+                    return "Water";
+                case 3:
+                    return "Plant";
+                case 4:
+                    return "Electric";
+                case 5:
+                    return "Magic";
+                case 6:
+                    return "Dragon";
+                case 7:
+                    return "Air";
+                case 8:
+                    return "Insect";
+                case 9:
+                    return "Ghost";
+                case 10:
+                    return "Undead";
+                case 11:
+                    return "Shadow";
+                case 12:
+                    return "Ice";
+                case 13:
+                    return "Holy";
+                case 14:
+                    return "Standard";
+                case 15:
+                    return "Earth";
+                case 16:
+                    return "Poison";
+                case 17:
+                    return "Sound";
+                case 18:
+                    return "Fighting";
+                case 19:
+                    return "Stone";
+                case 20:
+                    return "Steel";
+                case 21:
+                    return "Unclassified";
+                case 22:
+                    return "unknown";
+            }
+        }
+    }
+    return "";
+}
+
+string list_elements(int[] arg0)
+{
+    int local_1;
+    string local_3;
+    int local_4;
+    string local_6;
+    local_1 = arg0.get_length();
+    for (local_4 = 0; local_4 < local_1; local_4++) {
+        local_6 = get_element_name(arg0[local_4]);
+        local_3 += local_6;
+        if (local_4 <= (local_1 - 3)) {
+            local_3 += ", ";
+        }
+        if (local_4 == (local_1 - 2)) {
+            local_3 += " and ";
+        }
+    }
+    return local_3;
+}
+
+character@ choose_manamon(int arg0)
+{
+    character@ local_1;
+    character@ local_5;
+    string local_14;
+    string local_16;
+    string local_17;
+    @local_1 = create_manamon(arg0, null, 5, true);
+    rest(250);
+    local_1.say(0, true, 100.0);
+    @local_5 = local_1;
+    local_14 = ((local_1.name + "[/]") + get_scroll_friendly_description(local_5, false));
+    storyline_scroll(local_14, true, true, false);
+    local_16 = "Yes[nc]No";
+    local_17 = "Is this the creature you want to take?";
+    if (multiple_choice(local_17, local_16, "question", false, true, true) == 1) {
+        return local_1;
+    }
+    return local_5;
+}
+
+bool give_nickname(character@ arg0)
+{
+    string local_8;
+    string local_1;
+    local_8 = (("Type the nickname for " + arg0.name) + ".");
+    local_1 = get_input(local_8, true, 15, true);
+    if ((local_1 == "") || has_only_spaces(local_1)) {
+        return false;
+    }
+    arg0.nickname = local_1;
+    return true;
+}
+
+string get_input(string arg0, bool arg1 = false, int arg2 = - 1, bool arg3 = true)
+{
+    string local_5;
+    string local_6;
+    int local_8;
+    string local_9;
+    string local_4;
+    string local_12;
+    string local_11;
+    if (arg2 > -1) {
+        arg2++;
+    }
+    speak(arg0, false, true, true);
+    local_5 = "";
+    local_6 = "";
+    get_characters();
+    while (true) {
+        if (false) {
+            break;
+        }
+        if (arg1 && key_pressed(KEY_ESCAPE)) {
+            return "";
+        }
+        local_8 = 0;
+        waiting(true, true);
+        local_6 = get_characters();
+        if (control_keys_down() && key_pressed(KEY_V)) {
+            local_6 = clipboard_read_text();
+            get_characters();
+            local_8 = 1;
+        }
+        if (local_6 != "") {
+            if (((((arg3 && !string_is_alphanumeric(local_6)) && (local_6 != " ")) && (local_6 != "-")) && (local_6 != "'")) && (local_6 != "_")) {
+                speak("Names can only contain letters a through Z, numbers 0 through 9, the space character, apostrophe, dash, and Underline.", false, true, true);
+                continue;
+            }
+            if ((arg2 > -1) && (local_5.length() >= arg2)) {
+                play_error_sound();
+                speak("Out of room", false, true, true);
+                continue;
+            }
+            local_9 = (local_5 + local_6);
+            if ((arg2 > -1) && ((local_9.length() + local_6.length()) > arg2)) {
+                local_6 = string_trim_right(local_6, ((local_9.length() + local_6.length()) - arg2));
+                play_error_sound();
+            }
+            if (local_8 == 0) {
+                local_4 = convert_to_speakable(local_6);
+                speak(local_4, false, true, true);
+            } else {
+                speak("Pasted from clipboard.", false, true, true);
+            }
+            local_5 += local_6;
+        }
+        if (key_pressed(KEY_UP) || key_pressed(KEY_DOWN)) {
+            if (local_5 != "") {
+                speak(local_5, false, true, true);
+            } else {
+                speak("Blank", false, true, true);
+            }
+        }
+        if ((local_5 != "") && key_pressed(KEY_BACK)) {
+            local_4 = string_right(local_5, 1);
+            local_12 = (convert_to_speakable(local_4) + " deleted");
+            speak(local_12, false, true, true);
+            local_11 = string_trim_right(local_5, 1);
+            local_5 = local_11;
+        }
+        if (key_pressed(KEY_RETURN)) {
+            if ((local_5 == "") && !arg1) {
+                speak("You need to write something first.", false, true, true);
+                continue;
+            }
+            return local_5;
+        }
+    }
+    return "";
+}
+
+string convert_to_speakable(string arg0)
+{
+    string local_3;
+    string local_4;
+    if (arg0 == "") {
+        return "";
+    }
+    local_3 = arg0;
+    arg0 = replace_punctuation(local_3);
+    local_4 = arg0;
+    if (string_is_upper_case(arg0)) {
+        local_4 = ("capital " + arg0);
+    }
+    return local_4;
+}
+
+string replace_punctuation(string arg0)
+{
+    string local_5;
+    string local_2;
+    local_5 = string_replace(arg0, " ", " space ", true);
+    arg0 = local_5;
+    local_2 = string_replace(arg0, "_", " underline ", true);
+    arg0 = local_2;
+    local_5 = string_replace(arg0, ".", " dot ", true);
+    arg0 = local_5;
+    local_2 = string_replace(arg0, "?", " question mark ", true);
+    arg0 = local_2;
+    local_5 = string_replace(arg0, "!", " exclaimation mark ", true);
+    arg0 = local_5;
+    local_2 = string_replace(arg0, ",", " comma ", true);
+    arg0 = local_2;
+    local_5 = string_replace(arg0, ";", " semicolon ", true);
+    arg0 = local_5;
+    local_2 = string_replace(arg0, ":", " colon ", true);
+    arg0 = local_2;
+    local_5 = string_replace(arg0, "(", " left parenthesis ", true);
+    arg0 = local_5;
+    local_2 = string_replace(arg0, ")", " right parenthesis ", true);
+    arg0 = local_2;
+    return arg0;
+}
+
+int get_numeric_input(string arg0, int arg1, int arg2, bool arg3 = false)
+{
+    int local_1;
+    string local_3;
+    string local_5;
+    local_1 = 0;
+    while (true) {
+        local_1 = 0;
+        local_3 = get_input(arg0, arg3, -1, true);
+        if (!string_is_digits(local_3)) {
+            speak("You didn't type a number!", true, true, false);
+            continue;
+        }
+        local_1 = int(string_to_number(local_3));
+        if ((local_1 < arg1) || (local_1 > arg2)) {
+            local_5 = ((("Entries must be between " + arg1) + " and ") + arg2);
+            speak(local_5, true, true, false);
+            continue;
+        }
+        break;
+    }
+    return local_1;
+}
+
+int calculate_capture(character@ arg0, double arg1)
+{
+    int local_1;
+    int local_3;
+    int local_4;
+    double local_11;
+    int local_20;
+    int local_22;
+    local_1 = 1;
+    local_3 = arg0.statuses.get_length();
+    for (local_4 = 0; local_4 < local_3; local_4++) {
+        if (arg0.statuses[local_4].significant_status) {
+            local_1 = int((double(local_1) * 1.5));
+        }
+    }
+    local_4 = 0;
+    arg1 += 0.25;
+    local_11 = ((((((3.0 * arg0.stat[0].base) - (2.0 * arg0.stat[0].current)) * arg0.rareness) * arg1) / (3.0 * arg0.stat[0].base)) * double(local_1));
+    if (local_11 > 255.0) {
+        return 5;
+    }
+    local_20 = int(get_percent(arg0.stat[0].base, arg0.stat[0].current));
+    for (local_22 = 1; local_22 <= 4; local_22++) {
+        random(random(0, 255), random(256, 65535));
+        if (double(random(0, (local_20 + 140))) <= local_11) {
+            local_4++;
+        }
+    }
+    if (local_4 > 0) {
+        local_4++;
+    }
+    if (local_4 == 0) {
+        local_4 = random(0, 1);
+    }
+    return local_4;
+}
+
+int get_first_alive(character@[]@ arg0, int arg1 = 1)
+{
+    int local_1;
+    int local_3;
+    int local_4;
+    local_1 = arg0.get_length();
+    local_3 = 0;
+    for (local_4 = 0; local_4 < local_1; local_4++) {
+        if (arg0[local_4].is_living()) {
+            local_3++;
+            if (local_3 == arg1) {
+                return local_4;
+            }
+        }
+    }
+    return -1;
+}
+
+string get_scroll_friendly_description(character@ arg0, bool arg1 = false)
+{
+    string local_1;
+    int[]@ local_5;
+    string local_3;
+    local_1 = arg0.get_manapedia_entry();
+    local_1 = make_scrolling(local_1);
+    if (arg1) {
+        return local_1;
+    }
+    @local_5 = arg0.get_elements(true);
+    local_3 = list_elements(local_5);
+    return (a_or_an(local_3, false, false) + " type.[/]") + local_1;
+}
+
+bool is_part_of_party(character@ arg0, character@[]@ arg1)
+{
+    int local_1;
+    int local_3;
+    character@ local_4;
+    character@ local_5;
+    local_1 = arg1.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        @local_4 = arg1[local_3];
+        @local_5 = arg0;
+        if (local_4 is local_5) {
+            return true;
+        }
+    }
+    return false;
+}
+
+int get_character_index(character@ arg0, character@[]@ arg1)
+{
+    int local_1;
+    int local_3;
+    character@ local_4;
+    character@ local_5;
+    local_1 = arg1.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        @local_4 = arg1[local_3];
+        @local_5 = arg0;
+        if (local_4 is local_5) {
+            return local_3;
+        }
+    }
+    return -1;
+}
+
+string get_possessive(string arg0)
+{
+    string local_1;
+    string local_3;
+    string local_4;
+    string local_5;
+    local_3 = string_right(arg0, 1);
+    local_1 = local_3;
+    if (local_1 == "s") {
+        local_5 = (arg0 + "'");
+        local_4 = local_5;
+    } else {
+        local_5 = (arg0 + "'s");
+        local_4 = local_5;
+    }
+    return local_4;
+}
+
+ability@ create_ability(int arg0)
+{
+    ability@ local_1;
+    if (arg0 == 0) {
+        @local_1 = benediction();
+    }
+    if (arg0 == 1) {
+        @local_1 = mana_conversion();
+    }
+    if (arg0 == 2) {
+        @local_1 = domesticate();
+    }
+    if (arg0 == 3) {
+        @local_1 = antitoxin();
+    }
+    if (arg0 == 4) {
+        @local_1 = extended_memory();
+    }
+    if (arg0 == 5) {
+        @local_1 = poisonous_essence();
+    }
+    if (arg0 == 6) {
+        @local_1 = vibration();
+    }
+    if (arg0 == 7) {
+        @local_1 = hard_hearing();
+    }
+    if (arg0 == 8) {
+        @local_1 = high_voltage();
+    }
+    if (arg0 == 9) {
+        @local_1 = entrap();
+    }
+    if (arg0 == 10) {
+        @local_1 = thorny_body();
+    }
+    if (arg0 == 11) {
+        @local_1 = dishearten();
+    }
+    if (arg0 == 12) {
+        @local_1 = aptitude();
+    }
+    if (arg0 == 13) {
+        @local_1 = slippery_skin();
+    }
+    if (arg0 == 14) {
+        @local_1 = panic();
+    }
+    if (arg0 == 15) {
+        @local_1 = hot_blooded();
+    }
+    if (arg0 == 16) {
+        @local_1 = clear_mind();
+    }
+    if (arg0 == 17) {
+        @local_1 = absorbent();
+    }
+    if (arg0 == 18) {
+        @local_1 = skin_armor();
+    }
+    if (arg0 == 19) {
+        @local_1 = seedy_heart();
+    }
+    if (arg0 == 20) {
+        @local_1 = steel_armor();
+    }
+    if (arg0 == 21) {
+        @local_1 = heavy_hitter();
+    }
+    if (arg0 == 22) {
+        @local_1 = avenging_spirit();
+    }
+    if (arg0 == 23) {
+        @local_1 = minature_body();
+    }
+    if (arg0 == 24) {
+        @local_1 = super_dodger();
+    }
+    if (arg0 == 25) {
+        @local_1 = levitation();
+    }
+    if (arg0 == 26) {
+        @local_1 = burning_heart();
+    }
+    if (arg0 == 27) {
+        @local_1 = normality();
+    }
+    if (arg0 == 28) {
+        @local_1 = frostfoot();
+    }
+    if (arg0 == 29) {
+        @local_1 = drowned_heart();
+    }
+    if (arg0 == 30) {
+        @local_1 = misusage();
+    }
+    if (arg0 == 31) {
+        @local_1 = soulless();
+    }
+    if (arg0 == 32) {
+        @local_1 = antivirus();
+    }
+    if (arg0 == 33) {
+        @local_1 = elemental_armor();
+    }
+    if (arg0 == 34) {
+        @local_1 = natural_healing();
+    }
+    if (arg0 == 35) {
+        @local_1 = stable_health();
+    }
+    if (arg0 == 36) {
+        @local_1 = realism();
+    }
+    if (arg0 == 37) {
+        @local_1 = sleepless();
+    }
+    if (arg0 == 38) {
+        @local_1 = irroadium_scales();
+    }
+    if (arg0 == 39) {
+        @local_1 = irroadium_stat_regulator();
+    }
+    return local_1;
+}
+
+void wait_for_voice_and_fx(bool arg0 = false)
+{
+    wait_for_voice(arg0);
+    wait_for_fx();
+}
+
+void examine_skill(skill@ arg0)
+{
+    int local_3;
+    string local_6;
+    string local_8;
+    int[]@ local_10;
+    character@ local_12;
+    if (key_pressed(KEY_D)) {
+        if (arg0.effect == 0) {
+            local_3 = arg0.effect_points;
+            if (local_3 < 0) {
+                local_3 = 0;
+            }
+            local_6 = (local_3 + " effect points");
+            speak(local_6, false, true, true);
+        }
+    }
+    if (key_pressed(KEY_R)) {
+        if (arg0.effect == 0) {
+            local_6 = (arg0.critical_rate + " percent critical rate");
+            speak(local_6, false, true, true);
+        }
+    }
+    if (key_pressed(KEY_N)) {
+        local_6 = arg0.get_description();
+        speak(local_6, false, true, true);
+    }
+    if (key_pressed(KEY_A)) {
+        if (arg0.target_self) {
+            speak("The attack targets the user.", false, true, true);
+        } else {
+            local_6 = (arg0.accuracy + " accuracy");
+            speak(local_6, false, true, true);
+        }
+    }
+    if (key_pressed(KEY_S)) {
+        local_8 = "Physical";
+        if (arg0.target_self) {
+            local_8 = "The move targets the user.";
+        } else {
+            if (arg0.special_attack) {
+                local_8 = "Special";
+            }
+        }
+        local_6 = (local_8 + " attack");
+        speak(local_6, false, true, true);
+    }
+    if (key_pressed(KEY_T)) {
+        @local_10 = array<int>();
+        @local_10 = arg0.elements;
+        local_6 = (list_elements(local_10) + " type");
+        speak(local_6, false, true, true);
+    }
+    if (false && key_pressed(KEY_M)) {
+        @local_12 = arg0.owner;
+        local_6 = (("Requires " + arg0.calculate_magic_cost(local_12)) + " magic points");
+        speak(local_6, false, true, true);
+    }
+    if ((true && !shift_keys_down()) && key_pressed(KEY_U)) {
+        local_6 = (arg0.usage_points + " usage points remaining");
+        speak(local_6, false, true, true);
+    }
+    if ((true && shift_keys_down()) && key_pressed(KEY_U)) {
+        local_6 = (arg0.base_usage_points + " maximum usage points");
+        speak(local_6, false, true, true);
+    }
+}
+
+tamer_class@ create_tamer_class(int arg0)
+{
+    tamer_class@ local_1;
+    if (arg0 == 1) {
+        @local_1 = manamon_tamer();
+    }
+    if (arg0 == 2) {
+        @local_1 = lad();
+    }
+    if (arg0 == 3) {
+        @local_1 = lass();
+    }
+    if (arg0 == 5) {
+        @local_1 = lady();
+    }
+    if (arg0 == 6) {
+        @local_1 = gentleman();
+    }
+    if (arg0 == 7) {
+        @local_1 = genius();
+    }
+    if (arg0 == 8) {
+        @local_1 = detective();
+    }
+    if (arg0 == 9) {
+        @local_1 = bellmaster();
+    }
+    if (arg0 == 10) {
+        @local_1 = musician();
+    }
+    if (arg0 == 11) {
+        @local_1 = stadium_leader();
+    }
+    if (arg0 == 4) {
+        @local_1 = insect_collector();
+    }
+    if (arg0 == 12) {
+        @local_1 = shadow_apprentice();
+    }
+    if (arg0 == 20) {
+        @local_1 = shadow_warrior();
+    }
+    if (arg0 == 21) {
+        @local_1 = shadow_administrator();
+    }
+    if (arg0 == 13) {
+        @local_1 = shadow_leader();
+    }
+    if (arg0 == 14) {
+        @local_1 = cool_kid();
+    }
+    if (arg0 == 15) {
+        @local_1 = explorer();
+    }
+    if (arg0 == 16) {
+        @local_1 = priest();
+    }
+    if (arg0 == 17) {
+        @local_1 = geologist();
+    }
+    if (arg0 == 18) {
+        @local_1 = guitarist();
+    }
+    if (arg0 == 19) {
+        @local_1 = magician();
+    }
+    if (arg0 == 22) {
+        @local_1 = birdwatcher();
+    }
+    if (arg0 == 23) {
+        @local_1 = fisher();
+    }
+    if (arg0 == 24) {
+        @local_1 = shadow_child();
+    }
+    if (arg0 == 25) {
+        @local_1 = junior_administrator();
+    }
+    if (arg0 == 26) {
+        @local_1 = athlete();
+    }
+    if (arg0 == 27) {
+        @local_1 = tough_guy();
+    }
+    if (arg0 == 28) {
+        @local_1 = tough_girl();
+    }
+    if (arg0 == 29) {
+        @local_1 = pianist();
+    }
+    if (arg0 == 30) {
+        @local_1 = dead_tamer();
+    }
+    if (arg0 == 31) {
+        @local_1 = rich_kid();
+    }
+    if (arg0 == 32) {
+        @local_1 = electrician();
+    }
+    if (arg0 == 33) {
+        @local_1 = swimmer();
+    }
+    if (arg0 == 34) {
+        @local_1 = actor();
+    }
+    if (arg0 == 35) {
+        @local_1 = actress();
+    }
+    if (arg0 == 36) {
+        @local_1 = master_tamer();
+    }
+    if (arg0 == 37) {
+        @local_1 = manamon_master();
+    }
+    if (arg0 == 38) {
+        @local_1 = doctor();
+    }
+    return local_1;
+}
+
+tamer@ get_tamer(int arg0, string arg1, int arg2 = 0, bool arg3 = false)
+{
+    string local_1;
+    tamer_class@ local_7;
+    string local_9;
+    tamer@ local_11;
+    dictionary@ local_12;
+    tamer@ local_10;
+    load_tamer_data();
+    local_1 = ((((arg0 + "_") + arg1) + "_") + arg2);
+    if (!tamer_data.exists((local_1 + "tamer_type_id"))) {
+        @local_7 = create_tamer_class(arg0);
+        local_9 = ((("The tamer requested does not exist. " + local_7.name) + " - ") + arg1);
+        error(local_9);
+        return local_10;
+    }
+    @local_11 = tamer();
+    @local_12 = tamer_data;
+    local_11.deserialize(local_12, local_1, arg3);
+    @local_10 = local_11;
+    return local_10;
+}
+
+battle@ battle_tamer(tamer@ arg0, int arg1 = - 1, bool arg2 = true)
+{
+    int local_1;
+    battle@ local_3;
+    tamer@ local_4;
+    local_1 = arg0.allowed_creatures_on_field;
+    if (arg1 > 0) {
+        arg0.allowed_creatures_on_field = arg1;
+    }
+    @local_3 = battle();
+    local_3.battle_type = 1;
+    local_3.fade_environment = false;
+    @local_4 = player;
+    local_3.player_team.insert_last(local_4);
+    local_3.opponent_team.insert_last(arg0);
+    arg0.original_allowed_creatures = local_1;
+    local_3.can_flee = false;
+    if (arg0.battle_bgm != "") {
+        local_3.bgm = arg0.battle_bgm;
+    } else {
+        local_3.bgm = "tamer_battle";
+    }
+    if (arg2) {
+        local_3.start();
+    }
+    return local_3;
+}
+
+battle@ battle_tamer(int arg0, string arg1, int arg2 = 0, int arg3 = - 1, bool arg4 = true)
+{
+    string local_2;
+    tamer@ local_3;
+    battle@ local_4;
+    local_2 = arg1;
+    @local_3 = get_tamer(arg0, local_2, arg2, false);
+    @local_4 = battle_tamer(local_3, arg3, arg4);
+    return local_4;
+}
+
+void play_manamon_sfx(int arg0, bool arg1 = false, int arg2 = 0)
+{
+    character@ local_1;
+    string local_7;
+    string local_10;
+    sound@ local_11;
+    @local_1 = create_manamon(arg0);
+    local_7 = (("sounds/voice/monster/" + local_1.internal_name) + "/");
+    local_10 = "intro1";
+    @local_11 = play_se(local_10, arg1, float(arg2), 0, local_7, false);
+    local_1.destroy();
+}
+
+bool is_in_range(double arg0, double arg1, double arg2)
+{
+    if ((arg2 < arg0) || (arg2 > arg1)) {
+        return false;
+    }
+    return true;
+}
+
+double calculate_advantage_multiplier(int[]@ arg0, int[]@ arg1, character@ arg2 = null)
+{
+    double local_2;
+    int local_5;
+    int local_7;
+    int local_8;
+    int local_9;
+    double local_11;
+    character@ local_13;
+    character@ local_14;
+    local_2 = 1.0;
+    local_5 = arg0.get_length();
+    for (local_7 = 0; local_7 < local_5; local_7++) {
+        local_8 = arg1.get_length();
+        for (local_9 = 0; local_9 < local_8; local_9++) {
+            local_11 = type_effectiveness(arg0[local_7], arg1[local_9]);
+            if (local_11 == -200.0) {
+                @local_13 = arg2;
+                @local_14 = null;
+                if (local_13 !is local_14) {
+                    local_11 = arg2.negate_immunity(arg1[local_9]);
+                }
+                if ((local_11 == 0.0) || (local_11 == -200.0)) {
+                    return -200.0;
+                }
+            }
+            local_2 *= local_11;
+        }
+    }
+    return local_2;
+}
+
+double calculate_stab_multiplier(int[]@ arg0, int[]@ arg1)
+{
+    int local_1;
+    int local_3;
+    int local_4;
+    int local_5;
+    int local_6;
+    double local_9;
+    local_1 = 0;
+    local_3 = arg0.get_length();
+    for (local_4 = 0; local_4 < local_3; local_4++) {
+        local_5 = arg1.get_length();
+        for (local_6 = 0; local_6 < local_5; local_6++) {
+            if (arg0[local_4] == arg1[local_6]) {
+                local_1++;
+            }
+        }
+    }
+    local_9 = 1.0;
+    switch (local_1) {
+        case 1:
+            local_9 = 1.5;
+            break;
+        case 2:
+            local_9 = 1.75;
+            break;
+        case 3:
+            local_9 = 2.0;
+    }
+    if ((local_9 == 0.0) && (local_1 > 0)) {
+        local_9 = double((float(local_1) * 1.5));
+    }
+    return local_9;
+}
+
+double calculate_status_multiplier(character@ arg0, turn@ arg1)
+{
+    int local_1;
+    int local_3;
+    int local_4;
+    turn@ local_6;
+    character@ local_7;
+    local_1 = 1;
+    local_3 = arg0.statuses.get_length();
+    for (local_4 = 0; local_4 < local_3; local_4++) {
+        @local_6 = arg1;
+        @local_7 = arg0;
+        local_1 *= arg0.statuses[local_4].modify_attack(local_7, local_6);
+    }
+    return double(local_1);
+}

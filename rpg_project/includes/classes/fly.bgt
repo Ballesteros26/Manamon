@@ -1,0 +1,33 @@
+// includes/classes/fly.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class fly : skill {
+
+    fly() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_5;
+        skill::reset();
+        this.effect = 0;
+        this.effect_points = 100;
+        this.set_max_up(10);
+        this.set_type(65);
+        this.accuracy = 95;
+        this.add_element(7);
+        this.give_charging_text("%name% flew into the air.");
+        this.set_description("The user flies into the sky, likely evading the user's next move. The user then flies down on the enemy, slamming into them.");
+        this.chargeup_turns = 1;
+        this.set_chargeup_flag(7, -1);
+        local_3 = string("");
+        local_5 = "Fly";
+        this.set_name(local_5, local_3);
+    }
+
+}

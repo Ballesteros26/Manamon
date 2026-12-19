@@ -1,0 +1,68 @@
+// includes/classes/magic_restorative.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class magic_restorative : healer_item, collect {
+
+    magic_restorative() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_2;
+        healer_item::reset();
+        local_2 = "Magic Restorative";
+        this.set_name(local_2);
+        this.type = 6;
+        this.cost = 80;
+        this.healing_amount = 50;
+        this.description = (("An oddly colored pill. It will regain up to " + this.healing_amount) + " magic points.");
+    }
+
+    bool use()
+    {
+        character@ local_1;
+        character@ local_2;
+        string local_13;
+        int local_14;
+        @local_1 = this.user;
+        @local_2 = null;
+        if (local_1 is local_2) {
+            return false;
+        }
+        if ((this.user.stat[6].current >= this.user.stat[6].base) || (this.user.stat[6].current <= 0.0)) {
+            local_13 = "It won't have any effect";
+            speak(local_13, true, true, false);
+            return false;
+        }
+        local_14 = int(this.user.stat[6].current);
+        @local_1 = this.user;
+        heal_magic_points(local_1, this.healing_amount);
+        this.play_use_sfx();
+        this.speak_healed_amount(int((this.user.stat[6].current - double(local_14))));
+        return true;
+    }
+
+    void play_use_sfx()
+    {
+        this.play_item_se("drink", false);
+        rest(250);
+        this.play_item_se("heal", true);
+    }
+
+    void speak_healed_amount(int arg0)
+    {
+        string local_1;
+        string local_8;
+        local_1 = "magic points";
+        if (arg0 == 1) {
+            local_1 = "magic point";
+        }
+        local_8 = (((((((this.user.name + " drinks the ") + this.name) + ", healing ") + arg0) + " ") + local_1) + ".");
+        speak(local_8, true, true, false);
+    }
+
+}

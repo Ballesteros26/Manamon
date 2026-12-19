@@ -1,0 +1,32 @@
+// includes/classes/criterion.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class criterion {
+    int type;
+    int value;
+
+    criterion() {
+    }
+
+    bool meets_requirements(character@ arg0)
+    {
+        criterion@ local_1;
+        criterion@ local_3;
+        @local_1 = arg0.get_criterion(type);
+        @local_3 = null;
+        if (local_1 !is local_3) {
+            if (value == local_1.value) {
+                return true;
+            }
+        }
+        if (arg0.check_level_transformations && (type == 0)) {
+            if (arg0.level >= value) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+}

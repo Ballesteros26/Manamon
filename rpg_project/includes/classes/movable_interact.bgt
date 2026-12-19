@@ -1,0 +1,91 @@
+// includes/classes/movable_interact.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class movable_interact : interact {
+    string move_sound;
+
+    movable_interact() {
+        move_sound = string();
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        interact::reset();
+        this.sound_file = "movable_interact";
+        this.type = 24;
+        this.pan_step = 3.0;
+        this.volume_step = 3.0;
+        this.restore_location_on_exit = true;
+        this.save_local_position = true;
+        move_sound = "";
+        this.solid = true;
+        this.restore_active_on_exit = true;
+    }
+
+    void act()
+    {
+        this.push_act();
+        this.check_events();
+    }
+
+    bool can_collide(interact@ arg0)
+    {
+        if (interact::can_collide(arg0)) {
+            return true;
+        }
+        if (!arg0.solid) {
+            if (!this.is_connection()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void play_push_sound()
+    {
+        string local_3;
+        string local_7;
+        local_3 = string("");
+        local_7 = move_sound;
+        this.play_sound(local_7, false, -2.0, -2.0, local_3, false);
+    }
+
+    void push_act()
+    {
+        int local_1;
+        int local_3;
+        int local_4;
+        int local_5;
+        string local_8;
+        string local_11;
+        local_1 = this.x;
+        local_3 = this.y;
+        local_4 = this.x;
+        local_5 = this.y;
+        if (facing == 2) {
+            local_4--;
+        }
+        if (facing == 3) {
+            local_4++;
+        }
+        if (facing == 1) {
+            local_5--;
+        }
+        if (facing == 0) {
+            local_5++;
+        }
+        this.move(local_4, local_5);
+        if (!this.is_legal_location()) {
+            this.move(local_1, local_3);
+            local_8 = string("");
+            local_11 = "bump_interact";
+            this.play_sound(local_11, false, -2.0, -2.0, local_8, false);
+            return;
+        }
+    }
+
+}

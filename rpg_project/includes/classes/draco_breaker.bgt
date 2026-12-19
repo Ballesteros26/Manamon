@@ -1,0 +1,32 @@
+// includes/classes/draco_breaker.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class draco_breaker : skill {
+
+    draco_breaker() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_4;
+        skill::reset();
+        this.effect = 0;
+        this.effect_points = 150;
+        this.set_max_up(5);
+        this.set_type(154);
+        this.accuracy = 90;
+        this.add_element(6);
+        this.give_recharging_text("%name% is resting after its last attack.");
+        this.set_description("The user's claw elongates into a mighty sword which slashes the foe repeatedly.");
+        this.recharge_turns = 1;
+        local_3 = string("");
+        local_4 = "Draco Breaker";
+        this.set_name(local_4, local_3);
+    }
+
+}

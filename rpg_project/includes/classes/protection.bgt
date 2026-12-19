@@ -1,0 +1,41 @@
+// includes/classes/protection.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class protection : status {
+    int protection_type;
+
+    protection() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        status::reset();
+        this.type = 2;
+        this.runs = 4;
+        this.set_pseudo();
+    }
+
+    bool act(character@[]@ arg0, character@[]@ arg1, character@ arg2 = null)
+    {
+        return this.standard_status_handler();
+    }
+
+    void infect()
+    {
+        this.length = 0;
+        status::infect();
+    }
+
+    void speak_infect_text()
+    {
+    }
+
+    void speak_uninfect_text()
+    {
+    }
+
+}

@@ -1,0 +1,3330 @@
+// includes/classes/character.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class character : class_type {
+    bool controlled;
+    int level;
+    int current_exp;
+    string internal_name;
+    string name;
+    string display_name;
+    string nickname;
+    bool is_name;
+    int type;
+    character@[]@ owner_party;
+    int exp_gain_rate;
+    skill@[] skills;
+    equipment@[] accessories;
+    voice_manager@ voice;
+    flag@[] flags;
+    int[] elements;
+    equipment@ default_weapon;
+    tamer@ owner_tamer;
+    ability@[] abilities;
+    status@[] statuses;
+    double rareness;
+    int voice_pan;
+    int voice_volume;
+    bool should_get_experience;
+    bool deviant;
+    turn@ stuck_on_move;
+    bool check_level_transformations;
+    turn@ current_move;
+    criterion[] current_criteria;
+    int last_move_index;
+    manamon_entry@ creature_info;
+    a_i_weight[] weights;
+    double training_points;
+    double pending_points;
+    skill@ last_skill;
+    element_modifier@[] element_modifiers;
+    bool can_get_experience;
+    item@ held_item;
+    status@[] responsible_statuses;
+    character@ killer;
+    bool foreign_battler;
+    bool save_additional_information;
+    string capture_text;
+    string original_tamer;
+    int level_at_battle_start;
+    bool already_checked_deviant;
+    string original_tamer_id;
+    bool can_change_nickname;
+    bool disobedient;
+    bool mythic;
+    string unique_id;
+
+    character() {
+        internal_name = string();
+        name = string();
+        display_name = string();
+        nickname = string();
+        capture_text = string();
+        original_tamer = string();
+        original_tamer_id = string();
+        unique_id = string();
+        super();
+        exp_gain_rate = 0;
+    }
+
+    void reset()
+    {
+        int local_2;
+        int local_3;
+        int local_5;
+        int local_10;
+        int local_12;
+        class_type::reset();
+        voice_pan = 0;
+        voice_volume = 0;
+        controlled = false;
+        internal_name = "";
+        name = "";
+        display_name = "";
+        nickname = "";
+        this.sound_filepath = "";
+        is_name = false;
+        flags.resize(0);
+        exp_gain_rate = 0;
+        current_exp = 0;
+        level = 0;
+        local_2 = skills.get_length();
+        for (local_3 = 0; local_3 < local_2; local_3++) {
+            skills[local_3].reset();
+        }
+        skills.resize(0);
+        local_3 = accessories.get_length();
+        for (local_5 = 0; local_5 < local_3; local_5++) {
+            accessories[local_5].reset();
+        }
+        accessories.resize(0);
+        elements.resize(0);
+        this.intellect = 5;
+        this.setup_variations();
+        @owner_party = null;
+        @owner_tamer = null;
+        @current_move = null;
+        local_5 = abilities.get_length();
+        for (local_10 = 0; local_10 < local_5; local_10++) {
+            abilities[local_10].reset();
+        }
+        abilities.resize(0);
+        local_10 = statuses.get_length();
+        for (local_12 = 0; local_12 < local_10; local_12++) {
+            statuses[local_12].reset();
+        }
+        statuses.resize(0);
+        this.set_default_weapon();
+        rareness = 500.0;
+        should_get_experience = false;
+        can_get_experience = true;
+        deviant = false;
+        already_checked_deviant = false;
+        @stuck_on_move = null;
+        check_level_transformations = false;
+        last_move_index = 1;
+        weights.resize(0);
+        @creature_info = null;
+        training_points = 0.0;
+        pending_points = 0.0;
+        @last_skill = null;
+        element_modifiers.resize(0);
+        @held_item = null;
+        responsible_statuses.resize(0);
+        @killer = null;
+        foreign_battler = false;
+        save_additional_information = true;
+        capture_text = "";
+        original_tamer = "";
+        original_tamer_id = "";
+        this.reset_transformation_criteria();
+        level_at_battle_start = -1;
+        can_change_nickname = true;
+        disobedient = false;
+        mythic = false;
+        unique_id = "";
+    }
+
+    void serialize(dictionary@ arg0, string arg1)
+    {
+        dictionary@ local_2;
+        int local_10;
+        int local_11;
+        string local_1;
+        int local_13;
+        item@ local_15;
+        item@ local_16;
+        @local_2 = arg0;
+        class_type::serialize(local_2, arg1);
+        arg0.set((arg1 + "current_exp"), int64(current_exp));
+        arg0.set((arg1 + "level"), int64(level));
+        arg0.set((arg1 + "check_level_transformations"), check_level_transformations);
+        arg0.set((arg1 + "deviant"), deviant);
+        arg0.set((arg1 + "controlled"), controlled);
+        arg0.set((arg1 + "disobedient"), disobedient);
+        if ((display_name != name) && (display_name != nickname)) {
+            arg0.set((arg1 + "display_name"), display_name);
+        }
+        arg0.set((arg1 + "is_name"), is_name);
+        arg0.set((arg1 + "type"), int64(type));
+        arg0.set((arg1 + "kind"), int64(this.kind));
+        arg0.set((arg1 + "nickname"), nickname);
+        arg0.set((arg1 + "save_additional_information"), save_additional_information);
+        if (save_additional_information) {
+            arg0.set((arg1 + "capture_text"), capture_text);
+            arg0.set((arg1 + "original_tamer"), original_tamer);
+            arg0.set((arg1 + "original_tamer_id"), original_tamer_id);
+            arg0.set((arg1 + "can_change_nickname"), can_change_nickname);
+            arg0.set((arg1 + "unique_id"), unique_id);
+        }
+        local_10 = statuses.get_length();
+        arg0.set((arg1 + "statuses"), int64(local_10));
+        for (local_11 = 0; local_11 < local_10; local_11++) {
+            local_1 = ((arg1 + "statuses") + local_11);
+            @local_2 = arg0;
+            statuses[local_11].serialize(local_2, local_1);
+        }
+        arg0.set((arg1 + "exp_gain_rate"), int64(exp_gain_rate));
+        arg0.set((arg1 + "training_points"), training_points);
+        arg0.set((arg1 + "pending_points"), pending_points);
+        arg0.set((arg1 + "already_checked_deviant"), already_checked_deviant);
+        local_11 = skills.get_length();
+        arg0.set((arg1 + "skills"), int64(skills.get_length()));
+        for (local_13 = 0; local_13 < local_11; local_13++) {
+            local_1 = (((arg1 + "skills_") + local_13) + ".");
+            @local_2 = arg0;
+            skills[local_13].serialize(local_2, local_1);
+        }
+        @local_2 = arg0;
+        this.serialize_accessories(local_2, arg1);
+        @local_15 = held_item;
+        @local_16 = null;
+        if (local_15 !is local_16) {
+            arg0.delete((arg1 + "no_held_item"));
+            local_1 = (arg1 + "held_item");
+            @local_2 = arg0;
+            held_item.serialize(local_2, local_1);
+            return;
+        }
+        arg0.set((arg1 + "no_held_item"), 0);
+    }
+
+    void deserialize(dictionary@ arg0, string arg1)
+    {
+        int local_4;
+        dictionary@ local_2;
+        int64 __nvgt_out_8_47;
+        int local_10;
+        int local_11;
+        int64 __nvgt_out_8_115;
+        internal_stat@ local_14;
+        string local_1;
+        int64 __nvgt_out_8_282;
+        int64 __nvgt_out_20_313;
+        bool __nvgt_out_3_346;
+        bool __nvgt_out_9_377;
+        bool __nvgt_out_3_408;
+        bool __nvgt_out_9_467;
+        string __nvgt_out_5_536;
+        bool __nvgt_ret_536;
+        bool __nvgt_out_9_575;
+        int64 __nvgt_out_20_635;
+        string __nvgt_out_5_671;
+        bool __nvgt_ret_671;
+        int64 __nvgt_out_20_708;
+        string local_21;
+        double __nvgt_out_20_790;
+        double __nvgt_out_8_819;
+        bool __nvgt_out_3_878;
+        string __nvgt_out_13_925;
+        bool __nvgt_ret_925;
+        string __nvgt_out_13_967;
+        bool __nvgt_ret_967;
+        string __nvgt_out_13_1009;
+        bool __nvgt_ret_1009;
+        bool __nvgt_out_9_1048;
+        string __nvgt_out_6_1082;
+        bool __nvgt_ret_1082;
+        int64 __nvgt_out_8_1121;
+        int local_12;
+        int64 __nvgt_out_20_1185;
+        status@ local_23;
+        string local_22;
+        bool __nvgt_out_3_1277;
+        int64 __nvgt_out_8_1315;
+        int local_16;
+        int64 __nvgt_out_8_1379;
+        skill@ local_26;
+        character@ local_28;
+        int64 __nvgt_out_8_1557;
+        item@ local_29;
+        @local_2 = arg0;
+        class_type::deserialize(local_2, arg1);
+        this.stat.resize(0);
+        arg0.get((arg1 + "stat"), __nvgt_out_8_47);
+        local_4 = int(__nvgt_out_8_47);
+        local_10 = 0;
+        for (local_11 = 0; local_11 < local_4; local_11++) {
+            arg0.get((((arg1 + ".stat.") + local_11) + "stat_type"), __nvgt_out_8_115);
+            @local_14 = create_stat_instance(int(__nvgt_out_8_115));
+            local_1 = ((arg1 + ".stat.") + local_11);
+            @local_2 = arg0;
+            local_14.deserialize(local_2, local_1, this.save_variation_info);
+            local_14.stat_id = int8(local_11);
+            if (local_11 < 7) {
+                local_14.initial = double(manamon_table[type].initial_stats[local_11]);
+            }
+            if (double(int(local_14.initial)) != local_14.initial) {
+                local_10 = 1;
+            }
+            this.stat.insert_last(local_14);
+        }
+        this.setup_battle_stats();
+        arg0.get((arg1 + "current_exp"), __nvgt_out_8_282);
+        current_exp = int(__nvgt_out_8_282);
+        arg0.get((arg1 + "level"), __nvgt_out_20_313);
+        level = int(__nvgt_out_20_313);
+        arg0.get((arg1 + "check_level_transformations"), __nvgt_out_3_346);
+        check_level_transformations = __nvgt_out_3_346;
+        arg0.get((arg1 + "deviant"), __nvgt_out_9_377);
+        deviant = __nvgt_out_9_377;
+        arg0.get((arg1 + "controlled"), __nvgt_out_3_408);
+        controlled = __nvgt_out_3_408;
+        if (arg0.exists((arg1 + "disobedient"))) {
+            arg0.get((arg1 + "disobedient"), __nvgt_out_9_467);
+            disobedient = __nvgt_out_9_467;
+        } else {
+            disobedient = false;
+        }
+        if (arg0.exists((arg1 + "display_name"))) {
+            __nvgt_ret_536 = arg0.get((arg1 + "display_name"), __nvgt_out_5_536);
+            display_name = __nvgt_out_5_536;
+        }
+        arg0.get((arg1 + "is_name"), __nvgt_out_9_575);
+        is_name = __nvgt_out_9_575;
+        arg0.set((arg1 + "type"), int64(type));
+        arg0.get((arg1 + "kind"), __nvgt_out_20_635);
+        this.kind = int(__nvgt_out_20_635);
+        __nvgt_ret_671 = arg0.get((arg1 + "nickname"), __nvgt_out_5_671);
+        nickname = __nvgt_out_5_671;
+        arg0.get((arg1 + "exp_gain_rate"), __nvgt_out_20_708);
+        exp_gain_rate = int(__nvgt_out_20_708);
+        local_1 = string("");
+        local_21 = string("");
+        this.set_name(name, is_name, local_21, local_1);
+        arg0.get((arg1 + "training_points"), __nvgt_out_20_790);
+        training_points = __nvgt_out_20_790;
+        arg0.get((arg1 + "pending_points"), __nvgt_out_8_819);
+        pending_points = __nvgt_out_8_819;
+        if (arg0.exists((arg1 + "save_additional_information"))) {
+            arg0.get((arg1 + "save_additional_information"), __nvgt_out_3_878);
+            save_additional_information = __nvgt_out_3_878;
+        } else {
+            save_additional_information = true;
+        }
+        if (save_additional_information) {
+            __nvgt_ret_925 = arg0.get((arg1 + "capture_text"), __nvgt_out_13_925);
+            capture_text = __nvgt_out_13_925;
+            __nvgt_ret_967 = arg0.get((arg1 + "original_tamer"), __nvgt_out_13_967);
+            original_tamer = __nvgt_out_13_967;
+            __nvgt_ret_1009 = arg0.get((arg1 + "original_tamer_id"), __nvgt_out_13_1009);
+            original_tamer_id = __nvgt_out_13_1009;
+            arg0.get((arg1 + "can_change_nickname"), __nvgt_out_9_1048);
+            can_change_nickname = __nvgt_out_9_1048;
+            __nvgt_ret_1082 = arg0.get((arg1 + "unique_id"), __nvgt_out_6_1082);
+            unique_id = __nvgt_out_6_1082;
+        }
+        arg0.get((arg1 + "statuses"), __nvgt_out_8_1121);
+        local_11 = int(__nvgt_out_8_1121);
+        for (local_12 = 0; local_12 < local_11; local_12++) {
+            arg0.get((((arg1 + "statuses") + local_12) + "type"), __nvgt_out_20_1185);
+            @local_23 = this.give_status(int(__nvgt_out_20_1185), true);
+            local_22 = ((arg1 + "statuses") + local_12);
+            @local_2 = arg0;
+            local_23.deserialize(local_2, local_22);
+        }
+        arg0.get((arg1 + "already_checked_deviant"), __nvgt_out_3_1277);
+        already_checked_deviant = __nvgt_out_3_1277;
+        arg0.get((arg1 + "skills"), __nvgt_out_8_1315);
+        local_12 = int(__nvgt_out_8_1315);
+        for (local_16 = 0; local_16 < local_12; local_16++) {
+            arg0.get((((arg1 + "skills_") + local_16) + ".type"), __nvgt_out_8_1379);
+            @local_26 = create_skill(int(__nvgt_out_8_1379));
+            @local_28 = this;
+            @local_26.owner = local_28;
+            local_22 = (((arg1 + "skills_") + local_16) + ".");
+            @local_2 = arg0;
+            local_26.deserialize(local_2, local_22);
+            skills.insert_last(local_26);
+        }
+        @local_2 = arg0;
+        this.deserialize_accessories(local_2, arg1);
+        if (!arg0.exists((arg1 + "no_held_item"))) {
+            arg0.get((arg1 + "held_itemtype"), __nvgt_out_8_1557);
+            @local_29 = create_item(int(__nvgt_out_8_1557));
+            @held_item = local_29;
+            local_21 = (arg1 + "held_item");
+            @local_2 = arg0;
+            held_item.deserialize(local_2, local_21);
+            @local_28 = this;
+            @held_item.holder = local_28;
+        }
+        local_22 = string("");
+        this.set_display_name(local_22);
+        if (local_10 != 0) {
+            this.upgrade_base_stats();
+        }
+    }
+
+    void set_initial_stats_in_table()
+    {
+        int local_2;
+        creature_info.initial_stats.resize(7);
+        for (local_2 = 0; local_2 < 7; local_2++) {
+            creature_info.initial_stats[local_2] = int(this.stat[local_2].initial);
+        }
+    }
+
+    void set_stats(bool arg0 = false, bool arg1 = false)
+    {
+        int local_8;
+        int local_1;
+        int local_3;
+        int local_7;
+        equipment@ local_11;
+        local_1 = this.stat.get_length();
+        local_3 = 0;
+        for (; local_3 < local_1; local_3++) {
+            if (!arg0) {
+                if ((int(this.stat[local_3].stat_type) == 1) || (int(this.stat[local_3].stat_type) == 2)) {
+                    continue;
+                }
+            }
+            this.stat[local_3].reset_current();
+            local_7 = int(this.stat[local_3].stage);
+            this.stat[local_3].stage = 0;
+            if (arg1) {
+                this.stat[local_3].change_stage(int8(local_7), false);
+            }
+            if (arg1) {
+                continue;
+            }
+            this.stat[local_3].stat_change = 0.0;
+        }
+        local_8 = accessories.get_length();
+        for (local_7 = 0; local_7 < local_8; local_7++) {
+            @local_11 = accessories[local_7];
+            this.equipment_boost(local_11);
+        }
+    }
+
+    void act(turn@ arg0, character@[]@ arg1, character@[]@ arg2)
+    {
+        a_i_weight[]@ local_5;
+        int local_6;
+        int local_8;
+        turn@ local_11;
+        int local_12;
+        int local_13;
+        skill@ local_14;
+        character@ local_15;
+        turn@ local_16;
+        skill@ local_17;
+        character@[]@ local_21;
+        a_i_weight@ local_22;
+        a_i_weight@ local_23;
+        a_i_weight[]@ local_24;
+        double local_10;
+        roulette_wheel_selector@ local_25;
+        roulette_node@ local_28;
+        roulette_node@ local_29;
+        @local_5 = array<a_i_weight>();
+        local_6 = arg2.get_length();
+        local_8 = 0;
+        while (local_8 < local_6) {
+            @local_11 = turn();
+            local_12 = skills.get_length();
+            local_13 = 0;
+            for (; local_13 < local_12; local_13++) {
+                @local_14 = skills[local_13];
+                local_11.reset();
+                @local_11.the_skill = local_14;
+                @local_15 = this;
+                @local_11.user = local_15;
+                if (local_14.target_self) {
+                    @local_15 = this;
+                    local_11.set_target(local_15);
+                } else {
+                    @local_15 = arg2[local_8];
+                    local_11.set_target(local_15);
+                }
+                @local_16 = local_11;
+                @local_17 = local_14;
+                @local_15 = local_11.target;
+                local_10 = this.calculate_score(local_15, 3, local_17, local_16);
+                if (local_14.multitarget()) {
+                    double __nvgt_held_17_146 = this.calculate_score(local_15, 3, local_17, local_16);
+                    @local_17 = local_14;
+                    if (this.increase_a_i_score(local_17, __nvgt_held_17_146)) {
+                        continue;
+                    }
+                }
+                arg0.clear_targets();
+                arg0.action = 3;
+                @local_17 = skills[local_13];
+                arg0.set_skill(local_17);
+                @local_21 = arg2;
+                arg0.auto_set_targets(local_8, local_21, -1, -1, true);
+                @local_22 = a_i_weight();
+                local_22.score = local_10;
+                local_22.move = arg0;
+                if (local_10 < 0.0) {
+                    @local_15 = this;
+                    if (local_22.move.the_skill.can_use(local_15)) {
+                        local_5.insert_last(local_22);
+                    }
+                    continue;
+                }
+                @local_23 = local_22;
+                this.add_a_i_weight(local_23);
+            }
+            if (weights.is_empty()) {
+                @local_24 = local_5;
+                this.add_unwanted_attacks(local_24);
+            }
+            @local_15 = arg2[local_8];
+            local_10 = this.calculate_score(local_15, 7, local_17, local_16);
+            if ((local_10 <= 0.0) && weights.is_empty()) {
+                local_10 = 1.0;
+            }
+            if ((local_10 > 0.0) && false) {
+                arg0.action = 7;
+                @local_22 = a_i_weight();
+                local_22.score = local_10;
+                local_22.move = arg0;
+            }
+            local_8++;
+        }
+        @local_25 = roulette_wheel_selector();
+        local_13 = weights.get_length();
+        for (local_8 = 0; local_8 < local_13; local_8++) {
+            if (weights[local_8].score > -1.0) {
+                local_25.add_item(local_8, uint(weights[local_8].score));
+            }
+        }
+        @local_28 = local_25.spin_wheel();
+        @local_29 = null;
+        if (local_28 !is local_29) {
+            arg0 = weights[local_28.get_item_type()].move;
+        } else {
+            @local_16 = arg0;
+            set_final_endeavor(local_16);
+        }
+        weights.resize(0);
+        garbage_collect(1000);
+    }
+
+    void hurt(int arg0, character@ arg1 = null, bool arg2 = false, double arg3 = 1)
+    {
+        int local_1;
+        tamer@ local_7;
+        tamer@[]@ local_9;
+        tamer@[]@ local_10;
+        character@ local_12;
+        character@ local_11;
+        character@ local_17;
+        local_1 = (battle_in_progress() ? 1 : 0);
+        if (local_1 == 0) {
+            total_damage_received += double(arg0);
+        } else {
+            @local_7 = owner_tamer;
+            @local_9 = fight.get_associated_team(local_7);
+            @local_10 = fight.player_team;
+            if (local_9 is local_10) {
+                total_damage_received += double(arg0);
+            } else {
+                total_damage_dealt += double(arg0);
+            }
+        }
+        @local_12 = arg1;
+        @local_11 = this;
+        if (local_12 is local_11) {
+            @arg1 = local_11;
+        }
+        this.stat[0].current -= double(arg0);
+        if (local_1 != 0) {
+            @local_11 = this;
+            fight.battler_hurt(local_11, int(get_percent(this.stat[0].base, double(arg0))));
+        }
+        if (this.stat[0].current > 0.0) {
+            this.say(1, false, 100.0);
+        } else {
+            this.say(3, false, 100.0);
+        }
+        if (this.stat[0].current <= 0.0) {
+            if (local_1 != 0) {
+                @local_11 = this;
+                @local_17 = arg1;
+                fight.award_for_ko(local_17, local_11);
+            }
+            this.kill();
+        }
+    }
+
+    void upgrade_base_stats()
+    {
+        int local_1;
+        int local_3;
+        int local_4;
+        local_1 = this.stat.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (local_3 >= 7) {
+                return;
+            }
+            local_4 = int(this.stat[local_3].base);
+            this.stat[local_3].calculate_stat(level, true);
+            if (((local_3 == 0) && true) && !this.is_dead()) {
+                this.stat[local_3].current += double((int(this.stat[local_3].base) - local_4));
+                if (this.stat[local_3].current > this.stat[local_3].base) {
+                    this.stat[local_3].current = this.stat[local_3].base;
+                }
+                if (this.stat[local_3].current < 1.0) {
+                    this.stat[local_3].current = 1.0;
+                }
+            }
+        }
+    }
+
+    void regain_health(int arg0)
+    {
+        if (this.is_dead()) {
+            return;
+        }
+        this.stat[0].regain_current(arg0);
+    }
+
+    void regain_magic_points(int arg0, bool arg1 = true, string arg2 = "%manamonname% healed %amount% %magicpointword%.")
+    {
+        int local_1;
+        int local_6;
+        string local_10;
+        string local_15;
+        string local_18;
+        sound@ local_19;
+        local_1 = int(this.stat[6].current);
+        this.stat[6].regain_current(arg0);
+        local_6 = int((this.stat[6].current - double(local_1)));
+        if (!arg1) {
+            local_10 = "magic points";
+            if (local_6 == 1) {
+                local_10 = "magic point";
+            }
+            arg2 = string_replace(arg2, "%manamonname%", display_name, true);
+            arg2 = string_replace(arg2, "%possessive_manamonname%", get_possessive(display_name), true);
+            arg2 = string_replace(arg2, "%amount%", string(local_6), true);
+            arg2 = string_replace(arg2, "%magicpointword%", local_10, true);
+            speak(arg2, false, true, true);
+            local_15 = string("");
+            local_18 = "magic_heal";
+            @local_19 = play_se(local_18, true, float(voice_pan), 0, local_15, false);
+            wait_for_voice_and_fx(true);
+        }
+    }
+
+    double experience_formula(int arg0 = - 1)
+    {
+        double local_3;
+        if (arg0 == -1) {
+            arg0 = level;
+        }
+        local_3 = 0.0;
+        if (exp_gain_rate == 1) {
+            local_3 = double((((arg0 * 2) * ((arg0 + 3) + 4)) * arg0));
+        }
+        if (exp_gain_rate == 3) {
+            local_3 = floor((50.0 * power(double(arg0), 2.9259999999999997)));
+        }
+        if (exp_gain_rate == 2) {
+            local_3 = floor((1.0 * power(double(arg0), 3.026)));
+        }
+        if (exp_gain_rate == 0) {
+            local_3 = (((power(double(arg0), 2.5) + (1.25 * power(double(arg0), 2.9499999999999997))) - (power(double(arg0), 2.25) * 2.5)) + double((arg0 * 8)));
+            if (arg0 >= 30) {
+                local_3 += double(((arg0 - 30) * 300));
+            }
+            if (arg0 >= 40) {
+                local_3 += double(((arg0 - 40) * 500));
+            }
+            if (arg0 >= 50) {
+                local_3 += double(((arg0 - 50) * 200));
+            }
+            if (arg0 >= 60) {
+                local_3 += double(((arg0 - 50) * 400));
+            }
+            if (arg0 <= 10) {
+                if (int(power(double(arg0), 3.0)) > 150) {
+                }
+            }
+            if (arg0 == 0) {
+                local_3 = 0.0;
+            }
+        }
+        return ceiling(local_3);
+    }
+
+    void check_experience(bool arg0 = true, double arg1 = 0)
+    {
+        sound@ local_2;
+        int local_7;
+        int local_6;
+        int local_10;
+        int local_14;
+        int local_15;
+        int local_19;
+        timer@ local_22;
+        sound@ local_23;
+        string local_24;
+        string local_25;
+        if (silent_mode) {
+            arg0 = true;
+        }
+        @local_2 = sound();
+        if (!arg0) {
+            local_2.load("sounds/sfx/exp_bar.wav");
+        }
+        while (true) {
+            if (false) {
+                break;
+            }
+            if (!arg0) {
+                local_2.set_volume(0.0);
+            }
+            local_7 = int(this.experience_formula(-1));
+            if (!arg0) {
+                local_2.play_looped();
+                local_6 = int(this.experience_formula((level - 1)));
+                local_10 = (local_7 - local_6);
+                arg1 -= double(local_6);
+                local_14 = current_exp;
+                if (local_14 > local_7) {
+                    local_14 = local_7;
+                }
+                local_15 = int(get_percent(double(local_10), double((local_14 - local_6))));
+                if (local_15 > 100) {
+                    local_15 = 100;
+                }
+                local_19 = get_percent_of_range(20, 1500, (local_15 - int(get_percent(double(local_10), arg1))), true);
+                @local_22 = timer();
+                while (true) {
+                    if (local_22.get_elapsed() >= double(local_19)) {
+                        break;
+                    }
+                    waiting(true, true);
+                }
+                @local_23 = local_2;
+                fade(local_23, local_2.get_volume(), -100.0, 50.0, false);
+                local_2.stop();
+            }
+            if ((current_exp >= local_7) && (level < 100)) {
+                if (!arg0) {
+                    local_24 = string("");
+                    local_25 = "levelup";
+                    @local_23 = play_se(local_25, true, 0.0, 0, local_24, false);
+                }
+                this.increase_level(arg0);
+                arg1 = double(local_7);
+            } else {
+                return;
+            }
+        }
+    }
+
+    void increase_level(bool arg0 = true)
+    {
+        this.set_level((level + 1), false, arg0);
+    }
+
+    void set_level(int arg0, bool arg1 = true, bool arg2 = true)
+    {
+        int local_1;
+        int local_3;
+        string local_4;
+        string local_9;
+        int[]@ local_10;
+        int local_11;
+        int local_12;
+        int local_15;
+        string local_16;
+        string local_21;
+        local_1 = level;
+        if (!arg2) {
+            check_level_transformations = true;
+        }
+        if (arg0 == level) {
+            return;
+        }
+        local_3 = (battle_in_progress() ? 1 : 0);
+        if (!arg2) {
+            local_4 += (display_name + " has ");
+        }
+        local_9 = "increased";
+        if (arg0 < level) {
+            level = 0;
+            if (!arg2) {
+                local_9 = "decreased";
+            }
+        }
+        if (!arg2) {
+            local_4 += (((local_9 + " to level ") + arg0) + ".");
+        }
+        if ((level == 0) && (arg0 != 0)) {
+            level = 1;
+            this.upgrade_base_stats();
+            if (local_3 == 0) {
+                this.set_stats(true, false);
+            }
+        }
+        @local_10 = array<int>();
+        local_11 = this.stat.get_length();
+        local_12 = 0;
+        for (; local_12 < local_11; local_12++) {
+            if (true && (local_12 == 6)) {
+                continue;
+            }
+            if (local_12 >= 7) {
+                continue;
+            }
+            local_10.insert_last(int(this.stat[local_12].base));
+        }
+        for (local_12 = level; local_12 < arg0; local_12++) {
+            level += 1;
+            this.upgrade_base_stats();
+            local_15 = 1;
+            if (local_3 == 0) {
+                local_15 = 0;
+            }
+            this.set_stats(false, (local_15 != 0));
+        }
+        if (!arg2) {
+            local_4 += " ";
+            local_12 = local_10.get_length();
+            for (local_15 = 0; local_15 < local_12; local_15++) {
+                local_16 = "by";
+                if (local_15 == 0) {
+                    local_16 = "has increased by";
+                }
+                local_4 += ((((get_stat_name(local_15) + " ") + local_16) + " ") + int((this.stat[local_15].base - double(local_10[local_15]))));
+                if (local_15 == (local_12 - 2)) {
+                    local_4 += " and ";
+                }
+                if (local_15 < (local_12 - 2)) {
+                    local_4 += ", ";
+                }
+            }
+        }
+        if (arg1) {
+            current_exp = int(this.experience_formula((level - 1)));
+        }
+        if (!arg2) {
+            local_21 = local_4;
+            speak(local_21, true, true, true);
+        }
+        this.give_pending_points_message(arg2);
+        this.learn_skills(local_1, arg2);
+        if (!arg2 && !battle_in_progress()) {
+            this.check_transformations();
+        }
+    }
+
+    void give_pending_points_message(bool arg0)
+    {
+        int local_1;
+        string local_3;
+        string local_6;
+        string local_15;
+        local_1 = this.get_usable_training_points();
+        this.give_pending_training_points();
+        if (!arg0) {
+            if (this.get_usable_training_points() > local_1) {
+                local_3 = "training points";
+                if (this.get_usable_training_points() == 1) {
+                    local_3 = "training point";
+                }
+                local_6 = "training points";
+                if ((this.get_usable_training_points() - local_1) == 1) {
+                    local_6 = "training point";
+                }
+                local_15 = (((((((((display_name + " now has ") + this.get_usable_training_points()) + " ") + local_3) + " after gaining ") + number_to_words(double((this.get_usable_training_points() - local_1)), false)) + " ") + local_6) + ".");
+                speak(local_15, true, true, true);
+            }
+        }
+    }
+
+    bool can_be_targetted()
+    {
+        if (this.is_dead()) {
+            return false;
+        }
+        return true;
+    }
+
+    bool is_dead()
+    {
+        double local_3;
+        double local_5;
+        local_3 = this.stat[0].current;
+        local_5 = 1.0;
+        if (local_3 < local_5) {
+            return true;
+        }
+        return false;
+    }
+
+    void set_name(string arg0, bool arg1 = false, string arg2 = "", string arg3 = "")
+    {
+        string local_3;
+        character@[]@ local_4;
+        character@[]@ local_5;
+        name = arg0;
+        if (arg3 == "") {
+            local_3 = arg0;
+            arg3 = create_internal_name(local_3);
+        }
+        internal_name = arg3;
+        @local_4 = owner_party;
+        @local_5 = null;
+        if (local_4 !is local_5) {
+            is_name = arg1;
+        }
+        if ((this.sound_filepath == "") || (arg2 != "")) {
+            if (arg2 == "") {
+                this.sound_filepath = internal_name;
+            } else {
+                this.sound_filepath = arg2;
+            }
+        }
+        if ((this.vocal_filepath == "") || (arg2 != "")) {
+            if (arg2 == "") {
+                this.vocal_filepath = internal_name;
+                return;
+            }
+            this.vocal_filepath = arg2;
+        }
+    }
+
+    int get_experience_for_kill()
+    {
+        double local_2;
+        tamer@ local_5;
+        tamer@ local_6;
+        double local_9;
+        double local_11;
+        local_2 = 1.2;
+        @local_5 = owner_tamer;
+        @local_6 = null;
+        if (local_5 !is local_6) {
+            local_2 = 1.7500000000000002;
+        }
+        local_9 = 1.0;
+        local_11 = 0.0;
+        if (level >= 40) {
+            local_9 = 1.05;
+            local_11 = 200.0;
+        }
+        if (level >= 50) {
+            local_9 = 1.1;
+            local_11 = 200.0;
+        }
+        if (level >= 60) {
+            local_9 = 1.05;
+            local_11 = 200.0;
+        }
+        if (level >= 70) {
+            local_9 = 1.05;
+            local_11 = 300.0;
+        }
+        if (level >= 80) {
+            local_9 = 1.05;
+            local_11 = 400.0;
+        }
+        if (level >= 90) {
+            local_9 = 1.05;
+            local_11 = 500.0;
+        }
+        if (level >= 100) {
+            local_9 = 1.1;
+            local_11 = 700.0;
+        }
+        return int((((((this.base_experience * double(level)) * local_2) * local_9) / 7.0) + local_11));
+    }
+
+    double get_gold_for_kill()
+    {
+        int local_1;
+        tamer@ local_3;
+        tamer@ local_4;
+        double local_6;
+        double local_15;
+        local_1 = 1;
+        @local_3 = owner_tamer;
+        @local_4 = null;
+        if (local_3 !is local_4) {
+            local_1 = 0;
+        }
+        local_6 = ceiling((this.base_gold + (double(level) * 1.85538)));
+        if (level < 10) {
+            local_6 -= double((10 - level));
+        }
+        local_15 = 0.0;
+        if (level > 40) {
+            local_15 += double(((level - 40) * 15));
+        }
+        if (level > 50) {
+            local_15 += double(((level - 50) * 15));
+        }
+        if (level > 60) {
+            local_15 += double(((level - 60) * 20));
+        }
+        if (level > 70) {
+            local_15 += double(((level - 70) * 20));
+        }
+        if (level > 80) {
+            local_15 += double(((level - 80) * 30));
+        }
+        if (local_1 != 0) {
+            local_15 /= 3.0;
+            if (local_15 > 100.0) {
+                local_15 = 100.0;
+            }
+        }
+        local_6 += local_15;
+        if (local_6 < 1.0) {
+            local_6 = 1.0;
+        }
+        return local_6;
+    }
+
+    void give_experience(int arg0)
+    {
+        string local_3;
+        string local_8;
+        int local_9;
+        if (level >= 100) {
+            return;
+        }
+        if (arg0 <= 0) {
+            return;
+        }
+        local_3 = "points";
+        if (arg0 == 1) {
+            local_3 = "point";
+        }
+        local_8 = (((((display_name + " gained ") + arg0) + " experience ") + local_3) + ".");
+        speak(local_8, true, true, true);
+        local_9 = current_exp;
+        current_exp += arg0;
+        this.check_experience(false, double(local_9));
+    }
+
+    bool knows_skill(int arg0, bool arg1 = true)
+    {
+        int local_1;
+        int local_3;
+        local_1 = skills.get_length();
+        local_3 = 0;
+        for (; local_3 < local_1; local_3++) {
+            if (skills[local_3].temporary && !arg1) {
+                continue;
+            }
+            if (skills[local_3].type != arg0) {
+                continue;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    learn_skill@[]@ get_learned_skills()
+    {
+        return creature_info.learned_skills;
+    }
+
+    void add_skill(int arg0, int arg1)
+    {
+        learn_skill@[]@ local_1;
+        learn_skill@ local_3;
+        @local_1 = this.get_learned_skills();
+        @local_3 = learn_skill();
+        local_3.skill_type = arg0;
+        local_3.level = arg1;
+        if (!has_learned_skill(local_1, local_3)) {
+            local_1.insert_last(local_3);
+        }
+    }
+
+    void learn_skills(int arg0, bool arg1 = false)
+    {
+        learn_skill@[]@ local_2;
+        learn_skill@[]@ local_1;
+        int local_3;
+        int local_5;
+        @local_2 = creature_info.learned_skills;
+        @local_1 = local_2;
+        local_3 = local_1.get_length();
+        local_5 = 0;
+        for (; local_5 < local_3; local_5++) {
+            if ((local_1[local_5].level <= arg0) || (local_1[local_5].level > level)) {
+                continue;
+            }
+            if (this.knows_skill(local_1[local_5].skill_type, false)) {
+                continue;
+            }
+            this.learn_attack(local_1[local_5].skill_type, arg1, false, -1);
+        }
+    }
+
+    bool learn_attack(int arg0, bool arg1 = false, bool arg2 = false, int arg3 = - 1)
+    {
+        int local_1;
+        skill@ local_3;
+        skill@ local_4;
+        character@ local_9;
+        int local_8;
+        string local_13;
+        sound@ local_16;
+        string local_15;
+        local_1 = -1;
+        @local_3 = create_skill(arg0);
+        if ((this.get_skill_count() >= this.get_allowed_skills()) && !arg2) {
+            if (arg1) {
+                if (arg3 < 0) {
+                    skills.remove_at(0);
+                    local_1 = -1;
+                } else {
+                    skills.remove_at(arg3);
+                    local_1 = arg3;
+                }
+            } else {
+                @local_4 = local_3;
+                @local_9 = this;
+                local_8 = learn_move_screen(local_9, local_4);
+                if (local_8 < 0) {
+                    local_13 = (((display_name + " chose not to learn the spell ") + local_3.name) + ".");
+                    speak(local_13, true, true, true);
+                    return false;
+                }
+                skills.remove_at(local_8);
+                local_1 = local_8;
+            }
+        }
+        @local_4 = local_3;
+        this.add_attack(local_4, local_1);
+        this.remove_temporary_skill_of_type(local_3.type);
+        if (!arg1) {
+            local_13 = string("");
+            @local_16 = play_se("learn_move", true, 0.0, 0, local_13, false);
+            local_15 = ((display_name + " is now able to use the spell ") + local_3.name);
+            speak(local_15, true, true, true);
+        }
+        return true;
+    }
+
+    bool add_attack(skill@ arg0, int arg1 = - 1)
+    {
+        @arg0.owner = this;
+        if (arg1 < 0) {
+            skills.insert_last(arg0);
+        } else {
+            skills.insert_at(arg1, arg0);
+        }
+        return true;
+    }
+
+    bool equip_accessory(equipment@ arg0)
+    {
+        if (!arg0.can_be_equipped(this)) {
+            return false;
+        }
+        accessories.insert_last(arg0);
+        @arg0.owner = this;
+        arg0.upon_equip();
+        this.set_stats(false, false);
+        return true;
+    }
+
+    string unequip_conflicting_accessory(equipment@ arg0)
+    {
+        string local_5;
+        string[]@ local_1;
+        int local_2;
+        equipment@ local_6;
+        string local_8;
+        string[]@ local_9;
+        @local_1 = array<string>();
+        for (local_2 = 0; local_2 < accessories.get_length(); local_2++) {
+            if ((accessories[local_2].kind == arg0.kind) || true) {
+                local_5 = accessories[local_2].name;
+                @local_6 = accessories[local_2];
+                ::unequip_accessory(local_6, true);
+                local_2--;
+                local_1.insert_last(local_5);
+            }
+        }
+        if (!local_1.is_empty()) {
+            local_8 = "and";
+            @local_9 = local_1;
+            return combine_strings(local_9, local_8);
+        }
+        return "";
+    }
+
+    bool unequip_accessory(equipment@ arg0)
+    {
+        character@ local_1;
+        equipment@ local_7;
+        int local_6;
+        string local_9;
+        @local_1 = this;
+        if (!arg0.can_wear(local_1)) {
+            alert("error", "this character shouldn't be weilding this equipment.");
+            return false;
+        }
+        @local_7 = arg0;
+        local_6 = this.find_accessory(local_7);
+        if (local_6 < 0) {
+            local_9 = (("Unable to locate equipment. - " + arg0.name) + ".");
+            error(local_9);
+        }
+        arg0.upon_unequip();
+        @accessories[local_6].owner = local_1;
+        accessories.remove_at(local_6);
+        this.set_stats(false, false);
+        return true;
+    }
+
+    void increase_stats(double arg0, double arg1, double arg2, double arg3, double arg4)
+    {
+        this.stat[1].add_value(arg0);
+        this.stat[2].add_value(arg1);
+        this.stat[3].add_value(arg2);
+        this.stat[4].add_value(arg3);
+        this.stat[5].add_value(arg4);
+    }
+
+    void decrease_stats(double arg0, double arg1, double arg2, double arg3, double arg4)
+    {
+        this.stat[1].subtract_value(arg0);
+        this.stat[2].subtract_value(arg1);
+        this.stat[3].subtract_value(arg2);
+        this.stat[4].subtract_value(arg3);
+        this.stat[5].subtract_value(arg4);
+    }
+
+    void equipment_boost(equipment@ arg0)
+    {
+        int local_1;
+        int local_3;
+        local_1 = arg0.stat_changes.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            this.stat[arg0.stat_changes[local_3].stat_type].add_value(double(arg0.get_stat_bonus(arg0.stat_changes[local_3].stat_type)));
+        }
+    }
+
+    int find_accessory(equipment@ arg0)
+    {
+        int local_1;
+        int local_3;
+        equipment@ local_4;
+        equipment@ local_5;
+        local_1 = accessories.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_4 = accessories[local_3];
+            @local_5 = arg0;
+            if (local_4 is local_5) {
+                return local_3;
+            }
+        }
+        return -1;
+    }
+
+    void make_hurt_sound()
+    {
+        string local_6;
+        string local_10;
+        sound@ local_11;
+        local_6 = string("");
+        local_10 = (this.vocal_filepath + "/hurt_1");
+        @local_11 = play_se(local_10, false, 0.0, 0, local_6, false);
+    }
+
+    bool has_weapon_equipped()
+    {
+        int local_1;
+        int local_3;
+        local_1 = accessories.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (accessories[local_3].kind == 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    equipment@ get_default_weapon()
+    {
+        return default_weapon;
+    }
+
+    void set_type(int arg0)
+    {
+        type = arg0;
+        @creature_info = this.get_entry();
+        this.aquire_voice();
+    }
+
+    void set_default_weapon()
+    {
+    }
+
+    int get_accessory_of_type(int arg0)
+    {
+        int local_1;
+        int local_3;
+        local_1 = accessories.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (accessories[local_3].type == arg0) {
+                return local_3;
+            }
+        }
+        return -1;
+    }
+
+    void serialize_accessories(dictionary@ arg0, string arg1)
+    {
+        int local_1;
+        int local_7;
+        string local_9;
+        dictionary@ local_10;
+        local_1 = accessories.get_length();
+        arg0.set((arg1 + "accessories"), int64(local_1));
+        for (local_7 = 0; local_7 < local_1; local_7++) {
+            local_9 = (((arg1 + "accessories_") + local_7) + ".");
+            @local_10 = arg0;
+            accessories[local_7].serialize(local_10, local_9);
+        }
+    }
+
+    void deserialize_accessories(dictionary@ arg0, string arg1)
+    {
+        int local_1;
+        int64 __nvgt_out_6_30;
+        int local_8;
+        int64 __nvgt_out_6_96;
+        equipment@ local_15;
+        equipment@ local_9;
+        string local_16;
+        dictionary@ local_17;
+        character@ local_18;
+        arg0.get((arg1 + "accessories"), __nvgt_out_6_30);
+        local_1 = int(__nvgt_out_6_30);
+        for (local_8 = 0; local_8 < local_1; local_8++) {
+            arg0.get((((arg1 + "accessories_") + local_8) + ".type"), __nvgt_out_6_96);
+            @local_15 = create_equipment(int(__nvgt_out_6_96));
+            @local_9 = local_15;
+            local_16 = (((arg1 + "accessories_") + local_8) + ".");
+            @local_17 = arg0;
+            local_9.deserialize(local_17, local_16);
+            @local_18 = this;
+            @local_9.owner = local_18;
+            accessories.insert_last(local_9);
+        }
+    }
+
+    flag@[]@ get_flags(int arg0)
+    {
+        flag@[]@ local_1;
+        int local_2;
+        int local_4;
+        flag@ local_5;
+        @local_1 = array<flag@>();
+        local_2 = flags.get_length();
+        for (local_4 = 0; local_4 < local_2; local_4++) {
+            if (flags[local_4].type == arg0) {
+                @local_5 = flags[local_4];
+                local_1.insert_last(local_5);
+            }
+        }
+        return local_1;
+    }
+
+    flag@ get_flag(int arg0)
+    {
+        int local_1;
+        int local_3;
+        flag@ local_4;
+        local_1 = flags.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (flags[local_3].type == arg0) {
+                @local_4 = flags[local_3];
+                return local_4;
+            }
+        }
+        return null;
+    }
+
+    bool has_flag(int arg0)
+    {
+        flag@ local_1;
+        @local_1 = this.get_flag(arg0);
+        if (local_1 !is null) {
+            return true;
+        }
+        return false;
+    }
+
+    void give_flag(flag@ arg0)
+    {
+        character@ local_1;
+        string local_5;
+        @local_1 = this;
+        @arg0.owner = local_1;
+        arg0.reset_turn_and_round_info();
+        if (arg0.place_text != "") {
+            local_5 = arg0.place_text;
+            battle_message(local_5, false);
+        }
+        flags.insert_last(arg0);
+    }
+
+    flag@ give_flag(int arg0, int arg1 = 0, int arg2 = 0)
+    {
+        flag@ local_1;
+        @local_1 = flag();
+        local_1.intensities.resize(2);
+        local_1.type = arg0;
+        local_1.intensities[0] = arg1;
+        local_1.intensities[1] = arg2;
+        this.give_flag(local_1);
+        return local_1;
+    }
+
+    void set_class(int arg0)
+    {
+        class_type@ local_1;
+        @local_1 = create_class(arg0);
+        this.base_experience = local_1.base_experience;
+        this.base_gold = local_1.base_gold;
+        this.kind = local_1.kind;
+        if (this.sound_filepath == "") {
+            this.sound_filepath = local_1.sound_filepath;
+        }
+    }
+
+    void remove_flag(int arg0)
+    {
+        int local_1;
+        int local_3;
+        local_1 = flags.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (flags[local_3].type == arg0) {
+                flags[local_3].remove();
+                flags.remove_at(local_3);
+                return;
+            }
+        }
+    }
+
+    void remove_flag(flag@ arg0)
+    {
+        int local_1;
+        int local_3;
+        flag@ local_4;
+        flag@ local_5;
+        local_1 = flags.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_4 = flags[local_3];
+            @local_5 = arg0;
+            if (local_4 is local_5) {
+                flags[local_3].remove();
+                flags.remove_at(local_3);
+                return;
+            }
+        }
+    }
+
+    void give_equipment(int arg0)
+    {
+        this.equip_accessory(create_equipment(arg0));
+    }
+
+    double calculate_score(character@ arg0, int arg1, skill@ arg2 = null, turn@ arg3 = null)
+    {
+        double local_2;
+        character@ local_9;
+        turn@ local_13;
+        skill@ local_14;
+        int[]@ local_22;
+        int[]@ local_23;
+        double local_21;
+        damage_formula_override@ local_25;
+        damage_formula_override@ local_26;
+        character@ local_28;
+        local_2 = 0.0;
+        if (arg1 == 3) {
+            do {
+                @local_9 = this;
+                if (!arg2.can_use(local_9)) {
+                    local_2 = -1.0;
+                    break;
+                }
+                local_2 = 5.0;
+                if (arg2.effect == 4) {
+                    local_2 += 4.0;
+                    if (arg0.stat[0].current == arg0.stat[0].base) {
+                        local_2 += 4.0;
+                    }
+                }
+                @local_13 = arg3;
+                @local_14 = arg2;
+                @local_9 = arg0;
+                if (arg2.type == 123) {
+                    local_2 /= 2.0;
+                    if (this.intellect >= 80) {
+                        local_2 = -1.0;
+                    }
+                }
+                @local_14 = arg2;
+                @local_9 = arg0;
+                if (this.a_i_will_skill_fail(local_9, local_14, local_13) || is_immune(local_9, local_14)) {
+                    local_2 = 2.0;
+                    if (this.intellect >= 80) {
+                        local_2 = -1.0;
+                    }
+                    break;
+                }
+                if (arg2.is_damaging_move()) {
+                    @local_9 = this;
+                    @local_22 = arg0.get_elements(false);
+                    @local_23 = arg2.elements;
+                    local_21 = calculate_advantage_multiplier(local_23, local_22, local_9);
+                    if ((local_21 < 1.0) && (local_21 > 0.0)) {
+                        local_21 *= -1.0;
+                        local_21 *= 5.0;
+                        local_21 = floor(local_21);
+                    } else {
+                        local_21 = ceiling(local_21);
+                    }
+                    @local_22 = this.get_elements(false);
+                    @local_23 = arg2.elements;
+                    local_2 = (((local_2 + double(get_percent_of_range(1, int(5.0), arg2.effect_points, true))) + local_21) + calculate_stab_multiplier(local_23, local_22));
+                    if (this.intellect >= 90) {
+                        @local_25 = arg2.effect_points_formula;
+                        @local_26 = null;
+                        if (local_25 !is local_26) {
+                            @local_13 = arg3;
+                            @local_25 = arg2.effect_points_formula;
+                            local_25(local_13, true);
+                        }
+                        @arg2.move = arg3;
+                        @local_13 = arg3;
+                        @local_28 = arg0;
+                        @local_9 = this;
+                        if (double(do_damage(arg2.effect_points, local_9, local_28, local_13, true)) >= arg0.stat[0].current) {
+                            local_2 *= 100.0;
+                        }
+                        @arg2.move = local_13;
+                    }
+                }
+            } while (false);
+        }
+        if (arg1 == 7) {
+            if (this.no_usable_skills()) {
+                local_2 = 1.0;
+            } else {
+                local_2 = 0.0;
+            }
+        }
+        if (local_2 > -1.0) {
+            local_2 *= this.calculate_score_multiplier();
+        }
+        return local_2;
+    }
+
+    double calculate_score_multiplier()
+    {
+        double local_6;
+        double local_2;
+        local_6 = double(this.intellect);
+        local_2 = get_floating_percent_of_range(1000.0, 1.1500000000000001, local_6, true);
+        if (random(1, 10) >= get_percent_of_range(5, 9, this.intellect, true)) {
+            local_2 *= 2.0;
+        }
+        return local_2;
+    }
+
+    status@ get_status(int arg0)
+    {
+        int local_1;
+        status@ local_3;
+        local_1 = this.get_status_index(arg0);
+        if (local_1 < 0) {
+            return null;
+        }
+        @local_3 = statuses[local_1];
+        return local_3;
+    }
+
+    void remove_status(int arg0)
+    {
+        int local_1;
+        local_1 = this.get_status_index(arg0);
+        if (local_1 < 0) {
+            return;
+        }
+        statuses.remove_at(local_1);
+    }
+
+    int get_status_index(int arg0)
+    {
+        int local_1;
+        int local_3;
+        local_1 = statuses.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (statuses[local_3].type == arg0) {
+                return local_3;
+            }
+        }
+        return -1;
+    }
+
+    int get_status_index(status@ arg0)
+    {
+        int local_1;
+        int local_3;
+        status@ local_4;
+        status@ local_5;
+        local_1 = statuses.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_4 = statuses[local_3];
+            @local_5 = arg0;
+            if (local_4 is local_5) {
+                return local_3;
+            }
+        }
+        return -1;
+    }
+
+    bool has_status(int arg0)
+    {
+        int local_1;
+        int local_3;
+        local_1 = statuses.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (statuses[local_3].type == arg0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void invoke_callbacks(int arg0, character@[]@ arg1, character@[]@ arg2, character@ arg3 = null, object_info@ arg4 = null)
+    {
+        int local_1;
+        int local_4;
+        int local_5;
+        object_info@ local_7;
+        character@ local_9;
+        character@[]@ local_10;
+        character@[]@ local_11;
+        int local_12;
+        item@ local_15;
+        item@ local_16;
+        local_1 = (fight.is_battle_concluded() ? 1 : 0);
+        local_4 = abilities.get_length();
+        local_5 = 0;
+        for (; local_5 < local_4; local_5++) {
+            if (arg0 != abilities[local_5].runs) {
+                continue;
+            }
+            if ((local_1 != 0) && !abilities[local_5].run_if_battle_finished) {
+                continue;
+            }
+            @local_7 = arg4;
+            abilities[local_5].set_info(local_7);
+            @local_9 = arg3;
+            @local_10 = arg2;
+            @local_11 = arg1;
+            abilities[local_5].act(local_11, local_10, local_9);
+            abilities[local_5].reset_helper_values();
+        }
+        local_5 = statuses.get_length();
+        local_12 = 0;
+        for (; local_12 < local_5; local_12++) {
+            if (arg0 != statuses[local_12].runs) {
+                continue;
+            }
+            if ((local_1 != 0) && !statuses[local_12].run_if_battle_finished) {
+                continue;
+            }
+            if (!statuses[local_12].run_if_cannot_attack && this.cannot_attack()) {
+                continue;
+            }
+            @local_7 = arg4;
+            statuses[local_12].set_info(local_7);
+            @local_9 = arg3;
+            @local_10 = arg2;
+            @local_11 = arg1;
+            if (this.is_dead() && statuses.is_empty()) {
+                break;
+            }
+            if (statuses[local_12].act(local_11, local_10, local_9)) {
+                local_12--;
+                local_5--;
+                continue;
+            }
+            statuses[local_12].reset_helper_values();
+        }
+        @local_15 = held_item;
+        @local_16 = null;
+        if ((local_15 !is local_16) && (held_item.runs == arg0)) {
+            @local_7 = arg4;
+            held_item.set_info(local_7);
+            @local_9 = held_item.holder;
+            @held_item.user = local_9;
+            local_12 = (held_item.hold_use() ? 1 : 0);
+            @held_item.user = local_9;
+            held_item.reset_helper_values();
+            if (local_12 != 0) {
+                this.take_item();
+            }
+        }
+    }
+
+    status@ give_status(int arg0, bool arg1 = false)
+    {
+        status@ local_3;
+        @local_3 = create_status(arg0);
+        @local_3 = this.give_status(local_3, arg1);
+        return local_3;
+    }
+
+    status@ give_status(status@ arg0, bool arg1 = false)
+    {
+        status@ local_3;
+        string __nvgt_out_2_12;
+        character@ local_6;
+        status@[]@ local_7;
+        @local_3 = arg0;
+        if (!this.status_can_infect(local_3, __nvgt_out_2_12)) {
+            return null;
+        }
+        @local_6 = this;
+        arg0.set_owner(local_6);
+        arg0.silent = arg1;
+        arg0.infect();
+        statuses.insert_last(arg0);
+        @local_7 = statuses;
+        sort_statuses(local_7);
+        @local_3 = arg0;
+        return local_3;
+    }
+
+    equipment@ get_battle_weapon()
+    {
+        equipment@ local_1;
+        equipment@ local_3;
+        @local_1 = get_equipped_weapon(this);
+        @local_3 = null;
+        if (local_1 !is local_3) {
+            return local_1;
+        }
+        @local_3 = default_weapon;
+        return local_3;
+    }
+
+    void aquire_voice()
+    {
+        get_voice(this);
+    }
+
+    void say(int arg0, bool arg1 = false, double arg2 = 100)
+    {
+        if (voice is null) {
+            return;
+        }
+        voice.say(arg0, arg1, voice_pan, arg2, voice_volume);
+    }
+
+    void speak_damage_dealt(character@ arg0, int arg1, int arg2 = 1, bool arg3 = true)
+    {
+        string local_1;
+        string local_7;
+        string local_8;
+        local_1 = (((((arg0.display_name + " has dealt ") + arg1) + " damage to ") + display_name) + ".");
+        if (state_when_effective && (arg2 != 1)) {
+            local_7 = "highly";
+            if (arg2 < 1) {
+                local_7 = "barely";
+            }
+            local_1 = (((((((get_possessive(arg0.display_name) + " attack was ") + local_7) + " effective against ") + display_name) + ", dealing ") + arg1) + " damage.");
+        }
+        if (arg3) {
+            battle_message(local_1, false);
+        } else {
+            local_8 = (arg1 + " damage");
+            battle_message(local_8, false);
+        }
+    }
+
+    void add_elements(int arg0, int arg1 = - 1)
+    {
+        elements.insert_last(arg0);
+        if (arg1 > -1) {
+            elements.insert_last(arg1);
+        }
+    }
+
+    bool modify_stat_stage(uint8 arg0, int8 arg1, string arg2 = "", bool arg3 = false)
+    {
+        int local_3;
+        int local_6;
+        string local_7;
+        int local_8;
+        string local_13;
+        string local_18;
+        string local_14;
+        string local_21;
+        sound@ local_22;
+        if (arg2 == "") {
+            arg2 = "%possessive_manamonname% %statname% was %changed% by %stage%.";
+        }
+        local_3 = this.stat[int(arg0)].change_stage(arg1, false);
+        if (int(local_3) == 0) {
+            return false;
+        }
+        local_6 = 0;
+        local_7 = "increased";
+        if (int(local_3) < 0) {
+            local_7 = "decreased";
+            local_6 = 1;
+        }
+        local_8 = int(absolute(double(int(local_3))));
+        local_13 = "stages";
+        if (local_8 == 1) {
+            local_13 = "stage";
+        }
+        arg2 = string_replace(arg2, "%possessive_manamonname%", get_possessive(display_name), true);
+        arg2 = string_replace(arg2, "%statname%", get_stat_name(int(arg0)), true);
+        arg2 = string_replace(arg2, "%changed%", local_7, true);
+        arg2 = string_replace(arg2, "%stage%", ((local_8 + " ") + local_13), true);
+        local_18 = "statup";
+        if (local_6 != 0) {
+            local_18 = "statdown";
+        }
+        if (!arg3) {
+            speak(arg2, false, true, true);
+            local_14 = string("");
+            local_21 = local_18;
+            @local_22 = play_se(local_21, true, float(voice_pan), 0, local_14, false);
+            wait_for_voice(false);
+        }
+        return true;
+    }
+
+    void setup_variations()
+    {
+        int local_1;
+        int local_3;
+        local_1 = this.stat.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            this.stat[local_3].set_variation();
+        }
+    }
+
+    bool is_living()
+    {
+        double local_3;
+        double local_5;
+        local_3 = this.stat[0].current;
+        local_5 = 0.0;
+        if (local_3 > local_5) {
+            return true;
+        }
+        return false;
+    }
+
+    void set_display_name(string arg0 = "")
+    {
+        string local_1;
+        local_1 = arg0;
+        if (nickname != "") {
+            local_1 += nickname;
+        } else {
+            local_1 += name;
+        }
+        display_name = local_1;
+    }
+
+    void add_ability(int arg0)
+    {
+        ability@ local_1;
+        @local_1 = create_ability(arg0);
+        @local_1.owner = this;
+        abilities.insert_last(local_1);
+    }
+
+    void add_to_field_initialization()
+    {
+        int local_2;
+        int local_3;
+        int local_5;
+        this.monitor_disobedience();
+        should_get_experience = true;
+        local_2 = accessories.get_length();
+        for (local_3 = 0; local_3 < local_2; local_3++) {
+            accessories[local_3].enter_battle();
+        }
+        local_3 = abilities.get_length();
+        for (local_5 = 0; local_5 < local_3; local_5++) {
+            abilities[local_5].enter_battle();
+        }
+        this.set_deviant(false);
+    }
+
+    void upon_battle_start()
+    {
+        if (level_at_battle_start <= 0) {
+            level_at_battle_start = level;
+        }
+    }
+
+    void remove_from_field_maintenance(bool arg0 = true)
+    {
+        skill@[]@ local_2;
+        skill@[]@ local_3;
+        int local_4;
+        int local_5;
+        int local_8;
+        int local_9;
+        character@ local_11;
+        character@ local_12;
+        if (arg0) {
+            this.reset_current_stats(true);
+        }
+        this.remove_temporary_statuses();
+        @local_2 = skills;
+        @local_3 = restore_original_skills(local_2);
+        skills = local_3;
+        local_4 = skills.get_length();
+        for (local_5 = 0; local_5 < local_4; local_5++) {
+            skills[local_5].user_leave_field_cleanup();
+        }
+        @last_skill = null;
+        @stuck_on_move = null;
+        @current_move = null;
+        element_modifiers.resize(0);
+        local_5 = flags.get_length();
+        for (local_8 = 0; local_8 < local_5; local_8++) {
+            if (!flags[local_8].persistent) {
+                flags.remove_at(local_8);
+                local_8--;
+                local_5--;
+            }
+        }
+        this.reset_last_move_index();
+        local_8 = responsible_statuses.get_length();
+        local_9 = 0;
+        for (; local_9 < local_8; local_9++) {
+            if (!responsible_statuses[local_9].active) {
+                continue;
+            }
+            @local_11 = responsible_statuses[local_9].owner;
+            @local_12 = null;
+            if ((local_11 is local_12) || responsible_statuses[local_9].owner.is_dead()) {
+                continue;
+            }
+            responsible_statuses[local_9].uninfect();
+        }
+        responsible_statuses.resize(0);
+        voice_pan = 0;
+    }
+
+    void battle_maintenance()
+    {
+        string local_3;
+        int local_4;
+        int local_5;
+        voice_pan = 0;
+        should_get_experience = false;
+        local_3 = string("");
+        this.set_display_name(local_3);
+        this.remove_from_field_maintenance(true);
+        local_4 = skills.get_length();
+        for (local_5 = 0; local_5 < local_4; local_5++) {
+            skills[local_5].battle_maintenance();
+        }
+    }
+
+    void reset_current_stats(bool arg0 = true)
+    {
+        this.set_stats(false, false);
+        if (arg0) {
+            this.setup_battle_stats();
+        }
+    }
+
+    void handle_flags_on_turn_end(bool arg0)
+    {
+        int local_1;
+        int local_3;
+        local_1 = flags.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            flags[local_3].number_of_turns += 1;
+            if (arg0) {
+                flags[local_3].number_of_owner_turns += 1;
+            }
+        }
+    }
+
+    void handle_flags_on_round_end()
+    {
+        int local_1;
+        int local_3;
+        local_1 = flags.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            flags[local_3].number_of_rounds += 1;
+        }
+    }
+
+    void set_deviant(bool arg0 = false)
+    {
+        int local_2;
+        int local_3;
+        double local_8;
+        if (this.stat.is_empty()) {
+            return;
+        }
+        if (already_checked_deviant) {
+            return;
+        }
+        already_checked_deviant = true;
+        local_2 = 0;
+        if (arg0) {
+            local_2 = -1800;
+        }
+        local_3 = random(1, (local_2 + 6800));
+        if (local_3 == 268) {
+            deviant = true;
+            local_8 = double(max_variation);
+            this.stat[random(0, 5)].variation = local_8;
+        }
+    }
+
+    void force_deviant(bool arg0)
+    {
+        deviant = arg0;
+        already_checked_deviant = true;
+    }
+
+    void say_intro(bool arg0 = true, bool arg1 = true)
+    {
+        string local_4;
+        string local_7;
+        sound@ local_8;
+        if (arg1 && deviant) {
+            local_4 = string("");
+            local_7 = "deviant";
+            @local_8 = play_se(local_7, false, 0.0, 0, local_4, false);
+            rest(500);
+        }
+        this.say(0, arg0, 100.0);
+    }
+
+    transformation_entry@ add_transformation(int arg0, int arg1, int arg2 = - 1)
+    {
+        transformation_entry@[]@ local_2;
+        transformation_entry@ local_1;
+        transformation_entry@ local_4;
+        transformation_entry@ local_5;
+        criterion@ local_6;
+        criterion@ local_7;
+        @local_2 = transformation_tree;
+        @local_1 = get_transformation(type, local_2);
+        @local_4 = local_1;
+        @local_5 = add_global_transformation(local_4, type, arg0);
+        @local_4 = null;
+        if (local_5 is local_4) {
+            return local_4;
+        }
+        @local_6 = criterion();
+        local_6.type = arg1;
+        local_6.value = arg2;
+        @local_7 = local_6;
+        local_5.criteria.insert_last(local_7);
+        return local_5;
+    }
+
+    void check_transformations()
+    {
+        transformation_entry@[]@ local_2;
+        transformation_entry@ local_1;
+        transformation_entry@ local_4;
+        character@ local_6;
+        int local_5;
+        @local_2 = transformation_tree;
+        @local_1 = get_transformation(type, local_2);
+        @local_4 = null;
+        if (local_1 is local_4) {
+            return;
+        }
+        @local_6 = this;
+        local_5 = local_1.evaluate_transformations(local_6);
+        if (local_5 < 0) {
+            return;
+        }
+        this.transform_into(local_5, false);
+        check_level_transformations = false;
+    }
+
+    void transform_into(int arg0, bool arg1 = false)
+    {
+        sound@ local_8;
+        string local_15;
+        character@ local_18;
+        character@[]@ local_19;
+        character@ local_20;
+        string local_21;
+        int local_23;
+        music.get_volume();
+        if (!arg1) {
+            if (music.get_playing() && (music.get_volume() > -100.0)) {
+                @local_8 = music;
+                fade(local_8, music.get_volume(), -100.0, 200.0, true);
+            }
+            this.say(0, true, 100.0);
+            local_15 = (display_name + " is ready to transform!");
+            speak(local_15, true, true, true);
+            local_15 = string("");
+            @local_8 = play_se("transformation", false, 0.0, 0, local_15, false);
+        }
+        @local_18 = create_manamon(arg0, null, level, controlled);
+        @local_19 = owner_party;
+        @local_18.owner_party = local_19;
+        @local_20 = this;
+        local_21 = local_18.copy_manamon(local_20);
+        @local_19 = owner_party;
+        @local_20 = this;
+        int __nvgt_held_19_256 = get_character_index(local_20, local_19);
+        @local_19 = owner_party;
+        @owner_party[__nvgt_held_19_256] = local_18;
+        local_18.check_level_transformations = false;
+        if (!arg1) {
+            rest(19817);
+            local_18.say(0, true, 100.0);
+            local_15 = (((("Congratulations! " + name) + " transformed into ") + local_18.name) + "!");
+            speak(local_15, true, true, true);
+            local_18.creature_info.seen = true;
+            local_18.creature_info.caught = true;
+            play_me("join_party", false, false, true);
+            if (local_21 != "") {
+                speak(local_21, true, true, false);
+            }
+            if (music.get_playing() || (music.get_volume() <= -100.0)) {
+                @local_8 = music;
+                fade(local_8, -100.0, double(default_volume), 200.0, true);
+            }
+        }
+        local_23 = (level - 1);
+        if (level_at_battle_start > 0) {
+            local_23 = level_at_battle_start;
+        }
+        local_18.learn_skills(local_23, arg1);
+    }
+
+    string copy_manamon(character@ arg0)
+    {
+        string local_1;
+        int local_2;
+        int local_4;
+        item@ local_9;
+        string local_11;
+        int local_12;
+        character@ local_13;
+        int local_14;
+        tamer@ local_15;
+        int local_16;
+        equipment@ local_19;
+        collect@ local_22;
+        local_2 = this.stat.get_length();
+        for (local_4 = 0; local_4 < local_2; local_4++) {
+            this.stat[local_4].base = arg0.stat[local_4].base;
+            this.stat[local_4].current = arg0.stat[local_4].current;
+            this.stat[local_4].variation = arg0.stat[local_4].variation;
+            this.stat[local_4].trained = arg0.stat[local_4].trained;
+        }
+        this.upgrade_base_stats();
+        this.set_stats(false, false);
+        this.intellect = arg0.intellect;
+        current_exp = arg0.current_exp;
+        training_points = arg0.training_points;
+        pending_points = arg0.pending_points;
+        save_additional_information = arg0.save_additional_information;
+        capture_text = arg0.capture_text;
+        original_tamer = arg0.original_tamer;
+        original_tamer_id = arg0.original_tamer_id;
+        can_change_nickname = arg0.can_change_nickname;
+        unique_id = arg0.unique_id;
+        @local_9 = arg0.held_item;
+        @held_item = local_9;
+        disobedient = arg0.disobedient;
+        deviant = arg0.deviant;
+        already_checked_deviant = arg0.already_checked_deviant;
+        nickname = arg0.nickname;
+        local_11 = string("");
+        this.set_display_name(local_11);
+        skills = arg0.skills;
+        flags = arg0.flags;
+        local_4 = flags.get_length();
+        for (local_12 = 0; local_12 < local_4; local_12++) {
+            @local_13 = this;
+            @flags[local_12].owner = local_13;
+        }
+        statuses = arg0.statuses;
+        local_12 = statuses.get_length();
+        for (local_14 = 0; local_14 < local_12; local_14++) {
+            @local_13 = this;
+            @statuses[local_14].owner = local_13;
+        }
+        voice_pan = arg0.voice_pan;
+        deviant = arg0.deviant;
+        @local_15 = arg0.owner_tamer;
+        @owner_tamer = local_15;
+        local_14 = arg0.accessories.get_length();
+        for (local_16 = 0; local_16 < local_14; local_16++) {
+            @arg0.accessories[local_16].owner = local_13;
+            @local_19 = arg0.accessories[local_16];
+            if (!this.equip_accessory(local_19)) {
+                local_1 = (((display_name + " can no longer have the ") + arg0.accessories[local_16].name) + " equipped, so it was stored in your inventory.");
+                @local_22 = arg0.accessories[local_16];
+                store_item(local_22);
+            }
+        }
+        return local_1;
+    }
+
+    void cure_all_statuses(bool arg0 = false)
+    {
+        int local_1;
+        local_1 = 0;
+        for (; local_1 < statuses.get_length(); local_1++) {
+            if (arg0 && !statuses[local_1].significant_status) {
+                continue;
+            }
+            this.remove_status(statuses[local_1].type);
+            local_1--;
+        }
+    }
+
+    int critical_bonus()
+    {
+        flag@[]@ local_1;
+        int local_4;
+        int local_5;
+        int local_6;
+        @local_1 = this.get_flags(5);
+        local_4 = local_1.get_length();
+        local_5 = 0;
+        for (local_6 = 0; local_6 < local_4; local_6++) {
+            local_5 += local_1[local_6].intensities[1];
+        }
+        return local_5;
+    }
+
+    void monitor_flags()
+    {
+        flag@[]@ local_1;
+        int local_4;
+        int local_5;
+        string local_12;
+        flag@ local_13;
+        int local_14;
+        @local_1 = this.get_flags(5);
+        local_4 = local_1.get_length();
+        for (local_5 = 0; local_5 < local_4; local_5++) {
+            if (local_1[local_5].number_of_rounds >= local_1[local_5].intensities[0]) {
+                if (local_1[local_5].intensities[1] > 0) {
+                    local_12 = (display_name + " is no longer intently focused.");
+                    battle_message(local_12, false);
+                }
+                if (local_1[local_5].intensities[1] < 0) {
+                    local_12 = (display_name + " is no longer destracted.");
+                    battle_message(local_12, false);
+                }
+                @local_13 = local_1[local_5];
+                this.remove_flag(local_13);
+            }
+        }
+        local_5 = flags.get_length();
+        for (local_14 = 0; local_14 < local_5; local_14++) {
+            if (is_protection_flag(flags[local_14].type)) {
+                if (flags[local_14].number_of_owner_turns >= flags[local_14].intensities[0]) {
+                    @local_13 = flags[local_14];
+                    this.remove_flag(local_13);
+                    local_14--;
+                    local_5--;
+                }
+            }
+        }
+    }
+
+    int get_chargeup_state()
+    {
+        flag@ local_1;
+        flag@ local_3;
+        @local_1 = this.get_flag(6);
+        @local_3 = null;
+        if (local_1 is local_3) {
+            return 0;
+        }
+        return local_1.intensities[0];
+    }
+
+    int get_recharge_state()
+    {
+        flag@ local_1;
+        flag@ local_3;
+        @local_1 = this.get_flag(12);
+        @local_3 = null;
+        if (local_1 is local_3) {
+            return 0;
+        }
+        return local_1.intensities[0];
+    }
+
+    void set_stuck_on_move(turn arg0)
+    {
+        @stuck_on_move = arg0;
+    }
+
+    void remove_temporary_statuses()
+    {
+        int local_1;
+        int local_3;
+        local_1 = statuses.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (statuses[local_3].elapsed_reset_on_leaving_field) {
+                statuses[local_3].turns_elapsed = 0;
+            }
+            if (!statuses[local_3].persistent) {
+                statuses[local_3].silent = true;
+                statuses[local_3].uninfect();
+                if (local_1 != statuses.get_length()) {
+                    local_1 = statuses.get_length();
+                    local_3--;
+                }
+            }
+        }
+    }
+
+    int get_skill_count()
+    {
+        int local_1;
+        int local_3;
+        int local_4;
+        local_1 = skills.get_length();
+        local_3 = 0;
+        local_4 = 0;
+        for (; local_4 < local_1; local_4++) {
+            if (skills[local_4].temporary) {
+                continue;
+            }
+            local_3++;
+        }
+        return local_3;
+    }
+
+    bool has_significant_status()
+    {
+        int local_1;
+        int local_3;
+        local_1 = statuses.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (statuses[local_3].significant_status) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    bool status_can_infect(status@ arg0, string&out arg1 = void)
+    {
+        character@ local_1;
+        int local_4;
+        int local_5;
+        int local_8;
+        @local_1 = this;
+        if (!arg0.can_infect(local_1)) {
+            return false;
+        }
+        if (arg0.significant_status && this.has_significant_status()) {
+            return false;
+        }
+        local_4 = abilities.get_length();
+        for (local_5 = 0; local_5 < local_4; local_5++) {
+            if (abilities[local_5].prevents_status(arg0.type)) {
+                arg1 = abilities[local_5].get_text(0);
+                return false;
+            }
+        }
+        local_5 = accessories.get_length();
+        for (local_8 = 0; local_8 < local_5; local_8++) {
+            if (accessories[local_8].prevents_status(arg0.type)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    bool cannot_attack()
+    {
+        if (current_move.action == 1) {
+            return true;
+        }
+        return false;
+    }
+
+    void restore_usage_points()
+    {
+        int local_1;
+        int local_3;
+        local_1 = skills.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            skills[local_3].usage_points = skills[local_3].base_usage_points;
+        }
+    }
+
+    int get_allowed_skills()
+    {
+        int local_1;
+        int local_3;
+        int local_4;
+        local_1 = 5;
+        local_3 = abilities.get_length();
+        for (local_4 = 0; local_4 < local_3; local_4++) {
+            if (abilities[local_4].allowed_owner_skills > -1) {
+                local_1 = abilities[local_4].allowed_owner_skills;
+            }
+        }
+        return local_1;
+    }
+
+    void set_rareness(int arg0)
+    {
+        double local_3;
+        local_3 = double(arg0);
+        rareness = local_3;
+    }
+
+    void reset_last_move_index()
+    {
+        last_move_index = 1;
+    }
+
+    void add_a_i_weight(a_i_weight@ arg0)
+    {
+        weights.insert_last(arg0);
+    }
+
+    void add_unwanted_attacks(a_i_weight[]@ arg0)
+    {
+        int local_1;
+        int local_3;
+        a_i_weight@ local_8;
+        local_1 = arg0.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            arg0[local_3].score = double(random(1, 5));
+            @local_8 = @arg0[local_3];
+            this.add_a_i_weight(local_8);
+        }
+    }
+
+    bool increase_a_i_score(skill@ arg0, double arg1)
+    {
+        int local_1;
+        int local_3;
+        skill@ local_4;
+        skill@ local_5;
+        local_1 = weights.get_length();
+        local_3 = 0;
+        for (; local_3 < local_1; local_3++) {
+            @local_4 = weights[local_3].move.the_skill;
+            @local_5 = arg0;
+            if (local_4 !is local_5) {
+                continue;
+            }
+            if (weights[local_3].score < 0.0) {
+                continue;
+            }
+            weights[local_3].score += arg1;
+            return true;
+        }
+        return false;
+    }
+
+    bool no_usable_skills()
+    {
+        int local_1;
+        int local_3;
+        int local_4;
+        character@ local_5;
+        local_1 = skills.get_length();
+        local_3 = 1;
+        for (local_4 = 0; local_4 < local_1; local_4++) {
+            @local_5 = this;
+            if (skills[local_4].can_use(local_5)) {
+                local_3 = 0;
+                break;
+            }
+        }
+        return local_3 != 0;
+    }
+
+    manamon_entry@ get_entry()
+    {
+        manamon_entry@ local_4;
+        if (manamon_table.get_length() <= type) {
+            manamon_table.resize((type + 1));
+            manamon_table[type].type = type;
+        }
+        @local_4 = @manamon_table[type];
+        return local_4;
+    }
+
+    void set_description(string arg0)
+    {
+        creature_info.description = arg0;
+    }
+
+    void set_manapedia_entry(string arg0)
+    {
+        creature_info.manapedia_entry = arg0;
+    }
+
+    void set_height(double arg0)
+    {
+        creature_info.height = arg0;
+    }
+
+    void set_weight(double arg0)
+    {
+        creature_info.weight = arg0;
+    }
+
+    string get_description()
+    {
+        return creature_info.description;
+    }
+
+    string get_manapedia_entry()
+    {
+        return creature_info.manapedia_entry;
+    }
+
+    double get_height()
+    {
+        return creature_info.height;
+    }
+
+    double get_weight()
+    {
+        return creature_info.weight;
+    }
+
+    double calculate_damage_modifier(double arg0, turn@ arg1)
+    {
+        int[]@ local_2;
+        int[]@ local_1;
+        int local_3;
+        int local_5;
+        int local_6;
+        character@ local_8;
+        character@ local_7;
+        int local_12;
+        int local_13;
+        @local_2 = arg1.the_skill.elements;
+        @local_1 = local_2;
+        local_3 = local_1.get_length();
+        local_5 = element_modifiers.get_length();
+        local_6 = 0;
+        for (; local_6 < local_5; local_6++) {
+            @local_8 = arg1.user;
+            @local_7 = this;
+            @local_8 = arg1.user;
+            @local_7 = this;
+            if (((local_8 !is local_7) && element_modifiers[local_6].target_self) || ((local_8 is local_7) && !element_modifiers[local_6].target_self)) {
+                continue;
+            }
+            local_12 = 1;
+            for (local_13 = 0; local_13 < local_3; local_13++) {
+                if (local_1[local_13] == element_modifiers[local_6].element) {
+                    local_12 = 0;
+                }
+            }
+            if (local_12 != 0) {
+                continue;
+            }
+            arg0 *= element_modifiers[local_6].multiplier;
+        }
+        return arg0;
+    }
+
+    int get_total_train_worth(bool arg0)
+    {
+        int local_1;
+        int local_3;
+        int local_8;
+        local_1 = this.stat.get_length();
+        local_3 = int(training_points);
+        if (arg0) {
+            local_3 = int((double(local_3) + pending_points));
+        }
+        for (local_8 = 0; local_8 < local_1; local_8++) {
+            local_3 = int((double(local_3) + this.stat[local_8].trained));
+        }
+        return local_3;
+    }
+
+    int get_usable_training_points()
+    {
+        int local_5;
+        local_5 = int(floor(training_points));
+        return local_5;
+    }
+
+    double get_allowed_training_points()
+    {
+        int local_5;
+        local_5 = level;
+        return round((double(local_5) * 5.0), 0);
+    }
+
+    void give_pending_training_points()
+    {
+        training_points += pending_points;
+        pending_points = 0.0;
+    }
+
+    void give_training_points(character@ arg0)
+    {
+        double local_2;
+        double local_8;
+        int local_9;
+        character@ local_14;
+        local_2 = double(this.get_total_train_worth(true));
+        local_8 = this.get_allowed_training_points();
+        if (local_2 >= local_8) {
+            return;
+        }
+        local_9 = int(arg0.base_experience);
+        @local_14 = arg0;
+        if (this.level_controlled_tp_award(local_14)) {
+            if (level > arg0.level) {
+                local_9 -= ((int(absolute(double((level - arg0.level)))) * 15) / 5);
+            }
+            if (level < arg0.level) {
+                local_9 += (int(absolute(double((level - arg0.level)))) * 15);
+            }
+        }
+        if (local_9 < 0) {
+            local_9 = 0;
+        }
+        if (double(local_9) > (arg0.base_experience * 2.5)) {
+            local_9 = int((arg0.base_experience * 2.5));
+        }
+        if (local_9 > 0) {
+            this.add_training_points((get_floating_percent_of_range(0.15000000000000002, 0.7500000000000001, double(local_9), true) + get_floating_percent_of_range(0.5, 0.2, double(level), true)));
+        }
+        local_2 = double(this.get_total_train_worth(true));
+        if (local_2 >= local_8) {
+            if (level == 100) {
+                training_points -= (local_2 - local_8);
+                return;
+            }
+            pending_points -= (local_2 - local_8);
+        }
+    }
+
+    void add_training_points(double arg0)
+    {
+        if (level < 100) {
+            pending_points += arg0;
+            return;
+        }
+        training_points += arg0;
+    }
+
+    int get_skill_index(skill@ arg0)
+    {
+        int local_1;
+        int local_3;
+        skill@ local_4;
+        skill@ local_5;
+        local_1 = skills.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_4 = arg0;
+            @local_5 = skills[local_3];
+            if (local_4 is local_5) {
+                return local_3;
+            }
+        }
+        return -1;
+    }
+
+    int get_skill_index(int arg0)
+    {
+        int local_1;
+        int local_3;
+        local_1 = skills.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (skills[local_3].type == arg0) {
+                return local_3;
+            }
+        }
+        return -1;
+    }
+
+    int get_protection()
+    {
+        status@ local_1;
+        status@ local_3;
+        protection@ local_4;
+        @local_1 = this.get_status(2);
+        @local_3 = null;
+        if (local_1 is local_3) {
+            return -1;
+        }
+        @local_4 = cast<protection@>(local_1);
+        return local_4.protection_type;
+    }
+
+    void give_item(item@ arg0)
+    {
+        @held_item = arg0;
+        @held_item.holder = this;
+    }
+
+    void take_item()
+    {
+        @held_item.holder = null;
+        @held_item = null;
+    }
+
+    bool can_exit(string&out arg0 = void)
+    {
+        int local_1;
+        int local_3;
+        string local_6;
+        string local_5;
+        local_1 = statuses.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (statuses[local_3].prevent_exit) {
+                local_6 = ("you are trapped by " + statuses[local_3].creating_skill.name);
+                local_5 = (local_6 + ".");
+                arg0 = local_5;
+                return false;
+            }
+        }
+        return true;
+    }
+
+    bool prevent_foes_from_escaping(string&out arg0 = void)
+    {
+        int local_1;
+        int local_3;
+        local_1 = abilities.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (abilities[local_3].prevent_foes_escaping) {
+                arg0 = abilities[local_3].get_text(0);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    bool can_use_skill(skill@ arg0)
+    {
+        int local_1;
+        int local_3;
+        skill@ local_4;
+        local_1 = statuses.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_4 = arg0;
+            if (statuses[local_3].restricts_skill(local_4)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    bool can_lose_usage_points()
+    {
+        int local_1;
+        int local_3;
+        local_1 = abilities.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (abilities[local_3].prevent_usage_point_loss()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    bool has_element(int arg0)
+    {
+        int[]@ local_1;
+        int local_4;
+        int local_5;
+        @local_1 = this.get_elements(false);
+        local_4 = local_1.get_length();
+        for (local_5 = 0; local_5 < local_4; local_5++) {
+            if (local_1[local_5] == arg0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    bool immune_to_critical_hit(int[]@ arg0)
+    {
+        int local_1;
+        int local_3;
+        local_1 = accessories.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (accessories[local_3].critical_hit_protection) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void finalize_auto_train()
+    {
+        pending_points = 0.0;
+        this.upgrade_base_stats();
+        this.set_stats(false, false);
+        this.verify_training_point_validity();
+    }
+
+    void verify_training_point_validity()
+    {
+        string local_10;
+        if (double(this.get_total_train_worth(false)) > this.get_allowed_training_points()) {
+            local_10 = ((("Illegal training point assignment. Current worth: " + this.get_total_train_worth(false)) + ", allowed ") + this.get_allowed_training_points());
+            error(local_10);
+        }
+    }
+
+    void assign_tp(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5)
+    {
+        this.stat[0].trained = double(arg0);
+        this.stat[1].trained = double(arg1);
+        this.stat[2].trained = double(arg2);
+        this.stat[3].trained = double(arg3);
+        this.stat[4].trained = double(arg4);
+        this.stat[5].trained = double(arg5);
+        this.finalize_auto_train();
+    }
+
+    void assign_even_tp(int arg0 = - 1)
+    {
+        int local_4;
+        int local_5;
+        double local_7;
+        if (arg0 == -1) {
+            arg0 = int(this.get_allowed_training_points());
+        }
+        local_4 = this.stat.get_length();
+        local_5 = 0;
+        for (; local_5 < local_4; local_5++) {
+            if (local_5 >= 7) {
+                continue;
+            }
+            if (arg0 <= 0) {
+                break;
+            }
+            local_7 = double((arg0 / 6));
+            this.stat[local_5].trained += local_7;
+            arg0--;
+        }
+        if ((arg0 % 6) > 0) {
+            this.assign_even_tp((arg0 % 6));
+        }
+    }
+
+    void assign_variation(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5)
+    {
+        this.save_variation_info = true;
+        this.stat[0].variation = double(arg0);
+        this.stat[1].variation = double(arg1);
+        this.stat[2].variation = double(arg2);
+        this.stat[3].variation = double(arg3);
+        this.stat[4].variation = double(arg4);
+        this.stat[5].variation = double(arg5);
+        this.upgrade_base_stats();
+        this.set_stats(false, false);
+    }
+
+    void assign_flat_variation(int arg0)
+    {
+        int local_2;
+        int local_3;
+        double local_5;
+        this.save_variation_info = true;
+        local_2 = this.stat.get_length();
+        local_3 = 0;
+        for (; local_3 < local_2; local_3++) {
+            if (local_3 >= 7) {
+                continue;
+            }
+            local_5 = double(arg0);
+            this.stat[local_3].variation = local_5;
+        }
+        this.upgrade_base_stats();
+        this.set_stats(false, false);
+    }
+
+    double negate_immunity(int arg0)
+    {
+        double local_2;
+        int local_5;
+        int local_7;
+        double local_9;
+        local_2 = 0.0;
+        local_5 = accessories.get_length();
+        local_7 = 0;
+        for (; local_7 < local_5; local_7++) {
+            local_9 = accessories[local_7].negate_immunity(arg0);
+            if (local_9 == 0.0) {
+                continue;
+            }
+            if (local_2 == 0.0) {
+                local_2 = local_9;
+                continue;
+            }
+            local_2 *= local_9;
+        }
+        return local_2;
+    }
+
+    double get_ability_damage_modifier(character@ arg0, skill@ arg1, bool arg2 = true)
+    {
+        double local_2;
+        int local_5;
+        int local_7;
+        skill@ local_8;
+        character@ local_9;
+        local_2 = 1.0;
+        local_5 = abilities.get_length();
+        if (arg2) {
+            for (local_7 = 0; local_7 < local_5; local_7++) {
+                @local_8 = arg1;
+                @local_9 = arg0;
+                local_2 *= abilities[local_7].get_damage_multiplier(local_9, local_8);
+            }
+        }
+        if (!arg2) {
+            for (local_7 = 0; local_7 < local_5; local_7++) {
+                @local_8 = arg1;
+                @local_9 = arg0;
+                local_2 *= abilities[local_7].get_defending_damage_multiplier(local_9, local_8);
+            }
+        }
+        return local_2;
+    }
+
+    double get_equipment_damage_modifier(character@ arg0, skill@ arg1, bool arg2 = true)
+    {
+        double local_2;
+        int local_5;
+        int local_7;
+        skill@ local_8;
+        character@ local_9;
+        local_2 = 1.0;
+        local_5 = accessories.get_length();
+        if (arg2) {
+            for (local_7 = 0; local_7 < local_5; local_7++) {
+                @local_8 = arg1;
+                @local_9 = arg0;
+                local_2 *= accessories[local_7].get_damage_multiplier(local_9, local_8);
+            }
+        }
+        if (!arg2) {
+            for (local_7 = 0; local_7 < local_5; local_7++) {
+                @local_8 = arg1;
+                @local_9 = arg0;
+                local_2 *= accessories[local_7].get_defending_damage_multiplier(local_9, local_8);
+            }
+        }
+        return local_2;
+    }
+
+    uint get_total_skill_usage_points()
+    {
+        int local_1;
+        int local_3;
+        int local_4;
+        local_1 = skills.get_length();
+        local_3 = 0;
+        for (local_4 = 0; local_4 < local_1; local_4++) {
+            local_3 += skills[local_4].usage_points;
+        }
+        return local_3;
+    }
+
+    double get_initial_stat_totals()
+    {
+        double local_2;
+        int local_5;
+        local_2 = 0.0;
+        for (local_5 = 0; local_5 < 7; local_5++) {
+            local_2 += this.stat[local_5].initial;
+        }
+        return local_2;
+    }
+
+    void force_learn_attack(int arg0)
+    {
+        if (arg0 == -1) {
+            return;
+        }
+        this.add_attack(create_skill(arg0), -1);
+    }
+
+    void set_skills(int arg0 = - 1, int arg1 = - 1, int arg2 = - 1, int arg3 = - 1, int arg4 = - 1, int arg5 = - 1, bool arg6 = true)
+    {
+        if (arg6) {
+            skills.resize(0);
+        }
+        this.force_learn_attack(arg0);
+        this.force_learn_attack(arg1);
+        this.force_learn_attack(arg2);
+        this.force_learn_attack(arg3);
+        this.force_learn_attack(arg4);
+        this.force_learn_attack(arg5);
+    }
+
+    void kill()
+    {
+        double local_3;
+        local_3 = 0.0;
+        this.stat[0].current = local_3;
+        this.cure_all_statuses(false);
+    }
+
+    void reset_transformation_criteria()
+    {
+        current_criteria.resize(0);
+    }
+
+    void add_criterion(int arg0, int arg1 = - 1)
+    {
+        string local_5;
+        criterion@ local_6;
+        if (arg0 == 0) {
+            local_5 = (("You're not allowed to set this type, " + arg0) + ", as a current criteria.");
+            error(local_5);
+        }
+        @local_6 = criterion();
+        local_6.type = arg0;
+        local_6.value = arg1;
+        current_criteria.insert_last(local_6);
+    }
+
+    criterion@ get_criterion(int arg0)
+    {
+        int local_1;
+        int local_3;
+        criterion@ local_4;
+        local_1 = current_criteria.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (current_criteria[local_3].type == arg0) {
+                @local_4 = @current_criteria[local_3];
+                return local_4;
+            }
+        }
+        return null;
+    }
+
+    internal_stat@ get_least_auto_trained_stat()
+    {
+        int local_1;
+        int local_4;
+        internal_stat@ local_5;
+        internal_stat@ local_3;
+        local_1 = this.stat.get_length();
+        local_4 = 0;
+        for (; local_4 < local_1; local_4++) {
+            if (local_4 >= 7) {
+                continue;
+            }
+            if (local_4 == 6) {
+                continue;
+            }
+            if (this.stat[local_4].fully_trained()) {
+                continue;
+            }
+            @local_5 = null;
+            if (!((local_3 is local_5) || (this.stat[local_4].auto_train < local_3.auto_train))) {
+                continue;
+            }
+            @local_5 = this.stat[local_4];
+            @local_3 = local_5;
+        }
+        return local_3;
+    }
+
+    int get_stat_index(internal_stat@ arg0)
+    {
+        int local_1;
+        int local_3;
+        internal_stat@ local_4;
+        internal_stat@ local_5;
+        local_1 = this.stat.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_4 = this.stat[local_3];
+            @local_5 = arg0;
+            if (local_4 is local_5) {
+                return local_3;
+            }
+        }
+        return -1;
+    }
+
+    void forget_skill(skill@ arg0)
+    {
+        skill@ local_2;
+        int local_3;
+        @local_2 = arg0;
+        local_3 = this.get_skill_index(local_2);
+        skills.remove_at(local_3);
+    }
+
+    void remove_temporary_skill_of_type(int arg0)
+    {
+        int local_1;
+        int local_3;
+        skill@ local_5;
+        local_1 = skills.get_length();
+        local_3 = 0;
+        for (; local_3 < local_1; local_3++) {
+            if (!skills[local_3].temporary) {
+                continue;
+            }
+            if (skills[local_3].type != arg0) {
+                continue;
+            }
+            @local_5 = skills[local_3];
+            this.forget_skill(local_5);
+            return;
+        }
+    }
+
+    bool a_i_will_skill_fail(character@ arg0, skill@ arg1, turn@ arg2)
+    {
+        turn@ local_1;
+        character@ local_5;
+        string __nvgt_out_4_32;
+        string __nvgt_out_3_32;
+        bool __nvgt_ret_32;
+        int local_2;
+        @local_1 = arg1.move;
+        @arg1.move = arg2;
+        @local_5 = arg0;
+        __nvgt_ret_32 = arg1.will_fail(local_5, __nvgt_out_4_32, __nvgt_out_3_32);
+        local_2 = (__nvgt_ret_32 ? 1 : 0);
+        @arg1.move = local_1;
+        return local_2 != 0;
+    }
+
+    bool immune_to_one_hit_ko_attacks()
+    {
+        return false;
+    }
+
+    bool special_immunity(skill@ arg0, string&out arg1 = void)
+    {
+        int local_1;
+        int local_3;
+        skill@ local_6;
+        string __nvgt_out_5_36;
+        bool __nvgt_ret_36;
+        local_1 = abilities.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_6 = arg0;
+            __nvgt_ret_36 = abilities[local_3].immune_to_skill(local_6, __nvgt_out_5_36);
+            arg1 = __nvgt_out_5_36;
+            if (__nvgt_ret_36) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void monitor_disobedience()
+    {
+        int local_2;
+        if (!disobedient) {
+            return;
+        }
+        local_2 = get_obedience_level();
+        if (local_2 >= level) {
+            disobedient = false;
+        }
+    }
+
+    void handle_disobedience(turn@ arg0)
+    {
+        int local_4;
+        int local_1;
+        local_4 = random(1, 100);
+        local_1 = local_4;
+        if (local_1 >= 75) {
+            return;
+        }
+        arg0.action = 8;
+    }
+
+    bool get_experience_override()
+    {
+        item@ local_2;
+        item@ local_3;
+        if (this.is_dead()) {
+            return false;
+        }
+        @local_2 = held_item;
+        @local_3 = null;
+        if (local_2 is local_3) {
+            return false;
+        }
+        if (!held_item.is_exp_sharing_item()) {
+            return false;
+        }
+        return true;
+    }
+
+    double get_swap_exp_cut()
+    {
+        item@ local_1;
+        item@ local_2;
+        exp_item@ local_5;
+        @local_1 = held_item;
+        @local_2 = null;
+        if ((local_1 !is local_2) && held_item.is_exp_sharing_item()) {
+            @local_5 = cast<exp_item@>(held_item);
+            return local_5.exp_cut;
+        }
+        return 0.0;
+    }
+
+    bool level_controlled_tp_award(character@ arg0)
+    {
+        if (arg0.owner_tamer !is null) {
+            if (owner_tamer.ignore_exp_level_cut()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    bool has_all_usage_points()
+    {
+        int local_1;
+        int local_3;
+        local_1 = skills.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (skills[local_3].usage_points < skills[local_3].base_usage_points) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    int[]@ get_elements(bool arg0 = false)
+    {
+        int[]@ local_1;
+        int local_2;
+        int local_4;
+        int[]@ local_5;
+        int local_7;
+        @local_1 = array<int>();
+        local_2 = elements.get_length();
+        for (local_4 = 0; local_4 < local_2; local_4++) {
+            local_1.insert_last(elements[local_4]);
+        }
+        if (!arg0) {
+            @local_5 = this.get_synthetic_elements();
+            local_4 = local_5.get_length();
+            for (local_7 = 0; local_7 < local_4; local_7++) {
+                local_1.insert_last(local_5[local_7]);
+            }
+        }
+        return local_1;
+    }
+
+    int[]@ get_synthetic_elements()
+    {
+        return array<int>();
+    }
+
+    void destroy()
+    {
+        int local_3;
+        int local_4;
+        this.reset();
+        if (!this.stat.is_empty()) {
+            local_3 = this.stat.get_length();
+            for (local_4 = 0; local_4 < local_3; local_4++) {
+                this.stat[local_4].reset();
+            }
+            this.stat.resize(0);
+        }
+    }
+
+    void generate_creature_id()
+    {
+        string local_2;
+        local_2 = name;
+        unique_id = ((name + generate_tamer_id(local_2)) + player.name);
+    }
+
+    void upgrade_base_stats_with_message()
+    {
+        string[]@ local_1;
+        int local_2;
+        string local_9;
+        string[]@ local_15;
+        string local_14;
+        @local_1 = array<string>();
+        for (local_2 = 0; local_2 < 7; local_2++) {
+            this.upgrade_base_stats();
+            local_9 = "";
+            if (!battle_in_progress()) {
+                this.set_stats(true, false);
+            }
+            if ((int(this.stat[local_2].base) - int(this.stat[local_2].base)) > 0) {
+                local_9 += ((get_stat_name(local_2) + " has increased by ") + (int(this.stat[local_2].base) - int(this.stat[local_2].base)));
+            }
+            if (local_9 != "") {
+                local_1.insert_last(local_9);
+            }
+        }
+        if (!local_1.is_empty()) {
+            @local_15 = local_1;
+            local_14 = combine_strings(local_15, "and");
+            speak(local_14, true, true, true);
+        }
+    }
+
+}

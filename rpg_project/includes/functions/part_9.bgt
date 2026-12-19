@@ -1,0 +1,660 @@
+// includes/functions/part_9.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+bool party_is_full(character@[]@ arg0)
+{
+    int local_1;
+    local_1 = 0;
+    if (your_party.get_length() >= 6) {
+        local_1 = 1;
+    }
+    return local_1 != 0;
+}
+
+bool can_obtain_manamon()
+{
+    if (party_is_full(your_party) && full_transportal) {
+        return false;
+    }
+    return true;
+}
+
+string make_scrolling(string arg0)
+{
+    string local_5;
+    string local_2;
+    local_5 = string_replace(arg0, ". ", ".[/]", true);
+    arg0 = local_5;
+    local_2 = string_replace(arg0, "! ", "![/]", true);
+    arg0 = local_2;
+    local_5 = string_replace(arg0, "? ", "?[/]", true);
+    arg0 = local_5;
+    return arg0;
+}
+
+string get_status_message(character@ arg0)
+{
+    status@[]@ local_6;
+    status@[]@ local_5;
+    string[]@ local_7;
+    int local_8;
+    int local_9;
+    string local_10;
+    string[]@ local_11;
+    if (arg0.is_dead()) {
+        return arg0.display_name + " is currently unable to battle.";
+    }
+    @local_6 = arg0.statuses;
+    @local_5 = local_6;
+    @local_7 = array<string>();
+    local_8 = local_5.get_length();
+    for (local_9 = 0; local_9 < local_8; local_9++) {
+        if (local_5[local_9].status_message != "") {
+            local_7.insert_last(local_5[local_9].status_message);
+        }
+    }
+    if (local_7.is_empty()) {
+        return "";
+    }
+    local_10 = "and";
+    @local_11 = local_7;
+    return ((arg0.display_name + " is ") + combine_strings(local_11, local_10)) + ".";
+}
+
+string read_until(string arg0, string arg1)
+{
+    int local_1;
+    string local_4;
+    local_1 = string_contains(arg0, arg1, 1);
+    if (local_1 < 0) {
+        return arg0;
+    }
+    local_4 = string_left(arg0, local_1);
+    return local_4;
+}
+
+bool save_screen()
+{
+    string local_6;
+    sound@ local_11;
+    if (!can_save()) {
+        storyline_scroll("Saving is currently not allowed.", true, true, false);
+        return false;
+    }
+    if (file_exists(save_filename) && !has_saved) {
+        storyline_scroll("Warning![/]There is already a save file for this game.[/]If you save now, all information in the old save file will be perminantly lost.", true, true, false);
+        if (multiple_choice("Do you really want to save?", "No[nc]Yes", "question", false, true, true) == 1) {
+            return false;
+        }
+    }
+    if (!save(save_filename)) {
+        speak("An error occurred during the saving process and your file has not been saved successfully.", true, true, false);
+        return false;
+    }
+    local_6 = string("");
+    @local_11 = play_se("save", false, 0.0, 0, local_6, false);
+    rest(500);
+    speak("Game saved.", true, true, true);
+    if (!has_saved) {
+        has_saved = true;
+    }
+    return true;
+}
+
+string get_ip_address(int arg0 = 10000)
+{
+    http@ local_1;
+    string local_2;
+    int local_7;
+    timer@ local_8;
+    @local_1 = http();
+    local_2 = local_1.get("http://www.vgstorm.com/ip.php");
+    if (get_last_error() != 0) {
+        return "";
+    }
+    local_7 = 0;
+    @local_8 = timer();
+    while (true) {
+        if (!local_1.get_progress()) {
+            break;
+        }
+        if ((local_7 == 0) && (local_2 != "")) {
+            if (string_left(local_1.get_return_code(), 3) != "200") {
+                return "";
+            }
+            local_7 = 1;
+        }
+        if (local_8.get_elapsed() >= double(arg0)) {
+            return "";
+        }
+        waiting(true, true);
+        local_2 += local_1.request();
+    }
+    return local_2;
+}
+
+void update_seen_and_caught(character@ arg0)
+{
+    update_seen_info(arg0);
+    if (!arg0.creature_info.caught) {
+        arg0.creature_info.caught = true;
+    }
+}
+
+void update_seen_info(character@ arg0)
+{
+    if (!arg0.creature_info.seen) {
+        arg0.creature_info.seen = true;
+    }
+}
+
+void restore_from_fallback(dictionary@ arg0)
+{
+    int local_7;
+    int64 __nvgt_out_10_77;
+    int64 __nvgt_out_10_109;
+    int64 __nvgt_out_10_139;
+    character@ local_13;
+    string local_6;
+    dictionary@ local_15;
+    character@[]@ local_17;
+    character@[]@ local_16;
+    if (!arg0.exists("fallback_manamon_info")) {
+        return;
+    }
+    speak("The game appears to have been closed at an inopportune time, possibly due to a power loss or operating system crash. We are now recovering the save file, please wait.", true, true, false);
+    arg0.get(("fallback_manamon_info" + "party_slot"), __nvgt_out_10_77);
+    local_7 = int(__nvgt_out_10_77);
+    arg0.get(("fallback_manamon_info" + "offering_slot"), __nvgt_out_10_109);
+    arg0.get(("fallback_manamon_info" + "offeringtype"), __nvgt_out_10_139);
+    @local_13 = create_manamon(int(__nvgt_out_10_139));
+    local_6 = ("fallback_manamon_info" + "offering");
+    @local_15 = arg0;
+    local_13.deserialize(local_15, local_6);
+    @local_15 = save_data;
+    load_transportal_data(local_15);
+    if (local_7 == -1) {
+        @local_17 = your_party;
+        @local_16 = local_17;
+    } else {
+        @local_17 = manamon_storage.lists[local_7].manamon_list;
+        @local_16 = local_17;
+    }
+    @local_16[int(__nvgt_out_10_109)] = local_13;
+    @local_15 = save_data;
+    save_transportal_data(local_15);
+    reset_transportal_data();
+}
+
+void serialize_calendar(calendar@ arg0, dictionary@ arg1, string arg2)
+{
+    string local_2;
+    local_2 = (arg2 + "year");
+    arg1.set(local_2, int64(arg0.get_year()));
+    local_2 = (arg2 + "day");
+    arg1.set(local_2, int64(arg0.get_day()));
+    local_2 = (arg2 + "month");
+    arg1.set(local_2, int64(arg0.get_month()));
+    local_2 = (arg2 + "hour");
+    arg1.set(local_2, int64(arg0.get_hour()));
+    local_2 = (arg2 + "minute");
+    arg1.set(local_2, int64(arg0.get_minute()));
+    local_2 = (arg2 + "second");
+    arg1.set(local_2, int64(arg0.get_second()));
+}
+
+void deserialize_calendar(calendar@ arg0, dictionary@ arg1, string arg2)
+{
+    int64 local_12;
+    string local_8;
+    local_8 = (arg2 + "year");
+    if (!arg1.exists(local_8)) {
+        return;
+    }
+    local_8 = (arg2 + "year");
+    arg1.get(local_8, local_12);
+    local_8 = (arg2 + "day");
+    arg1.get(local_8, local_12);
+    local_8 = (arg2 + "month");
+    arg1.get(local_8, local_12);
+    local_8 = (arg2 + "hour");
+    arg1.get(local_8, local_12);
+    local_8 = (arg2 + "minute");
+    arg1.get(local_8, local_12);
+    local_8 = (arg2 + "second");
+    arg1.get(local_8, local_12);
+    arg0.set(int(local_12), int(local_12), int(local_12), int(local_12), int(local_12), int(local_12));
+}
+
+int get_baby_creature(int arg0)
+{
+    transformation_entry@[]@ local_2;
+    transformation_entry@ local_1;
+    transformation_entry@ local_3;
+    int local_5;
+    @local_2 = transformation_tree;
+    @local_1 = get_transformation(arg0, local_2);
+    @local_3 = null;
+    if (local_1 is local_3) {
+        return arg0;
+    }
+    local_5 = -1;
+    if (local_1.current_species > 0) {
+        local_5 = local_1.current_species;
+    }
+    while (true) {
+        @local_3 = null;
+        if (local_1 is local_3) {
+            break;
+        }
+        @local_3 = local_1.parent;
+        @local_1 = local_3;
+        @local_3 = null;
+        if ((local_1 !is local_3) && (local_1.current_species > 0)) {
+            local_5 = local_1.current_species;
+        }
+    }
+    if (local_5 == -1) {
+        local_5 = arg0;
+    }
+    return local_5;
+}
+
+int get_seen_manamon_count()
+{
+    int local_1;
+    int local_3;
+    int local_4;
+    local_1 = manamon_table.get_length();
+    local_3 = 0;
+    for (local_4 = 0; local_4 < local_1; local_4++) {
+        if (local_4 >= 159) {
+            break;
+        }
+        if (manamon_table[local_4].seen) {
+            local_3++;
+        }
+    }
+    return local_3;
+}
+
+int get_caught_manamon_count()
+{
+    int local_1;
+    int local_3;
+    int local_4;
+    local_1 = manamon_table.get_length();
+    local_3 = 0;
+    for (local_4 = 0; local_4 < local_1; local_4++) {
+        if (local_4 >= 159) {
+            break;
+        }
+        if (manamon_table[local_4].caught) {
+            local_3++;
+        }
+    }
+    return local_3;
+}
+
+character@ get_first_deviant(character@[]@ arg0)
+{
+    int local_1;
+    int local_3;
+    character@ local_4;
+    character@ local_5;
+    local_1 = arg0.get_length();
+    local_3 = 0;
+    for (; local_3 < local_1; local_3++) {
+        @local_4 = arg0[local_3];
+        @local_5 = null;
+        if (local_4 is local_5) {
+            continue;
+        }
+        if (!arg0[local_3].deviant) {
+            continue;
+        }
+        @local_4 = arg0[local_3];
+        return local_4;
+    }
+    return null;
+}
+
+void play_story_se(bool arg0)
+{
+    string local_3;
+    string local_6;
+    sound@ local_7;
+    local_3 = string("");
+    local_6 = "story";
+    @local_7 = play_se(local_6, arg0, 0.0, 0, local_3, false);
+}
+
+bool between(int arg0, int arg1, int arg2)
+{
+    if ((arg0 >= arg1) && (arg0 <= arg2)) {
+        return true;
+    }
+    return false;
+}
+
+event_timer@ start_event_timer(int arg0, void_callback@ arg1 = null, void_callback@ arg2 = null, bool arg3 = true)
+{
+    event_timer@ local_1;
+    event_timer@ local_3;
+    @local_1 = event_timer();
+    local_1.start_seconds = gametime;
+    local_1.duration = arg0;
+    @local_1.failure_function = arg1;
+    @local_1.cleanup_function = arg2;
+    local_1.pause_for_battles = arg3;
+    @local_3 = local_1;
+    @current_timer = local_3;
+    return local_1;
+}
+
+string name_is_in_list(string[] arg0, string arg1)
+{
+    int local_1;
+    int local_3;
+    string local_4;
+    local_1 = arg0.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        local_4 = arg0[local_3];
+        if (local_4 == arg1) {
+            local_4 = string(true);
+            return local_4;
+        }
+    }
+    local_4 = string(false);
+    return local_4;
+}
+
+void destroy_maps(int arg0)
+{
+    int local_1;
+    int local_3;
+    local_1 = world.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        if (world[local_3].special_id == arg0) {
+            world[local_3].destroy();
+        }
+    }
+}
+
+file@ open_file(string arg0, bool arg1 = false)
+{
+    file@ local_6;
+    file@ local_3;
+    file@ local_5;
+    if (arg1) {
+        if (!get_SCRIPT_COMPILED() && !file_exists(arg0)) {
+            return null;
+        }
+        if (get_SCRIPT_COMPILED() && !pack.file_exists(arg0)) {
+            return null;
+        }
+    }
+    if (!get_SCRIPT_COMPILED()) {
+        @local_6 = file();
+        if (local_6.open(arg0, "rb")) {
+            @local_3 = local_6;
+            @local_5 = local_3;
+        }
+    } else {
+        @local_3 = pack.get_file(arg0);
+        @local_5 = local_3;
+    }
+    return local_5;
+}
+
+interact@[]@ get_interacts_of_type(int arg0, interact@[]@ arg1 = @ global_interacts)
+{
+    int local_1;
+    interact@[]@ local_3;
+    int local_4;
+    interact@ local_5;
+    local_1 = arg1.get_length();
+    @local_3 = array<interact@>();
+    for (local_4 = 0; local_4 < local_1; local_4++) {
+        if (arg1[local_4].type == arg0) {
+            @local_5 = arg1[local_4];
+            local_3.insert_last(local_5);
+        }
+    }
+    return local_3;
+}
+
+bool has_rope()
+{
+    collect@ local_1;
+    collect@ local_4;
+    @local_1 = find_item(50, false);
+    @local_4 = null;
+    if (local_1 !is local_4) {
+        return true;
+    }
+    return false;
+}
+
+bool has_item(int arg0)
+{
+    collect@ local_1;
+    collect@ local_3;
+    @local_1 = find_item(arg0, false);
+    @local_3 = null;
+    if (local_1 !is local_3) {
+        return true;
+    }
+    return false;
+}
+
+void remove_global_items_of_type(int arg0)
+{
+    int local_1;
+    int local_3;
+    action_item@ local_6;
+    local_1 = global_items.get_length();
+    local_3 = 0;
+    for (; local_3 < local_1; local_3++) {
+        if (global_items[local_3].type != arg0) {
+            continue;
+        }
+        if (global_items[local_3].is_action_item()) {
+            @local_6 = cast<action_item@>(global_items[local_3]);
+            local_6.end_effect(true);
+        }
+        global_items.remove_at(local_3);
+        local_3--;
+        local_1--;
+    }
+}
+
+int find_species(int arg0, character@[]@ arg1 = @ your_party)
+{
+    int local_1;
+    int local_3;
+    local_1 = arg1.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        if (arg1[local_3].type == arg0) {
+            return local_3;
+        }
+    }
+    return -1;
+}
+
+void set_transition_length(int arg0, int arg1, int arg2 = 0, int arg3 = 0)
+{
+    connection@ local_1;
+    @local_1 = cast<connection@>(global_interacts[arg0]);
+    local_1.pause_entering_transition = arg2;
+    local_1.pause_exiting_transition = arg3;
+    local_1.pause_in_transition = arg1;
+}
+
+void set_interact_path(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5 = 250)
+{
+    interact@ local_1;
+    @local_1 = global_interacts[arg0];
+    local_1.set_path(arg1, arg2, arg3, arg4);
+    local_1.set_movement_speed(arg5);
+}
+
+void set_interact_sight(int arg0, int arg1, int arg2, int arg3, int arg4)
+{
+    global_interacts[arg0].set_sight(arg1, arg2, arg3, arg4);
+}
+
+string get_item_name(int arg0)
+{
+    return create_item(arg0).name;
+}
+
+void set_connection_transition_event(int arg0, event@ arg1)
+{
+    @cast<connection@>(global_interacts[arg0]).transition_event = arg1;
+}
+
+bool number_arrays_are_equal(int[] arg0, int[] arg1)
+{
+    int[]@ local_2;
+    int[]@ local_1;
+    int[]@ local_3;
+    int local_4;
+    int local_6;
+    int local_7;
+    int local_8;
+    int local_9;
+    @local_2 = arg0;
+    @local_1 = local_2;
+    @local_2 = arg1;
+    @local_3 = local_2;
+    do {
+        local_4 = local_1.get_length();
+        for (local_6 = 0; local_6 < local_4; local_6++) {
+            local_7 = 0;
+            local_8 = local_3.get_length();
+            for (local_9 = 0; local_9 < local_8; local_9++) {
+                if (local_1[local_6] == local_3[local_9]) {
+                    local_3.remove_at(local_9);
+                    local_7 = 1;
+                    break;
+                }
+            }
+            if (local_7 == 0) {
+                return false;
+            }
+        }
+        @local_2 = arg0;
+        if (local_1 is local_2) {
+            @local_2 = arg1;
+            @local_1 = local_2;
+            @local_2 = arg0;
+            @local_3 = local_2;
+        } else {
+            @local_1 = local_2;
+            @local_3 = local_2;
+        }
+        @local_2 = null;
+        @local_2 = null;
+    } while ((local_1 !is local_2) && (local_3 !is local_2));
+    return true;
+}
+
+bool has_species_in_party(int arg0, character@[]@ arg1 = @ your_party)
+{
+    int local_1;
+    int local_3;
+    local_1 = arg1.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        if (arg1[local_3].type == arg0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+character@ get_species_in_party(int arg0, character@[]@ arg1 = @ your_party)
+{
+    int local_1;
+    int local_3;
+    character@ local_5;
+    local_1 = arg1.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        if (arg1[local_3].type == arg0) {
+            @local_5 = your_party[local_3];
+            return local_5;
+        }
+    }
+    return null;
+}
+
+bool number_is_in_list(int[]@ arg0, int arg1)
+{
+    int local_1;
+    int local_3;
+    local_1 = arg0.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        if (arg0[local_3] == arg1) {
+            return true;
+        }
+    }
+    return false;
+}
+
+collect@[]@ equipment_array_to_collect_array(equipment@[]@ arg0)
+{
+    int local_1;
+    collect@[]@ local_3;
+    int local_4;
+    collect@ local_5;
+    local_1 = arg0.get_length();
+    @local_3 = array<collect@>();
+    local_3.reserve(local_1);
+    for (local_4 = 0; local_4 < local_1; local_4++) {
+        @local_5 = arg0[local_4];
+        local_3.insert_last(local_5);
+    }
+    return local_3;
+}
+
+int get_skill_index(skill@ arg0, skill@[]@ arg1)
+{
+    int local_1;
+    int local_3;
+    skill@ local_4;
+    skill@ local_5;
+    local_1 = arg1.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        @local_4 = arg1[local_3];
+        @local_5 = arg0;
+        if (local_4 is local_5) {
+            return local_3;
+        }
+    }
+    return -1;
+}
+
+bool has_received_gift(string arg0)
+{
+    int local_1;
+    int local_3;
+    string local_5;
+    local_1 = received_gifts.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        local_5 = received_gifts[local_3];
+        if (local_5 == arg0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool can_save()
+{
+    if (current_timer !is null) {
+        return false;
+    }
+    return true;
+}

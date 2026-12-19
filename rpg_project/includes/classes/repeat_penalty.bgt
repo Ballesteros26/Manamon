@@ -1,0 +1,17 @@
+// includes/classes/repeat_penalty.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class repeat_penalty {
+    int flag_type;
+    int chance_decrease;
+    bool stack_decreases;
+
+    repeat_penalty() {
+        flag_type = -1;
+        chance_decrease = -1;
+        stack_decreases = false;
+    }
+
+}

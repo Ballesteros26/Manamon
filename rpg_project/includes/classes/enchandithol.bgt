@@ -1,0 +1,47 @@
+// includes/classes/enchandithol.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class enchandithol : character {
+
+    enchandithol() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_4;
+        string local_5;
+        character::reset();
+        this.set_type(66);
+        local_3 = string("");
+        local_4 = string("");
+        this.set_name("Enchandithol", false, local_4, local_3);
+        this.set_initial_stats(75.0, 65.0, 64.0, 90.0, 113.0, 71.0, 0.0);
+        this.base_experience = 139.0;
+        this.base_gold = 15.0;
+        this.set_rareness(125);
+        this.set_height(1.8800000000000001);
+        this.set_weight(142.5);
+        this.add_elements(5, -1);
+        local_5 = (((this.name + " is a large primate. It wears a leaf headdress and has golden brown fur. Its tail is black and red and is often mistaken for a poisonous snake. ") + this.name) + " has large eyes that enable it to see very clearly at night.");
+        this.set_description(local_5);
+        local_5 = (this.name + " is able to condense or extend its form a little, allowing it to become slightly taller, shorter, thicker or thinner. It can also teleport, though it has less control over this ability than its prior form.");
+        this.set_manapedia_entry(local_5);
+        this.add_ability(16);
+        this.add_skill(136, 1);
+        this.add_skill(139, 1);
+        this.add_skill(103, 5);
+        this.add_skill(27, 11);
+        this.add_skill(33, 17);
+        this.add_skill(138, 25);
+        this.add_skill(95, 27);
+        this.add_skill(80, 34);
+        this.add_skill(81, 39);
+        this.add_skill(133, 47);
+    }
+
+}

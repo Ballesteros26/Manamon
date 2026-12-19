@@ -1,0 +1,47 @@
+// includes/classes/natural_healing.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class natural_healing : ability {
+
+    natural_healing() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        ability::reset();
+        this.type = 34;
+        this.runs = 13;
+        local_3 = "Natural Healing";
+        this.set_name(local_3);
+        this.description = "The Manamon heals 5 percent of its health every round.";
+    }
+
+    void act(character@[]@ arg0, character@[]@ arg1, character@ arg2 = null)
+    {
+        int local_1;
+        int local_11;
+        character@ local_12;
+        string local_14;
+        sound@ local_18;
+        string local_17;
+        local_1 = int(round(percentage(this.owner.stat[0].base, 5.0), 0));
+        if (local_1 < 1) {
+            local_1 = 1;
+        }
+        local_11 = int(this.owner.stat[0].current);
+        @local_12 = this.owner;
+        heal(local_12, local_1);
+        if (double(local_11) != this.owner.stat[0].current) {
+            local_14 = string("");
+            @local_18 = play_se("heal", false, 0.0, 0, local_14, false);
+            local_17 = (((this.owner.display_name + " restored ") + (this.owner.stat[0].current - double(local_11))) + " health.");
+            battle_message(local_17, false);
+        }
+    }
+
+}

@@ -1,0 +1,46 @@
+// includes/classes/erroir.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class erroir : character {
+
+    erroir() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_4;
+        string local_5;
+        character::reset();
+        this.set_type(69);
+        local_3 = string("");
+        local_4 = string("");
+        this.set_name("Erroir", false, local_4, local_3);
+        this.set_initial_stats(70.0, 105.0, 65.0, 100.0, 72.0, 77.0, 0.0);
+        this.base_experience = 160.0;
+        this.base_gold = 30.0;
+        this.set_rareness(70);
+        this.set_height(1.1800000000000002);
+        this.set_weight(42.01);
+        this.add_elements(4, -1);
+        this.add_elements(14, -1);
+        local_5 = (this.name + " looks like a large quadrupedal machine, but with huge deformities as if it had been smashed with a large brick. It has exposed wires sticking out in odd places, its head is slightly deformed and its metallic tail has a split down the center. It has six claws on its front legs and two on its chrome back paws.");
+        this.set_description(local_5);
+        local_5 = (((("Whilst trying to develop Machine Manamon, the developer made the creature sentient too early and it escaped from the lab. It evolved to cope with some of the more crucial deformaties, leaving most superficial imperfections unresolved. Thus, " + this.name) + " was born. Reproductive mechanisms were in place, insuring ") + this.name) + " would thrive as a species, albeit a highly rare one.");
+        this.set_manapedia_entry(local_5);
+        this.add_skill(22, 1);
+        this.add_skill(76, 1);
+        this.add_skill(82, 8);
+        this.add_skill(58, 14);
+        this.add_skill(144, 20);
+        this.add_skill(145, 26);
+        this.add_skill(106, 32);
+        this.add_skill(111, 39);
+        this.add_skill(119, 46);
+    }
+
+}

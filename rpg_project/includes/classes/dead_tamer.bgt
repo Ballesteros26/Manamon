@@ -1,0 +1,24 @@
+// includes/classes/dead_tamer.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class dead_tamer : tamer_class {
+
+    dead_tamer() {
+        super();
+    }
+
+    void reset()
+    {
+        string local_3;
+        tamer_class::reset();
+        this.id = 30;
+        local_3 = "Dead Tamer";
+        this.set_name(local_3);
+        this.intellect = 50;
+        this.bgm = "encounter_tough_guy";
+        this.gold_bonus = 200;
+    }
+
+}

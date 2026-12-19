@@ -1,0 +1,73 @@
+// includes/classes/timed_event.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class timed_event : field_event {
+    timer event_timer;
+    int ms_value;
+
+    timed_event() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        field_event::reset();
+        this.type = 8;
+        this.always_act = true;
+        ms_value = 0;
+    }
+
+    void act()
+    {
+        event@ local_2;
+        event@ local_3;
+        timed_event@ local_8;
+        @local_2 = this.events[int(this.mode)];
+        @local_3 = null;
+        if (local_2 is local_3) {
+            return;
+        }
+        if (event_timer.get_elapsed() < double(ms_value)) {
+            return;
+        }
+        @local_8 = this;
+        this.events[int(this.mode)](local_8);
+        event_timer.restart();
+    }
+
+    void serialize(dictionary@ arg0, string arg1)
+    {
+        interact::serialize(arg0, arg1);
+        arg0.set((arg1 + "event_timer.elapsed"), event_timer.get_elapsed());
+    }
+
+    void deserialize(dictionary@ arg0, string arg1)
+    {
+        string local_1;
+        dictionary@ local_2;
+        string local_6;
+        bool __nvgt_ret_39;
+        double local_8;
+        local_1 = arg1;
+        @local_2 = arg0;
+        interact::deserialize(local_2, local_1);
+        local_6 = (arg1 + "event_timer.elapsed");
+        __nvgt_ret_39 = arg0.get(local_6, local_8);
+        local_8 = double(int(local_8));
+        event_timer.force(local_8);
+    }
+
+    void pause()
+    {
+        event_timer.pause();
+    }
+
+    void resume()
+    {
+        event_timer.resume();
+    }
+
+}

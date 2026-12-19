@@ -1,0 +1,251 @@
+// includes/classes/ability.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class ability {
+    int type;
+    int runs;
+    character@ owner;
+    string name;
+    string description;
+    bool run_if_battle_finished;
+    object_info@ info;
+    bool pseudo_ability;
+    string[] activate_texts;
+    element_modifier@[] element_modifiers;
+    int allowed_owner_skills;
+    bool prevent_foes_escaping;
+    int[] status_protections;
+    status_helper[] status_inflicters;
+
+    ability() {
+        name = string();
+        description = string();
+        this.reset();
+    }
+
+    void reset()
+    {
+        type = 0;
+        runs = 0;
+        @owner = null;
+        name = "";
+        description = "";
+        run_if_battle_finished = false;
+        pseudo_ability = false;
+        activate_texts.resize(0);
+        allowed_owner_skills = -1;
+        prevent_foes_escaping = false;
+        element_modifiers.resize(0);
+        status_protections.resize(0);
+        status_inflicters.resize(0);
+    }
+
+    void reset_helper_values()
+    {
+        @info = null;
+    }
+
+    void set_name(string arg0)
+    {
+        name = arg0;
+    }
+
+    void act(character@[]@ arg0, character@[]@ arg1, character@ arg2 = null)
+    {
+    }
+
+    void change_stat(int arg0, int arg1, character@ arg2 = null, string arg3 = "", bool arg4 = false)
+    {
+        character@ local_1;
+        character@ local_2;
+        character@ local_5;
+        character@ local_6;
+        @local_1 = arg2;
+        @local_2 = null;
+        if (local_1 is local_2) {
+            @local_1 = owner;
+            @arg2 = local_1;
+        }
+        if (arg3 == "") {
+            @local_5 = arg2;
+            @local_6 = owner;
+            if (local_5 is local_6) {
+                arg3 = "%possessive_manamonname%";
+            } else {
+                arg3 = get_possessive(owner.display_name);
+            }
+            arg3 += ((" " + name) + " ability has %changed% ");
+            @local_5 = arg2;
+            @local_6 = owner;
+            if (local_5 is local_6) {
+                arg3 += "its";
+            } else {
+                arg3 += get_possessive(arg2.display_name);
+            }
+            arg3 += " %statname% by %stage%";
+        }
+        arg2.modify_stat_stage(int8(arg0), int8(arg1), arg3, arg4);
+    }
+
+    void set_info(object_info@ arg0)
+    {
+        @info = arg0;
+    }
+
+    void add_status_immunity(int arg0)
+    {
+        status_protections.insert_last(arg0);
+    }
+
+    bool prevents_status(int arg0)
+    {
+        int local_1;
+        int local_3;
+        local_1 = status_protections.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (status_protections[local_3] == arg0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void add_text(string arg0, int arg1 = - 1)
+    {
+        if (arg1 < 0) {
+            activate_texts.insert_last(arg0);
+            return;
+        }
+        if (arg1 >= activate_texts.get_length()) {
+            activate_texts.resize((arg1 + 1));
+        }
+        activate_texts.insert_at(arg1, arg0);
+    }
+
+    string get_text(int arg0 = 0)
+    {
+        string local_3;
+        string local_8;
+        if ((arg0 < 0) || (arg0 >= activate_texts.get_length())) {
+            return "";
+        }
+        local_3 = activate_texts[arg0];
+        local_3 = string_replace(local_3, "%ownername%", owner.display_name, true);
+        local_8 = owner.display_name;
+        local_3 = string_replace(local_3, "%possessive_ownername%", get_possessive(local_8), true);
+        return local_3;
+    }
+
+    void enter_battle()
+    {
+    }
+
+    void add_element_modifier(int arg0, double arg1, bool arg2 = true)
+    {
+        element_modifier@ local_1;
+        @local_1 = element_modifier();
+        local_1.element = arg0;
+        local_1.multiplier = arg1;
+        local_1.target_self = arg2;
+        element_modifiers.insert_last(local_1);
+    }
+
+    void give_element_modifiers()
+    {
+        int local_1;
+        int local_3;
+        element_modifier@ local_4;
+        local_1 = element_modifiers.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_4 = element_modifiers[local_3];
+            owner.element_modifiers.insert_last(local_4);
+        }
+    }
+
+    void add_status(int arg0, int arg1, bool arg2 = false, int arg3 = - 1, int arg4 = - 1)
+    {
+        status_helper@ local_1;
+        @local_1 = status_helper();
+        local_1.status_id = arg0;
+        local_1.probability = arg1;
+        local_1.target_self = arg2;
+        local_1.minimum_turns = arg3;
+        local_1.maximum_turns = arg4;
+        status_inflicters.insert_last(local_1);
+    }
+
+    void inflict_statuses(character@ arg0)
+    {
+        string local_13;
+        int local_1;
+        int local_3;
+        character@ local_4;
+        character@ local_5;
+        status@ local_9;
+        status@ local_11;
+        status_helper@ local_12;
+        string local_14;
+        local_1 = status_inflicters.get_length();
+        local_3 = 0;
+        for (; local_3 < local_1; local_3++) {
+            @local_4 = arg0;
+            if (status_inflicters[local_3].target_self) {
+                @local_5 = owner;
+                @local_4 = local_5;
+            }
+            if (local_4.is_dead()) {
+                return;
+            }
+            if (status_inflicters[local_3].probability < random(1, 100)) {
+                continue;
+            }
+            @local_9 = create_status(status_inflicters[local_3].status_id);
+            @local_11 = null;
+            if (local_9 is local_11) {
+                continue;
+            }
+            @local_12 = @status_inflicters[local_3];
+            @local_11 = local_9;
+            set_min_max_turns(local_11, local_12);
+            @local_12 = @status_inflicters[local_3];
+            @local_11 = local_9;
+            set_additional_status_attributes(local_11, local_12);
+            local_14 = this.get_text(local_3);
+            local_13 = local_14;
+            if (local_13 != "") {
+                local_9.custom_infect_text = local_13;
+            }
+            @local_11 = local_9;
+            @local_11 = local_4.give_status(local_11, false);
+            @local_9 = local_11;
+        }
+    }
+
+    bool prevents_stat_change(int arg0)
+    {
+        return false;
+    }
+
+    bool prevent_usage_point_loss()
+    {
+        return false;
+    }
+
+    double get_damage_multiplier(character@ arg0, skill@ arg1)
+    {
+        return 1.0;
+    }
+
+    double get_defending_damage_multiplier(character@ arg0, skill@ arg1)
+    {
+        return 1.0;
+    }
+
+    bool immune_to_skill(skill@ arg0, string&out arg1 = void)
+    {
+        return false;
+    }
+
+}

@@ -1,0 +1,202 @@
+// includes/classes/unknown_gift.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class unknown_gift {
+    unknown_gift_item@[] gifts;
+    uint gift_version;
+    string unique_id;
+    string receive_text;
+    gift_criterion[] criteria;
+
+    unknown_gift() {
+        unique_id = string();
+        receive_text = string();
+    }
+
+    void add_criteria(int arg0, int arg1)
+    {
+        gift_criterion@ local_1;
+        @local_1 = gift_criterion();
+        local_1.type = arg0;
+        local_1.value = arg1;
+        criteria.insert_last(local_1);
+    }
+
+    void serialize(dictionary@ arg0, string arg1)
+    {
+        int local_1;
+        int local_7;
+        string local_8;
+        dictionary@ local_9;
+        int local_12;
+        local_1 = gifts.get_length();
+        arg0.set((arg1 + "gifts"), int64(local_1));
+        for (local_7 = 0; local_7 < local_1; local_7++) {
+            local_8 = ((arg1 + "gifts_") + local_7);
+            @local_9 = arg0;
+            gifts[local_7].serialize(local_9, local_8);
+        }
+        arg0.set((arg1 + "gift_version"), int64(gift_version));
+        arg0.set((arg1 + "unique_id"), unique_id);
+        arg0.set((arg1 + "receive_text"), receive_text);
+        local_7 = criteria.get_length();
+        arg0.set((arg1 + "criteria"), int64(criteria.get_length()));
+        for (local_12 = 0; local_12 < local_7; local_12++) {
+            local_8 = ((arg1 + "criteria_") + local_12);
+            @local_9 = arg0;
+            criteria[local_12].serialize(local_9, local_8);
+        }
+    }
+
+    void deserialize(dictionary@ arg0, string arg1)
+    {
+        int local_1;
+        int64 __nvgt_out_6_30;
+        bool __nvgt_ret_30;
+        int local_8;
+        unknown_gift_item@ local_9;
+        unknown_gift_item@ local_10;
+        string local_11;
+        dictionary@ local_12;
+        int64 __nvgt_out_6_156;
+        string __nvgt_out_13_192;
+        bool __nvgt_ret_192;
+        string __nvgt_out_13_234;
+        bool __nvgt_ret_234;
+        int64 __nvgt_out_6_308;
+        bool __nvgt_ret_308;
+        int local_14;
+        __nvgt_ret_30 = arg0.get((arg1 + "gifts"), __nvgt_out_6_30);
+        local_1 = int(__nvgt_out_6_30);
+        gifts.resize(int(__nvgt_out_6_30));
+        for (local_8 = 0; local_8 < local_1; local_8++) {
+            @local_9 = unknown_gift_item();
+            @local_10 = local_9;
+            @gifts[local_8] = local_10;
+            local_11 = ((arg1 + "gifts_") + local_8);
+            @local_12 = arg0;
+            gifts[local_8].deserialize(local_12, local_11);
+        }
+        arg0.get((arg1 + "gift_version"), __nvgt_out_6_156);
+        gift_version = int(__nvgt_out_6_156);
+        __nvgt_ret_192 = arg0.get((arg1 + "unique_id"), __nvgt_out_13_192);
+        unique_id = __nvgt_out_13_192;
+        __nvgt_ret_234 = arg0.get((arg1 + "receive_text"), __nvgt_out_13_234);
+        receive_text = __nvgt_out_13_234;
+        if (arg0.exists((arg1 + "criteria"))) {
+            __nvgt_ret_308 = arg0.get((arg1 + "criteria"), __nvgt_out_6_308);
+            local_8 = int(__nvgt_out_6_308);
+        } else {
+            local_8 = 0;
+        }
+        criteria.resize(local_8);
+        for (local_14 = 0; local_14 < local_8; local_14++) {
+            local_11 = ((arg1 + "criteria_") + local_14);
+            @local_12 = arg0;
+            criteria[local_14].deserialize(local_12, local_11);
+        }
+    }
+
+    bool meets_criteria(string&out arg0)
+    {
+        int local_1;
+        int local_3;
+        local_1 = criteria.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (!criteria[local_3].meets_criteria()) {
+                arg0 = criteria[local_3].reason;
+                return false;
+            }
+        }
+        return true;
+    }
+
+    void give()
+    {
+        string __nvgt_out_5_53;
+        int local_8;
+        int local_9;
+        if (has_received_gift(unique_id)) {
+            speak("You've already received this gift.", true, true, false);
+            return;
+        }
+        if (!this.meets_criteria(__nvgt_out_5_53)) {
+            if (__nvgt_out_5_53 != "") {
+                speak(__nvgt_out_5_53, true, true, false);
+            } else {
+                speak("You can't obtain this gift yet.", true, true, false);
+            }
+            return;
+        }
+        storyline_scroll(receive_text, true, true, false);
+        local_8 = gifts.get_length();
+        for (local_9 = 0; local_9 < local_8; local_9++) {
+            gifts[local_9].give();
+        }
+        received_gifts.insert_last(unique_id);
+    }
+
+    void create_gift(string arg0 = "")
+    {
+        dictionary@ local_6;
+        string local_8;
+        dictionary@ local_7;
+        string local_9;
+        file@ local_10;
+        gift_version = 10;
+        unique_id = input_box("Unique Identifier", "Please enter a unique identifier.");
+        @local_6 = dictionary();
+        local_8 = "gft.";
+        @local_7 = local_6;
+        this.serialize(local_7, local_8);
+        @local_7 = local_6;
+        local_9 = ::serialize(local_7);
+        local_9 = string_encrypt(local_9, "Lewis\x00Object Info\x00sjrtttttttttttttttb\x00\x00\x00\r\n\n\r\n\x00\r\n\x00\x00");
+        @local_10 = file();
+        if (arg0 == "") {
+            arg0 = input_box("Gift", "Enter gift filename.");
+        }
+        local_10.open((arg0 + ".mgft"), "wb");
+        local_10.write(local_9);
+    }
+
+    void read_gift_from_file(string arg0)
+    {
+        file@ local_1;
+        string local_9;
+        @local_1 = file();
+        if (arg0 == "") {
+            arg0 = input_box("Gift", "Enter gift filename.");
+        }
+        local_1.open((arg0 + ".mgft"), "rb");
+        local_9 = local_1.read(0.0);
+        this.read_gift_from_memory(local_9);
+    }
+
+    string read_gift_from_memory(string arg0)
+    {
+        dictionary@ local_1;
+        dictionary@ local_5;
+        string local_6;
+        @local_1 = dictionary();
+        arg0 = string_decrypt(arg0, "Lewis\x00Object Info\x00sjrtttttttttttttttb\x00\x00\x00\r\n\n\r\n\x00\r\n\x00\x00");
+        if (arg0 == "") {
+            return "nogift";
+        }
+        @local_5 = ::deserialize(arg0);
+        local_1 = local_5;
+        if (local_1.is_empty()) {
+            return "nogift";
+        }
+        local_6 = "gft.";
+        @local_5 = local_1;
+        this.deserialize(local_5, local_6);
+        if (gift_version > 10) {
+            return "The version of Manamon you are running is not the latest version of Manamon. Please update to the latest version and try again.";
+        }
+        return "";
+    }
+
+}

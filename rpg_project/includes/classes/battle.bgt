@@ -1,0 +1,2981 @@
+// includes/classes/battle.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class battle {
+    character@[] player_party;
+    character@[] opposing_party;
+    field battlefield;
+    bool fade_environment;
+    string bgm;
+    string bgs;
+    string victory_bgm;
+    int battle_type;
+    turn move;
+    bool can_flee;
+    int round_count;
+    int outcome;
+    double battle_experience;
+    exp_holder@[] holders;
+    double battle_gold;
+    sound battle_music;
+    character@[] battler_queue;
+    character@[] battler_list;
+    character@ current;
+    tamer@[] player_team;
+    tamer@[] opponent_team;
+    string previous_bgm;
+    string previous_bgs;
+    bool current_swapped_out;
+    int feral_count;
+    character@[] captured_manamon;
+    string[] battle_preloads;
+    bool stadium_battle;
+    bool allow_loss;
+    int tamer_creature_count;
+    bool disallow_capture;
+    foreign_battle@ online_battle;
+    bool you_send_first;
+    string feral_text_override;
+    bool debug_battle;
+    string debug_log;
+    bool changing_main_music;
+
+    battle() {
+        bgm = string();
+        bgs = string();
+        victory_bgm = string();
+        previous_bgm = string();
+        previous_bgs = string();
+        feral_text_override = string();
+        debug_log = string();
+        this.reset();
+    }
+
+    void reset()
+    {
+        player_party.resize(0);
+        opposing_party.resize(0);
+        battlefield.reset();
+        fade_environment = false;
+        bgm = "battle";
+        can_flee = true;
+        round_count = 0;
+        outcome = 1;
+        battle_experience = 0.0;
+        battle_gold = 0.0;
+        holders.resize(0);
+        battler_queue.resize(0);
+        battler_list.resize(0);
+        @current = null;
+        player_team.resize(0);
+        opponent_team.resize(0);
+        battle_type = 0;
+        move.reset();
+        previous_bgm = "";
+        previous_bgs = "";
+        current_swapped_out = false;
+        feral_count = -1;
+        captured_manamon.resize(0);
+        stadium_battle = false;
+        victory_bgm = "";
+        allow_loss = false;
+        tamer_creature_count = -1;
+        disallow_capture = false;
+        @online_battle = null;
+        you_send_first = false;
+        feral_text_override = "";
+        debug_battle = false;
+        debug_log = "";
+        changing_main_music = true;
+    }
+
+    void battle_setup()
+    {
+        tamer@ local_3;
+        battle@ local_4;
+        int local_6;
+        int local_8;
+        tamer@[]@ local_9;
+        character@ local_10;
+        int local_5;
+        if (!player_team.is_empty()) {
+            @local_3 = player_team[0];
+            this.set_partners(local_3);
+        }
+        if (!opponent_team.is_empty()) {
+            @local_3 = opponent_team[0];
+            this.set_partners(local_3);
+        }
+        this.run_party_maintenance_on_all();
+        @local_4 = this;
+        @fight = local_4;
+        if (battle_type == 1) {
+            local_5 = player_team.get_length();
+            for (local_6 = 0; local_6 < local_5; local_6++) {
+                if ((player_team[local_6].allowed_creatures_on_field < 0) && (tamer_creature_count > 0)) {
+                    player_team[local_6].set_field_creatures(tamer_creature_count);
+                }
+            }
+            local_6 = opponent_team.get_length();
+            for (local_8 = 0; local_8 < local_6; local_8++) {
+                if ((opponent_team[local_8].allowed_creatures_on_field < 0) && (tamer_creature_count > 0)) {
+                    opponent_team[local_8].set_field_creatures(tamer_creature_count);
+                }
+            }
+        }
+        if (battle_type == 0) {
+            local_5 = opposing_party.get_length();
+            if (feral_count < 0) {
+                feral_count = opposing_party.get_length();
+            }
+            @local_9 = player_team;
+            this.set_equal_creature_numbers(local_9, feral_count);
+            for (local_8 = 0; local_8 < local_5; local_8++) {
+                @local_10 = opposing_party[local_8];
+                this.add_battler(local_10, local_3, -1);
+            }
+        }
+        if (battle_type == 1) {
+            local_6 = player_team.get_length();
+            for (local_5 = 0; local_5 < local_6; local_5++) {
+                if (player_team[local_5].allowed_creatures_on_field < 0) {
+                    @local_9 = opponent_team;
+                    int __nvgt_held_9_361 = get_total_creatures_allowed_on_field(local_9);
+                    @local_9 = player_team;
+                    this.set_equal_creature_numbers(local_9, __nvgt_held_9_361);
+                }
+            }
+            local_8 = opponent_team.get_length();
+            for (local_5 = 0; local_5 < local_8; local_5++) {
+                if (opponent_team[local_5].allowed_creatures_on_field < 0) {
+                    @local_9 = player_team;
+                    int __nvgt_held_9_422 = get_total_creatures_allowed_on_field(local_9);
+                    @local_9 = opponent_team;
+                    this.set_equal_creature_numbers(local_9, __nvgt_held_9_422);
+                }
+            }
+        }
+    }
+
+    void start()
+    {
+        int local_7;
+        character@[]@ local_4;
+        character@ local_3;
+        character@ local_5;
+        int local_8;
+        character@[]@ local_9;
+        turn@ local_10;
+        string local_14;
+        int local_15;
+        turn@ local_16;
+        foreign_battle@ local_17;
+        foreign_battle@ local_18;
+        battle_recorder@ local_19;
+        battle_recorder@ local_20;
+        turn@ local_21;
+        character@ local_23;
+        skill@ local_24;
+        skill@ local_25;
+        string local_27;
+        int local_28;
+        int local_32;
+        flag@ local_35;
+        sound@ local_38;
+        string local_37;
+        int local_33;
+        character@[]@ local_39;
+        int local_34;
+        int local_40;
+        int local_43;
+        object_info@ local_44;
+        object_info@ local_6;
+        bool __nvgt_ret_3300;
+        character@[]@ local_49;
+        int local_42;
+        timer@ local_50;
+        tamer@[]@ local_51;
+        double local_55;
+        int local_29;
+        tamer@[]@ local_56;
+        tamer@[]@ local_52;
+        sound_pool@ local_62;
+        tamer@ local_63;
+        tamer@ local_53;
+        this.transition();
+        this.battle_setup();
+        if (battle_type == 0) {
+            this.feral_intro();
+        }
+        this.speak_intro();
+        this.upon_battle_start();
+        this.handle_initial_send_out();
+        if (!seen_deviant) {
+            @local_4 = opposing_party;
+            @local_3 = get_first_deviant(local_4);
+            @local_5 = null;
+            if (local_3 !is local_5) {
+                @local_5 = local_3;
+                deviant_introduction(local_5);
+                seen_deviant = true;
+            }
+        }
+        @local_4 = battler_list;
+        this.refill_queue(local_4);
+        this.add_round_count();
+        while (true) {
+            if (false) {
+                break;
+            }
+            move.reset();
+            if (outcome != 6) {
+                this.set_outcome(-1);
+            }
+            if (outcome != 1) {
+                break;
+            }
+            move.action = 0;
+            if (battler_queue.get_length() <= 0) {
+                this.add_round_count();
+                @local_4 = battler_list;
+                this.refill_queue(local_4);
+                this.handle_callbacks(13, local_5, local_6);
+                battlefield.end_of_round();
+                this.check_all_for_death();
+                local_7 = battler_list.get_length();
+                for (local_8 = 0; local_8 < local_7; local_8++) {
+                    battler_list[local_8].handle_flags_on_round_end();
+                }
+                this.get_tamer_experience_and_gold();
+                @local_4 = battler_list;
+                this.refill_queue(local_4);
+                continue;
+            }
+            @local_9 = array<character@>();
+            @local_9 = battler_queue;
+            @local_9 = this.sort_by_speed(local_9);
+            battler_queue = local_9;
+            @local_5 = battler_queue[0];
+            @current = local_5;
+            waiting(true, true);
+            @local_5 = current;
+            @move.user = local_5;
+            @local_10 = @move;
+            @current.current_move = local_10;
+            if (current.has_flag(1)) {
+                current.remove_flag(1);
+                local_14 = (current.display_name + " is no longer defending.");
+                battle_message(local_14, false);
+            }
+            local_15 = 1;
+            if (current.has_flag(3)) {
+                current.remove_flag(3);
+                local_15 = 0;
+            }
+            this.monitor_all_flags();
+            this.handle_callbacks(4, local_5, local_6);
+            this.handle_callbacks(8, local_5, local_6);
+            this.handle_callbacks(10, local_5, local_6);
+            if (current.has_flag(11)) {
+                local_15 = 0;
+                current.remove_flag(11);
+            }
+            @local_10 = current.stuck_on_move;
+            @local_16 = null;
+            if (local_10 !is local_16) {
+                @local_10 = current.stuck_on_move;
+                move = local_10;
+                local_15 = 0;
+                move.verify_targets();
+            }
+            if (local_15 != 0) {
+                if (current.controlled) {
+                    play_battle_menu_noise();
+                    rest(300);
+                    this.control_character();
+                    @local_17 = online_battle;
+                    @local_18 = null;
+                    if (local_17 !is local_18) {
+                        @local_10 = @move;
+                        online_battle.send_move(local_10);
+                    }
+                }
+                if (!current.controlled) {
+                    @local_19 = recorder;
+                    @local_20 = null;
+                    if ((local_19 !is local_20) && recorder.playing) {
+                        @local_5 = current;
+                        @local_16 = recorder.handle_move(local_5);
+                        move = local_16;
+                    } else {
+                        if (current.foreign_battler) {
+                            @local_5 = current;
+                            @local_16 = online_battle.wait_for_opponent(local_5);
+                            @local_21 = local_16;
+                            @local_10 = null;
+                            if (local_21 is local_10) {
+                                outcome = 6;
+                                continue;
+                            }
+                            move = local_21;
+                            @local_5 = current;
+                            @move.user = local_5;
+                        } else {
+                            @local_5 = current;
+                            this.ai_act(local_5);
+                            @local_17 = online_battle;
+                            @local_18 = null;
+                            if ((local_17 !is local_18) && !current.foreign_battler) {
+                                @local_10 = @move;
+                                online_battle.send_move(local_10);
+                            }
+                        }
+                    }
+                }
+            }
+            if ((move.action == 3) || (move.action == 7)) {
+                this.handle_callbacks(7, local_5, local_6);
+            }
+            if (move.action == 1) {
+                @local_5 = current;
+                @local_23 = null;
+                @local_16 = current.stuck_on_move;
+                @local_10 = null;
+                @local_24 = current.stuck_on_move.the_skill;
+                @local_25 = null;
+                if ((((local_5 !is local_23) && (local_16 !is local_10)) && (local_24 !is local_25)) && (current.stuck_on_move.the_skill.chargeup_turns > 0)) {
+                    current.stuck_on_move.the_skill.end_chargeup_move();
+                }
+            }
+            if (move.targets.is_empty()) {
+                move.set_target(local_23);
+            }
+            @local_9 = array<character@>();
+            @local_9 = move.targets;
+            @local_4 = strip_dead_characters(local_9);
+            move.targets = local_4;
+            if (current.get_recharge_state() != 0) {
+                local_27 = "";
+                if (move.the_skill.recharge_texts.get_length() >= (current.get_recharge_state() - 1)) {
+                    local_27 = move.the_skill.recharge_texts[(current.get_recharge_state() - 1)];
+                }
+                local_27 = string_replace(local_27, "%name%", current.display_name, true);
+                speak(local_27, true, true, true);
+                @local_16 = @move;
+                move.the_skill.set_move_object(local_16);
+                move.the_skill.manage_recharge_move();
+                move.action = 1;
+            }
+            local_29 = move.targets.get_length();
+            local_28 = 1;
+            local_32 = 0;
+            for (; local_32 < local_29; local_32++) {
+                @local_23 = move.targets[local_32];
+                @move.target = local_23;
+                move.set_miss();
+                move.set_failed();
+                move.set_critical();
+                if (!move.has_failed()) {
+                    move.play_fx();
+                }
+                if (move.action == 2) {
+                    if (move.missed) {
+                        local_14 = (((current.display_name + "'s attack missed ") + move.target.display_name) + "!");
+                        battle_message(local_14, false);
+                    } else {
+                        @local_16 = @move;
+                        @local_23 = move.target;
+                        @local_5 = current;
+                        do_damage(4, local_5, local_23, local_16, false);
+                        @local_5 = ::current;
+                        @local_23 = move.target;
+                        this.check_death(local_23, local_5);
+                        @local_5 = move.user;
+                        this.check_death(local_5, local_23);
+                    }
+                }
+                if (move.action == 7) {
+                    move.clear_targets();
+                    @local_35 = current.give_flag(1, 0, 0);
+                    local_14 = string("");
+                    @local_38 = play_se("defend", true, 0.0, 0, local_14, false);
+                    local_37 = (current.display_name + " crouches into a defensive stance.");
+                    battle_message(local_37, false);
+                }
+                if (move.action == 8) {
+                    move.clear_targets();
+                    rest(500);
+                    local_37 = (current.display_name + " is ignoring you.");
+                    battle_message(local_37, false);
+                }
+                local_33 = 0;
+                if (move.action == 3) {
+                    if (local_28 != 0) {
+                        local_27 = (((current.display_name + " used ") + move.the_skill.name) + "!");
+                        local_34 = current.get_chargeup_state();
+                        if (move.the_skill.chargeup_turns > local_34) {
+                            local_27 = move.the_skill.chargeup_texts[local_34];
+                            local_27 = string_replace(local_27, "%name%", current.display_name, true);
+                            local_33 = 1;
+                        }
+                        battle_message(local_27, true);
+                        if (!move.taken_magic_points) {
+                            @local_23 = current;
+                            move.the_skill.take_cost(local_23);
+                            move.taken_magic_points = true;
+                        }
+                    }
+                    @local_16 = @move;
+                    @local_4 = opposing_party;
+                    @local_39 = player_party;
+                    move.the_skill.initialize(local_39, local_4, local_16);
+                    for (local_34 = 1; local_34 <= move.number_of_hits; local_34++) {
+                        if ((move.number_of_hits > 1) || (move.targets.get_length() > 1)) {
+                            move.set_critical();
+                        }
+                        local_40 = 0;
+                        if ((move.targets.get_length() == 1) || (local_28 != 0)) {
+                            if ((!move.has_failed() && !move.missed) || (move.targets.get_length() > 1)) {
+                                if (local_33 == 0) {
+                                    move.the_skill.real_effect_points = move.the_skill.determine_effect_points();
+                                    if (this.should_play_attack_animations()) {
+                                        move.play_move_fx();
+                                    }
+                                }
+                            }
+                        }
+                        local_42 = move.the_skill.primary_affect();
+                        if (move.critical) {
+                            speak("Critical", false, true, true);
+                            local_37 = string("");
+                            @local_38 = play_se("critical", false, 0.0, 0, local_37, false);
+                            rest(700);
+                        }
+                        if ((move.is_damaging_move() && !move.missed) && !move.has_failed()) {
+                            local_43 = 1;
+                            if (local_34 < move.number_of_hits) {
+                                local_43 = 0;
+                            }
+                            if (!move.target.is_living()) {
+                                local_43 = 1;
+                                local_40 = 1;
+                            }
+                            if (local_42 >= 0) {
+                                if (move.the_skill.effect == 6) {
+                                    local_37 = (((current.display_name + " has dealt massive damage to ") + move.target.display_name) + ".");
+                                    battle_message(local_37, false);
+                                } else {
+                                    @local_23 = current;
+                                    move.target.speak_damage_dealt(local_23, local_42, 0, (local_43 != 0));
+                                }
+                                @local_44 = object_info();
+                                local_44.damage_dealt = double(local_42);
+                                @local_5 = current;
+                                local_44.set_attacker(local_5);
+                                @local_6 = local_44;
+                                @local_5 = move.target;
+                                this.handle_callbacks(2, local_5, local_6);
+                                local_44.reset();
+                                @local_23 = move.target;
+                                local_44.set_target(local_23);
+                                @local_16 = @move;
+                                local_44.set_move(local_16);
+                                @local_6 = local_44;
+                                @local_23 = current;
+                                this.handle_callbacks(5, local_23, local_6);
+                                @local_6 = local_44;
+                                @local_5 = current;
+                                this.handle_callbacks(12, local_5, local_6);
+                                if (!move.user.is_living()) {
+                                    local_40 = 1;
+                                }
+                            }
+                        }
+                        if (local_33 != 0) {
+                            local_32 = local_29;
+                        }
+                        if (move.missed && !move.failed) {
+                            @local_23 = current;
+                            this.move_miss(local_23);
+                            local_37 = string("");
+                            @local_38 = play_se("miss", false, 0.0, 0, local_37, false);
+                        }
+                        if (move.has_failed()) {
+                            @local_5 = current;
+                            this.move_fail(local_5);
+                            @local_24 = move.the_skill;
+                            @local_25 = null;
+                            if (local_24 !is local_25) {
+                                move.the_skill.act_on_failure();
+                            }
+                            move.play_fail_fx();
+                        }
+                        if (move.missed) {
+                            move.the_skill.manage_chargeup_move();
+                            battle_message("The attack missed!", false);
+                            move.the_skill.upon_miss();
+                            move.the_skill.terminate_skill();
+                        } else {
+                            if (move.has_failed()) {
+                                move.speak_fail_text();
+                                move.the_skill.terminate_skill();
+                            } else {
+                                if (move.is_damaging_move()) {
+                                    if (move.the_skill.heal_by != 0.0) {
+                                        move.the_skill.restore_health_on_hit(double(local_42));
+                                    }
+                                }
+                            }
+                        }
+                        move.the_skill.secondary_affect();
+                        if (move.target.is_dead()) {
+                            @local_23 = current;
+                            @local_5 = move.target;
+                            this.check_death(local_5, local_23);
+                        }
+                        local_28 = 0;
+                        if ((move.missed || move.has_failed()) || (local_40 != 0)) {
+                            break;
+                        }
+                    }
+                }
+                if (move.action == 4) {
+                    @local_23 = move.target;
+                    @local_5 = current;
+                    this.substitute_creature(local_5, local_23, true);
+                }
+                if (move.action != 5) {
+                    continue;
+                }
+                local_14 = (current.display_name + " makes a break for it!");
+                battle_message(local_14, false);
+                @local_23 = current;
+                __nvgt_ret_3300 = this.run_away(local_23, false, local_4, local_39);
+                @local_39 = local_4;
+                @local_49 = local_39;
+                @local_4 = player_party;
+                if ((local_49 is local_4) && __nvgt_ret_3300) {
+                    local_14 = (current.display_name + " escaped!");
+                    battle_message(local_14, false);
+                    local_42 = 0;
+                    @local_50 = timer();
+                    local_43 = 150;
+                    local_34 = 3;
+                    while (true) {
+                        if (local_42 >= local_34) {
+                            break;
+                        }
+                        if (local_50.get_elapsed() >= double(local_43)) {
+                            play_footstep(xpos, ypos, true);
+                            local_50.restart();
+                            local_42++;
+                        }
+                    }
+                    this.end_turn(false);
+                    continue;
+                }
+                local_14 = (current.display_name + " couldn't escape.");
+                battle_message(local_14, false);
+            }
+            this.end_turn(true);
+        }
+        if (this.is_recorded_battle()) {
+            outcome = 0;
+        }
+        @local_51 = this.get_losing_team();
+        local_42 = opponent_team.get_length();
+        for (local_43 = 0; local_43 < local_42; local_43++) {
+            opponent_team[local_43].set_field_creatures(opponent_team[local_43].original_allowed_creatures);
+        }
+        local_7 = player_team.get_length();
+        for (local_43 = 0; local_43 < local_7; local_43++) {
+            player_team[local_43].set_field_creatures(-1);
+        }
+        local_40 = 0;
+        if (outcome == 3) {
+            if (!this.is_online_battle() && !this.is_recorded_battle()) {
+                total_fleas += 1;
+            }
+        }
+        if ((outcome == 0) || (outcome == 5)) {
+            @local_4 = player.party;
+            if (all_are_dead(local_4)) {
+                @local_4 = player.party;
+                heal_all(local_4);
+            }
+            if (outcome == 0) {
+                if (!this.is_online_battle() && !this.is_recorded_battle()) {
+                    total_wins += 1;
+                }
+                rest(100);
+                if (((battle_type == 0) && (feral_count == 1)) && !captured_manamon.is_empty()) {
+                    local_40 = 1;
+                }
+                if (local_40 == 0) {
+                    this.play_victory_bgm();
+                }
+                if (battle_type == 0) {
+                    if (((battle_experience > 0.0) || (battle_gold > 0.0)) || captured_manamon.is_empty()) {
+                        speak("Victory!", true, true, false);
+                    }
+                } else {
+                    if (battle_type == 1) {
+                        local_55 = 0.0;
+                        local_42 = opponent_team.get_length();
+                        for (local_29 = 0; local_29 < local_42; local_29++) {
+                            local_55 = ((local_55 + opponent_team[local_29].victory_gold()) + double(opponent_team[local_29].get_gold_bonus()));
+                        }
+                        local_55 = ceiling((local_55 + battle_gold));
+                        if (local_55 < 1.0) {
+                            local_55 = 1.0;
+                        }
+                        if (this.is_online_battle() || this.is_recorded_battle()) {
+                            local_55 = 0.0;
+                        }
+                        @local_56 = array<tamer@>();
+                        @local_56 = local_51;
+                        local_27 = (combine_tamer_names(local_56) + " defeated!");
+                        local_42 = opponent_team.get_length();
+                        for (local_29 = 0; local_29 < local_42; local_29++) {
+                            local_27 += "[/]";
+                            if (local_42 > 1) {
+                                if (opponent_team[local_29].defeat_text != "") {
+                                    local_27 += (opponent_team[local_29].name + ": ");
+                                }
+                            }
+                            local_27 += opponent_team[local_29].defeat_text;
+                        }
+                        if (this.is_recorded_battle()) {
+                            local_27 = string_replace(local_27, "[/]", " ", true);
+                            speak(local_27, true, true, false);
+                        } else {
+                            storyline_scroll(local_27, false, true, false);
+                        }
+                        if (local_55 > 0.0) {
+                            this.battle_get_gold(int(local_55));
+                        }
+                    }
+                }
+                rest(100);
+            }
+            if (battle_type == 0) {
+                this.get_experience_and_gold();
+            }
+        }
+        local_29 = captured_manamon.get_length();
+        for (local_28 = 0; local_28 < local_29; local_28++) {
+            captured_manamon[local_28].remove_from_field_maintenance(true);
+            local_14 = ("Captured in " + current_map.name);
+            @local_23 = captured_manamon[local_28];
+            obtain_creature(local_23, false, local_14, "%playername% has captured the feral %manamonname%!", (local_40 != 0));
+        }
+        this.remove_battle_preloads();
+        enemy_party.resize(0);
+        opposing_party.resize(0);
+        if (changing_main_music) {
+            if ((outcome != 2) || allow_loss) {
+                @local_38 = music;
+                fade(local_38, music.get_volume(), double(default_volume), 200.0, false);
+            }
+            rest(150);
+            @local_38 = battle_music;
+            fade(local_38, battle_music.get_volume(), -100.0, 400.0, false);
+        }
+        @fight = null;
+        @local_4 = player_party;
+        this.run_party_maintenance(local_4);
+        if ((bgs != "") && (bgs != previous_bgs)) {
+            @local_38 = main_ambience;
+            fade(local_38, main_ambience.get_volume(), -60.0, 50.0, false);
+            main_ambience.close();
+            @local_38 = main_ambience;
+            play_ambience(previous_bgs, ambience_volume, local_38);
+        }
+        main_ambience.play_looped();
+        @local_38 = main_ambience;
+        fade(local_38, main_ambience.get_volume(), double(ambience_volume), 50.0, false);
+        update();
+        if (changing_main_music) {
+            @local_38 = music;
+            @current_sound = local_38;
+            if (previous_bgm != "") {
+                current_bgm = previous_bgm;
+            }
+        } else {
+            change_music(bgm, true, double(default_volume), true, true);
+        }
+        @local_52 = player_team;
+        this.heal_tamer_list(local_52);
+        @local_52 = opponent_team;
+        this.heal_tamer_list(local_52);
+        @local_4 = your_party;
+        this.check_transformations(local_4);
+        local_28 = your_party.get_length();
+        for (local_43 = 0; local_43 < local_28; local_43++) {
+            @local_9 = your_party;
+            your_party[local_43].level_at_battle_start = -1;
+        }
+        if (fade_environment) {
+            resume_all(0, 0, 0.0, false);
+        }
+        if (fade_environment) {
+            @local_62 = @pool;
+            fade_in_environment(local_62, 10.25, 0.0);
+        }
+        opposing_party.resize(0);
+        enemy_party.resize(0);
+        local_42 = opponent_team.get_length();
+        for (local_43 = 0; local_43 < local_42; local_43++) {
+            local_32 = opponent_team[local_43].partners.get_length();
+            for (local_8 = 0; local_8 < local_32; local_8++) {
+                @local_56 = opponent_team[local_43].partners;
+                @local_63 = opponent_team[local_43].partners[local_8];
+                if (local_63.temp_partner) {
+                    @local_53 = local_63;
+                    opponent_team[local_43].remove_partner(local_53);
+                    local_32--;
+                    local_8--;
+                }
+            }
+        }
+        local_7 = player_team.get_length();
+        for (local_43 = 0; local_43 < local_7; local_43++) {
+            player_team[local_43].after_battle();
+        }
+        garbage_collect(0);
+        if (outcome == 2) {
+            if (!allow_loss) {
+                if (!this.is_online_battle() && !this.is_recorded_battle()) {
+                    total_losses += 1;
+                }
+                gameover();
+            } else {
+                @local_4 = your_party;
+                heal_all(local_4);
+            }
+        }
+        if (changing_main_music) {
+            music.play_looped();
+        } else {
+            change_music(bgm, true, double(default_volume), true, true);
+        }
+        if (debug_battle) {
+            this.output_debug_messages();
+        }
+    }
+
+    character@[]@ choose_target(character@ arg0, string arg1 = "Select the target.", int arg2 = 0, int arg3 = 0)
+    {
+        character@[]@ local_2;
+        character@[]@ local_1;
+        character@[]@ local_5;
+        character@[]@ local_4;
+        character@[]@ local_7;
+        character@ local_8;
+        int local_11;
+        int local_12;
+        string[]@ local_13;
+        int local_14;
+        string[]@ local_17;
+        string local_16;
+        string local_18;
+        string local_19;
+        int local_25;
+        @local_2 = opposing_party;
+        @local_1 = local_2;
+        @local_2 = null;
+        if (local_1 is local_2) {
+            return local_2;
+        }
+        menu_reset(false);
+        @local_5 = array<character@>();
+        @local_5 = local_1;
+        @local_2 = strip_dead_characters(local_5);
+        @local_4 = array<character@>();
+        @local_4 = local_2;
+        if (local_4.get_length() == 1) {
+            @local_7 = array<character@>(1);
+            @local_8 = local_4[0];
+            @local_7[0] = local_8;
+            @local_2 = local_7;
+            move.auto_set_targets(0, local_2, -1, -1, true);
+            return local_7;
+        }
+        local_11 = local_4.get_length();
+        local_12 = 0;
+        while (local_12 < local_11) {
+            @local_13 = array<string>();
+            local_14 = (local_12 - arg2);
+            for (; local_14 <= (local_12 + arg3); local_14++) {
+                if (((local_14 < 0) || (local_14 >= local_4.get_length())) || (local_12 == local_14)) {
+                    continue;
+                }
+                local_13.insert_last(local_4[local_14].display_name);
+            }
+            local_13.insert_at(0, local_4[local_12].display_name);
+            @local_17 = local_13;
+            local_16 = combine_strings(local_17, "and");
+            local_18 = string(local_12);
+            local_19 = local_16;
+            menu_add_item(local_19, local_18, false);
+            local_12++;
+        }
+        @menu_focus_character = arg0;
+        @local_2 = local_4;
+        @menu_focus_party = local_2;
+        local_12 = menu_run_extended(arg1, true, 1, true, false, true);
+        if (local_12 <= 0) {
+            return local_2;
+        }
+        local_16 = menu.get_item_name(local_12);
+        local_14 = int(string_to_number(local_16));
+        @local_2 = local_4;
+        move.auto_set_targets(local_14, local_2, -1, -1, true);
+        @local_7 = array<character@>();
+        @local_8 = local_4[local_14];
+        local_7.insert_last(local_8);
+        local_25 = (local_14 - arg2);
+        for (; local_25 <= (local_14 + arg3); local_25++) {
+            if (((local_25 < 0) || (local_25 >= local_4.get_length())) || (local_14 == local_25)) {
+                continue;
+            }
+            @local_8 = local_4[local_25];
+            local_7.insert_last(local_8);
+        }
+        @local_2 = local_7;
+        return local_2;
+    }
+
+    void transition()
+    {
+        int local_4;
+        sound@ local_9;
+        string local_13;
+        string local_16;
+        sound_pool@ local_18;
+        changing_main_music = true;
+        if (bgm == current_bgm) {
+            changing_main_music = false;
+        }
+        local_4 = (music.get_playing() ? 1 : 0);
+        if (changing_main_music) {
+            if (music.get_volume() != -100.0) {
+                @local_9 = music;
+                fade(local_9, music.get_volume(), -25.0, 70.0, false);
+            }
+        }
+        if (current_bgs != bgs) {
+            @local_9 = main_ambience;
+            fade(local_9, main_ambience.get_volume(), -35.0, 50.0, false);
+        }
+        local_13 = string("");
+        local_16 = "battlestart";
+        @local_9 = play_se(local_16, false, 0.0, 0, local_13, false);
+        if (changing_main_music) {
+            if (music.get_volume() != -100.0) {
+                @local_9 = music;
+                fade(local_9, music.get_volume(), -60.0, 50.0, false);
+            }
+        }
+        if (current_bgs != bgs) {
+            @local_9 = main_ambience;
+            fade(local_9, main_ambience.get_volume(), -60.0, 50.0, false);
+        }
+        if (changing_main_music) {
+            music.pause();
+        }
+        if ((bgs == "") && (current_bgs != bgs)) {
+            main_ambience.pause();
+        }
+        previous_bgs = current_bgs;
+        if ((bgs != "") && (current_bgs != bgs)) {
+            @local_9 = main_ambience;
+            play_ambience(bgs, ambience_volume, local_9);
+        }
+        if (after_battle_bgm != "") {
+            previous_bgm = after_battle_bgm;
+            after_battle_bgm = "";
+        } else {
+            if (local_4 != 0) {
+                previous_bgm = current_bgm;
+            }
+        }
+        if (fade_environment) {
+            @local_18 = @pool;
+            fade_out_environment(local_18, 2.9, -60.0, false);
+        }
+        this.battle_preload();
+        if (changing_main_music) {
+            @local_9 = battle_music;
+            @current_sound = local_9;
+            battle_music.set_volume(double(default_volume));
+            change_music(bgm, true, double(default_volume), true, false);
+        }
+        if (fade_environment) {
+            pause_all(0, 0, 0.0, false);
+        }
+        if (changing_main_music) {
+            battle_music.play_looped();
+        }
+        while (true) {
+            if (!se.playing()) {
+                break;
+            }
+            waiting(true, true);
+        }
+    }
+
+    int get_outcome()
+    {
+        int local_3;
+        character@[]@ local_4;
+        tamer@[]@ local_6;
+        if (outcome != 1) {
+            return outcome;
+        }
+        local_3 = 1;
+        @local_4 = opposing_party;
+        @local_6 = opponent_team;
+        if (((battle_type == 0) && all_are_dead(local_4)) || ((battle_type == 1) && all_tamers_dead(local_6))) {
+            local_3 = 0;
+        }
+        @local_6 = player_team;
+        if (all_tamers_dead(local_6)) {
+            local_3 = 2;
+        }
+        return local_3;
+    }
+
+    void set_outcome(int arg0 = - 1)
+    {
+        if (arg0 > -1) {
+            outcome = arg0;
+            return;
+        }
+        outcome = this.get_outcome();
+    }
+
+    bool is_battle_concluded()
+    {
+        if (this.get_outcome() != 1) {
+            return true;
+        }
+        return false;
+    }
+
+    character@[] sort_by_speed(character@[] arg0)
+    {
+        character@[]@ local_1;
+        int local_4;
+        int local_5;
+        int local_6;
+        character@ local_13;
+        character@ local_12;
+        character@[]@ local_14;
+        @local_1 = array<character@>();
+        while (true) {
+            if (arg0.get_length() <= 0) {
+                break;
+            }
+            local_4 = -1;
+            local_5 = -1;
+            for (local_6 = 0; local_6 < arg0.get_length(); local_6++) {
+                if (arg0[local_6].stat[5].current > double(local_5)) {
+                    local_4 = local_6;
+                    local_5 = int(arg0[local_6].stat[5].current);
+                }
+            }
+            @local_13 = arg0[local_4];
+            @local_12 = local_13;
+            arg0.remove_at(local_4);
+            local_1.insert_last(local_12);
+        }
+        @local_14 = array<character@>();
+        @local_14 = local_1;
+        return local_14;
+    }
+
+    string feral_encounter_text()
+    {
+        string[]@ local_4;
+        int local_5;
+        int local_6;
+        string local_7;
+        string[]@ local_9;
+        string local_10;
+        if (feral_text_override != "") {
+            return feral_text_override;
+        }
+        @local_4 = array<string>();
+        local_5 = opposing_party.get_length();
+        for (local_6 = 0; local_6 < local_5; local_6++) {
+            local_7 = (("feral level " + opposing_party[local_6].level) + " ");
+            local_7 += opposing_party[local_6].name;
+            local_4.insert_last(local_7);
+        }
+        @local_9 = local_4;
+        @local_9 = combine_duplicates(local_9, true);
+        @local_4 = local_9;
+        local_10 = "and";
+        @local_9 = local_4;
+        local_7 += combine_strings(local_9, local_10);
+        local_7 += " attacked you!";
+        return local_7;
+    }
+
+    void end_turn(bool arg0 = true)
+    {
+        turn@ local_1;
+        turn@ local_2;
+        skill@ local_4;
+        skill@ local_5;
+        object_info@ local_7;
+        character@ local_8;
+        object_info@ local_9;
+        double local_11;
+        int local_19;
+        int local_21;
+        int local_20;
+        character@ local_22;
+        character@ local_23;
+        string local_27;
+        string local_29;
+        string local_28;
+        @local_1 = @move;
+        @local_2 = null;
+        @local_4 = move.the_skill;
+        @local_5 = null;
+        if ((local_1 !is local_2) && (local_4 !is local_5)) {
+            move.the_skill.end_of_turn_cleanup();
+        }
+        if (arg0) {
+            @local_7 = object_info();
+            local_7.reset();
+            @local_1 = @move;
+            local_7.set_move(local_1);
+            @local_8 = current;
+            if (this.is_participating(local_8)) {
+                @local_9 = local_7;
+                this.handle_callbacks(6, local_8, local_9);
+            }
+            @local_9 = local_7;
+            this.handle_callbacks(9, local_8, local_9);
+            @local_9 = local_7;
+            this.handle_callbacks(11, local_8, local_9);
+            @current.current_move = local_2;
+            this.check_all_for_death();
+            if (current.is_living()) {
+                local_11 = percentage(current.stat[6].base, 10.0);
+                if (local_11 < 1.0) {
+                    local_11 = 1.0;
+                }
+                @local_8 = current;
+                heal_magic_points(local_8, int(local_11));
+            }
+        }
+        local_19 = battler_list.get_length();
+        for (local_21 = 0; local_21 < local_19; local_21++) {
+            local_20 = 0;
+            @local_22 = battler_list[local_21];
+            @local_23 = current;
+            if (local_22 is local_23) {
+                local_20 = 1;
+            }
+            battler_list[local_21].handle_flags_on_turn_end((local_20 != 0));
+        }
+        @local_8 = current;
+        if (this.is_participating(local_8)) {
+            if (!battler_queue.is_empty()) {
+                battler_queue.remove_at(0);
+            }
+        }
+        this.get_tamer_experience_and_gold();
+        if (this.is_online_battle() && (outcome != 6)) {
+            online_battle.verify_seed_equality();
+        }
+        local_27 = get_possessive(current.display_name);
+        local_29 = (local_27 + " turn has ended, he has ");
+        local_27 = (local_29 + current.stat[0].current);
+        local_29 = (local_27 + " remaining out of ");
+        local_28 = (local_29 + current.stat[0].base);
+        local_29 = (local_28 + ".");
+        this.debug_message(local_29);
+    }
+
+    void speak_intro()
+    {
+        tamer@[]@ local_4;
+        string __nvgt_out_5_24;
+        string local_3;
+        string __nvgt_out_5_110;
+        string local_10;
+        string __nvgt_out_5_222;
+        if (this.is_recorded_battle()) {
+            @local_4 = opponent_team;
+            local_3 = this.get_tamer_challenge_text(local_4, __nvgt_out_5_24);
+            @local_4 = player_team;
+            local_10 = (((((local_3 + " ") + __nvgt_out_5_24) + " challenged ") + this.get_tamer_challenge_text(local_4, __nvgt_out_5_110)) + " to a battle.");
+            speak(local_10, true, true, false);
+            return;
+        }
+        if (battle_type == 0) {
+            local_10 = this.feral_encounter_text();
+            speak(local_10, !screen_reader, true, false);
+            return;
+        }
+        @local_4 = opponent_team;
+        local_3 = __nvgt_out_5_222;
+        local_10 = (((this.get_tamer_challenge_text(local_4, __nvgt_out_5_222) + " ") + local_3) + " challenged you to a battle.");
+        speak(local_10, true, true, false);
+    }
+
+    void refill_queue(character@[]@ arg0)
+    {
+        character@[]@ local_1;
+        @local_1 = array<character@>();
+        @local_1 = arg0;
+        @local_1 = this.sort_by_speed(local_1);
+        battler_queue = local_1;
+    }
+
+    void control_character()
+    {
+        int local_6;
+        character@ local_9;
+        string local_4;
+        string local_16;
+        character@ local_17;
+        collect@ local_18;
+        collect@ local_19;
+        character@ local_20;
+        string local_22;
+        string __nvgt_out_12_670;
+        bool __nvgt_ret_670;
+        string local_5;
+        int local_24;
+        character@[]@ local_25;
+        int local_23;
+        int local_26;
+        int[]@ local_29;
+        string local_28;
+        int local_30;
+        skill@[]@ local_32;
+        turn@ local_33;
+        skill@ local_31;
+        character@[]@ local_38;
+        string __nvgt_out_11_1885;
+        bool __nvgt_ret_1885;
+        while (true) {
+            menu_reset(false);
+            menu.allow_escape = false;
+            if (current.skills.get_length() > 0) {
+                menu_add_item("Attack", "magic", false);
+            }
+            menu_add_item("Inventory", "inventory", false);
+            local_6 = menu_add_item("Switch Manamon", "switchmanamon", false);
+            menu_add_key_shortcut(local_6, KEY_W, -1, -1);
+            menu_set_silent_shortcut(local_6, true);
+            menu_add_key_shortcut(menu_add_item("View enemy information", "viewenemy", false), KEY_V, -1, -1);
+            menu_add_item("Flee", "flee", get_opposite(can_flee));
+            @local_9 = current;
+            @menu_focus_character = local_9;
+            local_4 = ("Select an action for " + current.display_name);
+            menu.allow_escape = true;
+            local_16 = menu_get_item_name(menu_run_extended(local_4, true, 1, true, false, true));
+            if (local_16 == "attack") {
+                @local_9 = move.target;
+                @local_17 = null;
+                if (local_9 is local_17) {
+                    continue;
+                }
+                move.action = 2;
+            }
+            if (local_16 == "defend") {
+                move.action = 7;
+            }
+            if (local_16 == "inventory") {
+                if (!allow_inventory_access) {
+                    speak("You can't access this right now.", true, true, false);
+                    continue;
+                }
+                @local_18 = inventory_menu(true, true, false);
+                @local_19 = null;
+                if (local_18 is local_19) {
+                    continue;
+                }
+                @local_19 = local_18;
+                this.set_used_item(local_19);
+            }
+            if (local_16 == "switchmanamon") {
+                @local_17 = current;
+                local_4 = ("Select the Manamon to substitute for " + current.display_name);
+                @local_9 = current.owner_tamer.choose_manamon(true, local_4, local_17, false);
+                @local_20 = local_9;
+                @local_17 = null;
+                if (local_20 is local_17) {
+                    continue;
+                }
+                local_22 = "";
+                @local_9 = current;
+                __nvgt_ret_670 = this.can_exit_field(local_9, __nvgt_out_12_670);
+                local_22 = __nvgt_out_12_670;
+                if (!__nvgt_ret_670) {
+                    local_5 = ("You cannot switch out because " + local_22);
+                    this.speak_trap_message(local_5);
+                    continue;
+                }
+                move.action = 4;
+                @local_9 = local_20;
+                move.set_target(local_9);
+            }
+            if (local_16 == "viewenemy") {
+                menu_reset(false);
+                local_23 = opposing_party.get_length();
+                for (local_24 = 0; local_24 < local_23; local_24++) {
+                    local_5 = string("");
+                    menu_add_item(opposing_party[local_24].display_name, local_5, false);
+                }
+                @local_25 = opposing_party;
+                @menu_focus_party = local_25;
+                menu.menu_type = 1;
+                local_5 = string("");
+                menu_run_extended(local_5, true, 1, true, false, true);
+                continue;
+            }
+            if (local_16 == "magic") {
+                menu_reset(false);
+                local_23 = 0;
+                local_24 = current.skills.get_length();
+                for (local_26 = 0; local_26 < local_24; local_26++) {
+                    local_22 = "Physical";
+                    if (current.skills[local_26].special_attack) {
+                        local_22 = "Special";
+                    }
+                    @local_29 = array<int>();
+                    @local_29 = current.skills[local_26].elements;
+                    local_28 = ((current.skills[local_26].name + ", ") + list_elements(local_29));
+                    if (current.skills[local_26].effect == 0) {
+                        local_30 = current.skills[local_26].effect_points;
+                        if (local_30 < 0) {
+                            local_30 = 0;
+                        }
+                        local_28 += (((", " + local_22) + ", effect points ") + local_30);
+                    }
+                    local_28 += (", U P remaining " + current.skills[local_26].usage_points);
+                    @local_9 = current;
+                    local_30 = (current.skills[local_26].can_use(local_9) ? 1 : 0);
+                    if (local_30 != 0) {
+                        local_23 = 1;
+                    }
+                    local_5 = string(local_26);
+                    menu_add_item(local_28, local_5, get_opposite((local_30 != 0)));
+                }
+                @local_32 = current.skills;
+                @menu_focus_skills = local_32;
+                @local_17 = current;
+                get_remaining_usage_points(local_17);
+                if (true && (local_23 == 0)) {
+                    local_5 = (current.display_name + " is out of attacks!");
+                    speak(local_5, true, true, false);
+                    @local_33 = @move;
+                    set_final_endeavor(local_33);
+                    break;
+                }
+                local_26 = menu_run_extended("Choose a move.", true, current.last_move_index, true, false, true);
+                local_22 = menu.get_item_name(menu_run_extended("Choose a move.", true, current.last_move_index, true, false, true));
+                if (local_26 == 0) {
+                    continue;
+                }
+                current.last_move_index = local_26;
+                move.action = 3;
+                @local_31 = current.skills[int(string_to_number(local_22))];
+                move.set_skill(local_31);
+                if (!move.the_skill.target_self) {
+                    local_28 = "targets";
+                    if ((move.the_skill.hit_above == 0) && (move.the_skill.hit_below == 0)) {
+                        local_28 = "target";
+                    }
+                    local_5 = (("Select the " + local_28) + ".");
+                    @local_9 = current;
+                    @local_38 = this.choose_target(local_9, local_5, move.the_skill.hit_above, move.the_skill.hit_below);
+                    @local_25 = null;
+                    if ((local_38 is local_25) || local_38.is_empty()) {
+                        continue;
+                    }
+                }
+                @local_17 = move.target;
+                @local_9 = null;
+                if (local_17 is local_9) {
+                    continue;
+                }
+                if ((current.disobedient && !this.is_online_battle()) && !this.is_recorded_battle()) {
+                    @local_33 = @move;
+                    current.handle_disobedience(local_33);
+                }
+            }
+            if (can_flee && (local_16 == "flee")) {
+                local_28 = "";
+                @local_17 = current;
+                __nvgt_ret_1885 = this.can_exit_field(local_17, __nvgt_out_11_1885);
+                local_28 = __nvgt_out_11_1885;
+                if (!__nvgt_ret_1885) {
+                    local_5 = ("You cannot run away because " + local_28);
+                    this.speak_trap_message(local_5);
+                    continue;
+                }
+                move.action = 5;
+            }
+            break;
+        }
+        rest(200);
+    }
+
+    void handle_callbacks(int arg0, character@ arg1 = null, object_info@ arg2 = null)
+    {
+        character@ local_1;
+        character@ local_2;
+        int local_4;
+        character@ local_6;
+        character@ local_7;
+        object_info@ local_9;
+        int local_10;
+        @local_1 = arg1;
+        @local_2 = null;
+        if (local_1 is local_2) {
+            @local_1 = current;
+            @arg1 = local_1;
+        }
+        local_4 = 0;
+        for (; local_4 < battler_list.get_length(); local_4++) {
+            @local_1 = arg1;
+            @local_2 = battler_list[local_4];
+            @local_6 = battler_list[local_4];
+            @local_7 = arg1;
+            if (((arg0 == 8) || (arg0 == 9)) && (!this.same_group(local_2, local_1) || (local_6 is local_7))) {
+                continue;
+            }
+            @local_1 = arg1;
+            @local_2 = battler_list[local_4];
+            if ((((((arg0 == 10) || (arg0 == 11)) || (arg0 == 12)) || (arg0 == 3)) || (arg0 == 1)) && this.same_group(local_2, local_1)) {
+                continue;
+            }
+            @local_6 = battler_list[local_4];
+            @local_7 = arg1;
+            if (((((((arg0 == 0) || (arg0 == 4)) || (arg0 == 6)) || (arg0 == 5)) || (arg0 == 2)) || (arg0 == 7)) && (local_6 !is local_7)) {
+                continue;
+            }
+            if (arg0 == 12) {
+                @local_6 = arg2.target;
+                @local_7 = battler_list[local_4];
+                if (local_6 !is local_7) {
+                    continue;
+                }
+            }
+            @local_9 = arg2;
+            @local_1 = arg1;
+            @local_2 = battler_list[local_4];
+            this.invoke_callbacks(local_2, arg0, local_1, local_9);
+            local_10 = battler_list.get_length();
+            if (arg0 == 13) {
+                this.check_all_for_death();
+            }
+            if (local_10 == battler_list.get_length()) {
+                continue;
+            }
+            local_4 -= (local_10 - battler_list.get_length());
+        }
+    }
+
+    void invoke_callbacks(character@ arg0, int arg1, character@ arg2 = null, object_info@ arg3 = null)
+    {
+        character@ local_1;
+        character@ local_2;
+        tamer@ local_6;
+        tamer@[]@ local_7;
+        tamer@[]@ local_8;
+        character@[]@ local_9;
+        character@[]@ local_4;
+        character@[]@ local_5;
+        object_info@ local_10;
+        character@[]@ local_11;
+        @local_1 = arg0;
+        @local_2 = null;
+        if (local_1 is local_2) {
+            return;
+        }
+        @local_6 = arg0.owner_tamer;
+        @local_7 = this.get_associated_team(local_6);
+        @local_8 = player_team;
+        if (local_7 is local_8) {
+            @local_9 = player_party;
+            @local_4 = local_9;
+            @local_9 = opposing_party;
+            @local_5 = local_9;
+        } else {
+            @local_9 = opposing_party;
+            @local_4 = local_9;
+            @local_9 = player_party;
+            @local_5 = local_9;
+        }
+        @local_10 = arg3;
+        @local_1 = arg2;
+        @local_9 = local_5;
+        @local_11 = local_4;
+        arg0.invoke_callbacks(arg1, local_11, local_9, local_1, local_10);
+    }
+
+    void feral_intro()
+    {
+        int local_1;
+        int local_3;
+        local_1 = 0;
+        for (local_3 = 0; local_3 < opposing_party.get_length(); local_3++) {
+            if (local_3 == (opposing_party.get_length() - 1)) {
+                local_1 = 1;
+            }
+            opposing_party[local_3].voice_pan = -8;
+            opposing_party[local_3].say_intro((local_1 != 0), true);
+            if (local_1 == 0) {
+                rest(250);
+            }
+        }
+    }
+
+    character@[]@ get_opposing_party(character@ arg0)
+    {
+        int local_1;
+        int local_3;
+        character@[]@ local_4;
+        character@[]@ local_5;
+        character@[]@ local_6;
+        local_1 = player_team.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_4 = arg0.owner_party;
+            @local_5 = player_team[local_3].party;
+            if (local_4 is local_5) {
+                @local_6 = opposing_party;
+                return local_6;
+            }
+        }
+        @local_6 = player_party;
+        return local_6;
+    }
+
+    character@[]@ get_friendly_party(character@ arg0)
+    {
+        character@[]@ local_1;
+        character@[]@ local_3;
+        @local_1 = this.get_opposing_party(arg0);
+        @local_3 = opposing_party;
+        if (local_1 is local_3) {
+            @local_3 = player_party;
+            return local_3;
+        }
+        @local_3 = opposing_party;
+        return local_3;
+    }
+
+    character@[]@ get_friendly_party(tamer@ arg0)
+    {
+        tamer@ local_2;
+        tamer@[]@ local_4;
+        tamer@[]@ local_1;
+        character@[]@ local_6;
+        @local_2 = arg0;
+        @local_4 = fight.get_associated_team(local_2);
+        @local_1 = local_4;
+        @local_4 = player_team;
+        if (local_1 == local_4) {
+            @local_6 = player_party;
+            return local_6;
+        }
+        @local_6 = opposing_party;
+        return local_6;
+    }
+
+    void award_for_ko(character@ arg0, character@ arg1)
+    {
+        foreign_battle@ local_1;
+        foreign_battle@ local_2;
+        character@ local_5;
+        character@ local_6;
+        character@[]@ local_7;
+        character@[]@ local_4;
+        character@[]@ local_8;
+        int local_9;
+        int local_10;
+        double local_12;
+        exp_holder@ local_15;
+        exp_holder@ local_16;
+        double local_18;
+        @local_1 = online_battle;
+        @local_2 = null;
+        if (local_1 !is local_2) {
+            return;
+        }
+        @local_5 = arg0;
+        @local_6 = null;
+        if (local_5 is local_6) {
+            @local_5 = arg1;
+            @local_7 = this.get_opposing_party(local_5);
+            @local_4 = local_7;
+        } else {
+            @local_6 = arg0;
+            @local_7 = this.get_friendly_party(local_6);
+            @local_4 = local_7;
+        }
+        @local_7 = player_party;
+        if (local_4 is local_7) {
+            @local_5 = arg1;
+            @local_8 = this.get_opposing_party(local_5);
+            local_9 = local_8.get_length();
+            for (local_10 = 0; local_10 < local_9; local_10++) {
+                @local_6 = arg1;
+                local_8[local_10].give_training_points(local_6);
+            }
+            local_12 = double(arg1.get_experience_for_kill());
+            battle_experience += local_12;
+            @local_15 = exp_holder();
+            local_15.amount = local_12;
+            @local_15.killed = arg1;
+            @local_16 = local_15;
+            holders.insert_last(local_16);
+            local_18 = arg1.get_gold_for_kill();
+            if (battle_type == 1) {
+                local_18 *= get_floating_percent_of_range(1.5, 3.0, double(arg1.owner_tamer.get_intellect()), true);
+            }
+            battle_gold += local_18;
+        }
+    }
+
+    void add_battler(character@ arg0, tamer@ arg1, int arg2 = - 1)
+    {
+        string local_8;
+        character@ local_11;
+        tamer@ local_12;
+        tamer@ local_13;
+        character@[]@ local_15;
+        character@[]@ local_14;
+        int local_16;
+        int local_17;
+        tamer@ local_18;
+        tamer@ local_19;
+        local_8 = ((arg0.display_name + " added to battlefield, he has ") + arg0.stat[0].current);
+        this.debug_message(local_8);
+        if (!this.is_online_battle() && !this.is_recorded_battle()) {
+            @local_11 = arg0;
+            update_seen_info(local_11);
+        }
+        arg0.add_to_field_initialization();
+        battler_list.insert_last(arg0);
+        @local_12 = arg1;
+        @local_13 = null;
+        if (local_12 is local_13) {
+            return;
+        }
+        @local_15 = opposing_party;
+        @local_14 = local_15;
+        local_16 = player_team.get_length();
+        for (local_17 = 0; local_17 < local_16; local_17++) {
+            @local_18 = arg1;
+            @local_19 = player_team[local_17];
+            if (local_18 is local_19) {
+                @local_15 = player_party;
+                @local_14 = local_15;
+            }
+        }
+        if (arg2 < 0) {
+            local_14.insert_last(arg0);
+        } else {
+            local_14.insert_at(arg2, arg0);
+        }
+        this.set_all_battler_names();
+    }
+
+    void remove_battler(character@ arg0, int&out arg1, bool arg2 = true)
+    {
+        int local_1;
+        character@ local_2;
+        character@[]@ local_3;
+        character@[]@ local_5;
+        @local_2 = arg0;
+        @local_3 = battler_list;
+        battler_list.remove_at(get_party_member_index(local_3, local_2));
+        if (arg2) {
+            @local_2 = arg0;
+            @local_3 = battler_queue;
+            local_1 = get_party_member_index(local_3, local_2);
+            if (local_1 > -1) {
+                battler_queue.remove_at(local_1);
+            }
+        }
+        @local_3 = opposing_party;
+        @local_5 = local_3;
+        @local_3 = player_party;
+        @local_2 = arg0;
+        if (is_part_of_party(local_2, local_3)) {
+            @local_3 = player_party;
+            @local_5 = local_3;
+        }
+        @local_2 = arg0;
+        @local_3 = local_5;
+        local_1 = get_party_member_index(local_3, local_2);
+        local_5.remove_at(local_1);
+        arg1 = local_1;
+        arg0.remove_from_field_maintenance(true);
+    }
+
+    character@[]@ get_battle_party(character@ arg0)
+    {
+        if (arg0.owner_party !is null) {
+            return arg0.owner_party;
+        }
+        return opposing_party;
+    }
+
+    void get_experience_and_gold()
+    {
+        character@[]@ local_1;
+        int local_2;
+        int local_4;
+        int local_6;
+        character@[]@ local_8;
+        character@ local_7;
+        character@ local_12;
+        double[]@ local_13;
+        int local_5;
+        int local_16;
+        double local_18;
+        int local_19;
+        int local_20;
+        int local_21;
+        int local_22;
+        double local_26;
+        exp_holder@ local_29;
+        double local_24;
+        @local_1 = array<character@>();
+        local_2 = player_team.get_length();
+        for (local_4 = 0; local_4 < local_2; local_4++) {
+            local_5 = player_team[local_4].party.get_length();
+            for (local_6 = 0; local_6 < local_5; local_6++) {
+                @local_8 = player_team[local_4].party;
+                @local_7 = player_team[local_4].party[local_6];
+                if (local_7.is_dead() || !local_7.can_get_experience) {
+                    @local_8 = player_team[local_4].party;
+                    player_team[local_4].party[local_6].should_get_experience = false;
+                }
+                @local_8 = player_team[local_4].party;
+                if (player_team[local_4].party[local_6].should_get_experience || player_team[local_4].party[local_6].get_experience_override()) {
+                    @local_12 = player_team[local_4].party[local_6];
+                    local_1.insert_last(local_12);
+                }
+            }
+        }
+        @local_13 = array<double>(local_1.get_length());
+        local_4 = local_13.get_length();
+        for (local_5 = 0; local_5 < local_4; local_5++) {
+            local_13[local_5] = 0.0;
+        }
+        local_6 = holders.get_length();
+        for (local_5 = 0; local_5 < local_6; local_5++) {
+            local_16 = int(holders[local_5].amount);
+            local_18 = 1.0;
+            if ((local_1.get_length() > 1) && true) {
+                local_18 = 2.0;
+            }
+            local_19 = local_1.get_length();
+            for (local_20 = 0; local_20 < local_19; local_20++) {
+                local_21 = 0;
+                local_22 = local_16;
+                @local_8 = player_party;
+                @local_12 = local_1[local_20];
+                if (!is_part_of_party(local_12, local_8)) {
+                    local_1[local_20].should_get_experience = false;
+                    local_24 = local_1[local_20].get_swap_exp_cut();
+                    if (local_24 > 0.0) {
+                        local_26 = local_24;
+                    } else {
+                        local_26 = 1.5;
+                    }
+                    local_22 = int((double(local_22) / local_26));
+                    local_21 = 1;
+                }
+                local_22 = int((double(local_22) / local_18));
+                if (level_exp_scaling) {
+                    @local_29 = holders[local_5];
+                    @local_12 = local_1[local_20];
+                    local_24 = this.get_experience_boost(local_12, local_29);
+                    if ((local_21 != 0) && (local_24 > 1.0)) {
+                        local_24 = 1.0;
+                    }
+                    local_22 = int((double(local_22) * local_24));
+                }
+                local_13[local_20] += double(local_22);
+            }
+        }
+        for (local_22 = 0; local_22 < local_4; local_22++) {
+            local_1[local_22].give_experience(int(local_13[local_22]));
+        }
+        battle_gold = floor(battle_gold);
+        if ((battle_type == 0) && (battle_gold > 0.0)) {
+            this.battle_get_gold(int(battle_gold));
+        }
+        battle_experience = 0.0;
+        battle_gold = 0.0;
+        holders.resize(0);
+    }
+
+    void battle_get_gold(int arg0)
+    {
+        string local_7;
+        if (arg0 <= 0) {
+            return;
+        }
+        arg0 = int((double(arg0) * get_gold_multiplier()));
+        local_7 = "Obtained %goldamount% gold";
+        get_gold(arg0, local_7);
+    }
+
+    void play_victory_bgm()
+    {
+        string local_1;
+        string local_10;
+        local_1 = (bgm + "_victory");
+        if (victory_bgm != "") {
+            local_1 = victory_bgm;
+        }
+        local_10 = local_1;
+        change_music(local_10, false, double(default_volume), true, true);
+    }
+
+    character@ get_next_manamon(tamer@ arg0)
+    {
+        int local_9;
+        string local_5;
+        character@ local_3;
+        character@ local_1;
+        foreign_battle@ local_7;
+        foreign_battle@ local_8;
+        character@[]@ local_10;
+        tamer@ local_14;
+        if (arg0.controlled) {
+            local_5 = string("");
+            @local_3 = arg0.choose_manamon(false, local_5, null, false);
+            @local_1 = local_3;
+            @local_7 = online_battle;
+            @local_8 = null;
+            if (local_7 !is local_8) {
+                @local_3 = local_1;
+                @local_10 = arg0.party;
+                local_9 = get_party_member_index(local_10, local_3);
+                local_5 = ("newmanamon:" + local_9);
+                online.send_event(0, local_5);
+                recorder.add_replacement(online_battle.side, local_9);
+            }
+        } else {
+            if (this.is_recorded_battle()) {
+                @local_14 = arg0;
+                local_9 = recorder.get_next_manamon(local_14);
+                if (local_9 >= 0) {
+                    @local_10 = arg0.party;
+                    @local_3 = arg0.party[local_9];
+                    @local_1 = local_3;
+                }
+            } else {
+                if (arg0.foreign_tamer) {
+                    @local_14 = arg0;
+                    local_9 = online_battle.get_next_manamon(local_14);
+                    if (local_9 < -1) {
+                        outcome = 6;
+                        return local_3;
+                    }
+                    if (local_9 >= 0) {
+                        @local_10 = arg0.party;
+                        @local_3 = arg0.party[local_9];
+                        @local_1 = local_3;
+                    }
+                } else {
+                    @local_10 = player_party;
+                    @local_3 = arg0.computer_choose_manamon(local_10);
+                    @local_1 = local_3;
+                }
+            }
+        }
+        return local_1;
+    }
+
+    void set_display_name(character@ arg0)
+    {
+        string local_1;
+        character@[]@ local_2;
+        character@ local_3;
+        tamer@ local_5;
+        tamer@ local_6;
+        string local_8;
+        local_1 = "";
+        @local_2 = opposing_party;
+        @local_3 = arg0;
+        if (is_part_of_party(local_3, local_2)) {
+            local_1 = "Foe ";
+        }
+        @local_5 = arg0.owner_tamer;
+        @local_6 = player;
+        @local_2 = player_party;
+        @local_3 = arg0;
+        if ((local_5 !is local_6) && is_part_of_party(local_3, local_2)) {
+            local_1 = "Partner ";
+        }
+        local_8 = local_1;
+        arg0.set_display_name(local_8);
+    }
+
+    void handle_death(character@ arg0)
+    {
+        int local_3;
+        int local_5;
+        character@[]@ local_6;
+        character@[]@ local_7;
+        character@[]@ local_8;
+        tamer@ local_9;
+        character@ local_10;
+        character@ local_1;
+        tamer@ local_2;
+        int local_11;
+        int local_15;
+        character@ local_16;
+        string local_22;
+        string local_23;
+        string local_24;
+        character@ local_26;
+        character@ local_12;
+        int __nvgt_out_13_667;
+        local_3 = player_team.get_length();
+        for (local_5 = 0; local_5 < local_3; local_5++) {
+            @local_6 = arg0.owner_party;
+            @local_7 = player_team[local_5].party;
+            if (local_6 is local_7) {
+                @local_8 = player_team[local_5].party;
+                if (!all_inactive_are_dead(local_8)) {
+                    @local_9 = player_team[local_5];
+                    @local_10 = this.get_next_manamon(local_9);
+                    @local_1 = local_10;
+                    @local_9 = player_team[local_5];
+                    @local_2 = local_9;
+                }
+            }
+        }
+        local_5 = opponent_team.get_length();
+        for (local_11 = 0; local_11 < local_5; local_11++) {
+            @local_6 = arg0.owner_party;
+            @local_7 = opponent_team[local_11].party;
+            if (local_6 is local_7) {
+                @local_8 = opponent_team[local_11].party;
+                if (!all_are_dead(local_8)) {
+                    @local_9 = opponent_team[local_11];
+                    @local_10 = this.get_next_manamon(local_9);
+                    @local_1 = local_10;
+                    @local_9 = opponent_team[local_11];
+                    @local_2 = local_9;
+                    this.get_tamer_experience_and_gold();
+                }
+            }
+        }
+        @local_10 = null;
+        @local_9 = local_2;
+        @local_10 = local_1;
+        if ((local_1 !is local_10) && this.allow_mid_switching(local_10, local_9)) {
+            local_11 = 0;
+            @local_8 = player.party;
+            if (player_party[0].is_dead() && !all_inactive_are_dead(local_8)) {
+                local_11 = 1;
+            }
+            if (local_11 == 0) {
+                play_story_se(true);
+            }
+            local_15 = 0;
+            if (local_11 != 0) {
+                @local_16 = player_party[0];
+                this.check_death(local_16, local_10);
+            }
+            if (local_11 == 0) {
+                local_22 = string("");
+                local_23 = "Yes[nc]No";
+                local_24 = (((opponent_team[0].get_full_name() + " is about to summon ") + local_1.name) + ". Do you want to substitute your manamon?");
+                local_15 = multiple_choice(local_24, local_23, local_22, true, false, true);
+            }
+            if ((local_15 == 1) && (local_11 == 0)) {
+                @local_16 = player.choose_manamon(true, "Select the manamon to use.", local_10, false);
+                @local_26 = local_16;
+                @local_10 = null;
+                if (local_26 !is local_10) {
+                    player_party[0].should_get_experience = false;
+                    @local_16 = local_26;
+                    @local_10 = player_party[0];
+                    this.substitute_creature(local_10, local_16, false);
+                    @local_12 = local_26;
+                }
+            }
+        }
+        @local_10 = null;
+        if (local_1 !is local_10) {
+            @local_16 = local_1;
+            @local_10 = arg0;
+            this.substitute_creature(local_10, local_16, true);
+        } else {
+            @local_16 = arg0;
+            this.remove_battler(local_16, __nvgt_out_13_667, true);
+        }
+        @local_10 = null;
+        if (local_12 !is local_10) {
+            @local_16 = local_12;
+            this.handle_entrence_callbacks(local_16);
+        }
+    }
+
+    void monitor_all_flags()
+    {
+        int local_1;
+        int local_3;
+        local_1 = battler_list.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            battler_list[local_3].monitor_flags();
+        }
+    }
+
+    character@[]@ send_out_initial(tamer@ arg0, bool arg1 = true)
+    {
+        character@[]@ local_1;
+        int[]@ local_2;
+        int local_3;
+        character@[]@ local_6;
+        int local_5;
+        character@ local_7;
+        int[]@ local_8;
+        @local_1 = array<character@>();
+        @local_2 = array<int>();
+        for (local_3 = 1; local_3 <= arg0.allowed_creatures_on_field; local_3++) {
+            @local_6 = arg0.party;
+            local_5 = get_first_alive(local_6, local_3);
+            if (local_5 < 0) {
+                break;
+            }
+            @local_6 = arg0.party;
+            @local_7 = arg0.party[local_5];
+            local_1.insert_last(local_7);
+            local_2.insert_last(local_5);
+        }
+        @local_8 = local_2;
+        arg0.send_out(local_8, -1, arg1);
+        return local_1;
+    }
+
+    void set_all_battler_names()
+    {
+        character@[]@ local_1;
+        @local_1 = array<character@>();
+        @local_1 = player_party;
+        this.set_battler_names(local_1);
+        @local_1 = array<character@>();
+        @local_1 = opposing_party;
+        this.set_battler_names(local_1);
+    }
+
+    void set_battler_names(character@[] arg0)
+    {
+        int local_1;
+        int local_3;
+        character@ local_4;
+        character@[]@ local_5;
+        local_1 = arg0.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_4 = arg0[local_3];
+            this.set_display_name(local_4);
+        }
+        @local_5 = arg0;
+        give_proper_names(local_5);
+    }
+
+    void substitute_creature(character@ arg0, character@ arg1, bool arg2 = true)
+    {
+        character@ local_4;
+        int __nvgt_out_3_14;
+        character@[]@ local_5;
+        character@[]@ local_6;
+        @local_4 = arg0;
+        this.remove_battler(local_4, __nvgt_out_3_14, true);
+        @local_4 = arg0;
+        @local_5 = this.get_battle_party(local_4);
+        @local_4 = arg1;
+        @local_6 = local_5;
+        this.handle_sending_out(local_6, local_4, __nvgt_out_3_14, arg2);
+    }
+
+    void handle_sending_out(character@[]@ arg0, character@ arg1, int arg2 = - 1, bool arg3 = true)
+    {
+        character@ local_2;
+        character@[]@ local_3;
+        tamer@ local_5;
+        @local_2 = arg1;
+        @local_3 = arg0;
+        @local_5 = arg1.owner_tamer;
+        local_5.send_out(get_party_member_index(local_3, local_2), arg2);
+        if (arg3) {
+            @local_2 = arg1;
+            this.handle_entrence_callbacks(local_2);
+        }
+    }
+
+    void handle_entrence_callbacks(character@ arg0)
+    {
+        this.handle_callbacks(0, arg0, null);
+        this.handle_callbacks(1, arg0, null);
+    }
+
+    bool is_participating(character@ arg0)
+    {
+        int local_1;
+        int local_3;
+        character@ local_4;
+        character@ local_5;
+        local_1 = battler_list.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_4 = battler_list[local_3];
+            @local_5 = arg0;
+            if (local_4 is local_5) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void notify_death(character@ arg0, character@ arg1, bool arg2 = true)
+    {
+        string local_3;
+        sound@ local_8;
+        character@ local_9;
+        string local_7;
+        character@ local_12;
+        character@ local_13;
+        object_info@ local_14;
+        object_info@ local_15;
+        local_3 = string("");
+        @local_8 = play_se("die", false, 0.0, 0, local_3, false);
+        @local_9 = arg0;
+        this.battler_killed(local_9);
+        local_7 = (arg0.display_name + " has been defeated.");
+        battle_message(local_7, false);
+        @local_12 = arg0;
+        @local_13 = arg1;
+        if (local_12 !is local_13) {
+            @local_14 = object_info();
+            @local_9 = arg1;
+            local_14.set_attacker(local_9);
+            if (arg2) {
+                @local_15 = local_14;
+                @local_9 = arg0;
+                this.handle_callbacks(3, local_9, local_15);
+            }
+        }
+    }
+
+    void run_party_maintenance(character@[]@ arg0)
+    {
+        int local_1;
+        int local_3;
+        local_1 = arg0.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            arg0[local_3].battle_maintenance();
+        }
+    }
+
+    void check_transformations(character@[]@ arg0)
+    {
+        int local_1;
+        int local_3;
+        local_1 = arg0.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            arg0[local_3].check_transformations();
+        }
+    }
+
+    bool effect_on_party(int arg0, character@[]@ arg1)
+    {
+        int local_1;
+        int local_3;
+        character@[]@ local_4;
+        local_1 = battlefield.effects.get_length();
+        local_3 = 0;
+        for (; local_3 < local_1; local_3++) {
+            if (battlefield.effects[local_3].type != arg0) {
+                continue;
+            }
+            @local_4 = arg1;
+            if (!battlefield.effects[local_3].effects_party(local_4)) {
+                continue;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    void check_death(character@ arg0, character@ arg1 = @ current)
+    {
+        int local_3;
+        character@ local_9;
+        character@ local_10;
+        if (outcome == 6) {
+            return;
+        }
+        local_3 = 1;
+        if (arg0.has_flag(4)) {
+            local_3 = 0;
+        }
+        if (arg0.stat[0].current < 1.0) {
+            if (local_3 != 0) {
+                @local_9 = arg1;
+                @local_10 = arg0;
+                this.notify_death(local_10, local_9, true);
+            }
+            @local_10 = arg0;
+            this.handle_death(local_10);
+        }
+    }
+
+    void battle_preload()
+    {
+        character@[][]@ local_2;
+        int local_3;
+        int local_4;
+        character@[]@ local_5;
+        int local_7;
+        int local_8;
+        int local_9;
+        string local_10;
+        string local_15;
+        if (silent_mode) {
+            return;
+        }
+        @local_2 = array<character@[]>();
+        local_3 = player_team.get_length();
+        for (local_4 = 0; local_4 < local_3; local_4++) {
+            @local_5 = player_team[local_4].party;
+            local_2.insert_last(local_5);
+        }
+        if (battle_type == 0) {
+            @local_5 = opposing_party;
+            local_2.insert_last(local_5);
+        } else {
+            local_4 = opponent_team.get_length();
+            for (local_7 = 0; local_7 < local_4; local_7++) {
+                @local_5 = opponent_team[local_7].party;
+                local_2.insert_last(local_5);
+            }
+        }
+        local_7 = local_2.get_length();
+        for (local_4 = 0; local_4 < local_7; local_4++) {
+            local_8 = local_2[local_4].get_length();
+            for (local_9 = 0; local_9 < local_8; local_9++) {
+                local_10 = (("sounds/voice/monster/" + local_2[local_4][local_9].internal_name) + "/");
+                local_15 = (local_10 + "intro1.wav");
+                this.add_battle_preload(local_15);
+                local_15 = (local_10 + "hurt1.wav");
+                this.add_battle_preload(local_15);
+                local_15 = (local_10 + "die1.wav");
+                this.add_battle_preload(local_15);
+            }
+        }
+    }
+
+    void upon_battle_start()
+    {
+        character@[][]@ local_1;
+        int local_2;
+        int local_4;
+        character@[]@ local_5;
+        int local_7;
+        int local_8;
+        int local_9;
+        @local_1 = array<character@[]>();
+        local_2 = player_team.get_length();
+        for (local_4 = 0; local_4 < local_2; local_4++) {
+            @local_5 = player_team[local_4].party;
+            local_1.insert_last(local_5);
+        }
+        if (battle_type == 0) {
+            @local_5 = opposing_party;
+            local_1.insert_last(local_5);
+        } else {
+            local_4 = opponent_team.get_length();
+            for (local_7 = 0; local_7 < local_4; local_7++) {
+                @local_5 = opponent_team[local_7].party;
+                local_1.insert_last(local_5);
+            }
+        }
+        local_7 = local_1.get_length();
+        for (local_4 = 0; local_4 < local_7; local_4++) {
+            local_8 = local_1[local_4].get_length();
+            for (local_9 = 0; local_9 < local_8; local_9++) {
+                local_1[local_4][local_9].upon_battle_start();
+            }
+        }
+    }
+
+    void remove_battle_preloads()
+    {
+        int local_2;
+        int local_3;
+        string local_4;
+        if (silent_mode) {
+            return;
+        }
+        local_2 = battle_preloads.get_length();
+        for (local_3 = 0; local_3 < local_2; local_3++) {
+            local_4 = battle_preloads[local_3];
+            remove_preload(local_4);
+        }
+    }
+
+    void add_battle_preload(string arg0)
+    {
+        string local_2;
+        int local_3;
+        local_2 = arg0;
+        local_3 = (preload_add(local_2) ? 1 : 0);
+        if (local_3 != 0) {
+            battle_preloads.insert_last(arg0);
+        }
+    }
+
+    field_effect@[] get_field_effects(character@ arg0, int arg1 = - 1)
+    {
+        field_effect@[]@ local_1;
+        field_effect@[]@ local_3;
+        field_effect@[]@ local_2;
+        int local_4;
+        int local_6;
+        character@ local_8;
+        character@[]@ local_9;
+        field_effect@ local_10;
+        field_effect@[]@ local_11;
+        @local_1 = array<field_effect@>();
+        @local_3 = battlefield.effects;
+        @local_2 = local_3;
+        local_4 = local_2.get_length();
+        local_6 = 0;
+        for (; local_6 < local_4; local_6++) {
+            if ((arg1 > -1) && (local_2[local_6].type != arg1)) {
+                continue;
+            }
+            @local_8 = arg0;
+            @local_9 = this.get_friendly_party(local_8);
+            if (!local_2[local_6].effects_party(local_9)) {
+                continue;
+            }
+            @local_10 = local_2[local_6];
+            local_1.insert_last(local_10);
+        }
+        @local_11 = array<field_effect@>();
+        @local_11 = local_1;
+        return local_11;
+    }
+
+    void check_all_for_death()
+    {
+        int local_1;
+        int local_3;
+        character@ local_4;
+        character@ local_5;
+        local_1 = battler_list.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_4 = battler_list[local_3];
+            @local_5 = null;
+            @local_4 = battler_list[local_3];
+            if (((local_4 !is local_5) && this.is_participating(local_4)) && !battler_list[local_3].is_living()) {
+                @local_5 = battler_list[local_3];
+                this.check_death(local_5, local_4);
+                if (local_1 != battler_list.get_length()) {
+                    local_1 = battler_list.get_length();
+                    local_3--;
+                }
+            }
+        }
+    }
+
+    void battler_hurt(character@ arg0, int arg1)
+    {
+        string local_5;
+        sound@ local_10;
+        string local_9;
+        if (stadium_battle) {
+            if (arg1 >= 50) {
+                local_5 = string("");
+                @local_10 = play_se("stadium_cheer/react50", false, 0.0, int(get_stadium_volume()), local_5, false);
+                return;
+            }
+            if (arg1 >= 20) {
+                local_9 = string("");
+                @local_10 = play_se("stadium_cheer/react20", false, 0.0, int(get_stadium_volume()), local_9, false);
+                return;
+            }
+            if (arg1 >= 10) {
+                local_9 = string("");
+                @local_10 = play_se("stadium_cheer/react10", false, 0.0, int(get_stadium_volume()), local_9, false);
+                return;
+            }
+            if (arg1 >= 5) {
+                local_9 = string("");
+                @local_10 = play_se("stadium_cheer/react5", false, 0.0, int(get_stadium_volume()), local_9, false);
+                return;
+            }
+            if (arg1 >= 1) {
+                local_9 = string("");
+                @local_10 = play_se("stadium_cheer/react1", false, 0.0, int(get_stadium_volume()), local_9, false);
+            }
+        }
+    }
+
+    void battler_killed(character@ arg0)
+    {
+        string local_5;
+        string local_9;
+        sound@ local_10;
+        if (stadium_battle) {
+            local_5 = string("");
+            local_9 = "stadium_cheer/death";
+            @local_10 = play_se(local_9, false, 0.0, int(get_stadium_volume()), local_5, false);
+        }
+    }
+
+    void move_fail(character@ arg0)
+    {
+        string local_10;
+        string local_14;
+        sound@ local_15;
+        if (stadium_battle) {
+            local_10 = string("");
+            local_14 = ("stadium_cheer/fail" + random(1, 2));
+            @local_15 = play_se(local_14, false, 0.0, int(get_stadium_volume()), local_10, false);
+        }
+    }
+
+    void move_miss(character@ arg0)
+    {
+        string local_5;
+        string local_9;
+        sound@ local_10;
+        if (stadium_battle) {
+            local_5 = string("");
+            local_9 = "stadium_cheer/miss";
+            @local_10 = play_se(local_9, false, 0.0, int(get_stadium_volume()), local_5, false);
+        }
+    }
+
+    void move_special_effect(character@ arg0)
+    {
+        string local_5;
+        string local_9;
+        sound@ local_10;
+        if (stadium_battle) {
+            local_5 = string("");
+            local_9 = "stadium_cheer/effect";
+            @local_10 = play_se(local_9, false, 0.0, int(get_stadium_volume()), local_5, false);
+        }
+    }
+
+    void set_equal_creature_numbers(tamer@[]@ arg0, int arg1)
+    {
+        tamer@[]@ local_1;
+        int local_2;
+        int local_4;
+        tamer@ local_6;
+        tamer@[]@ local_7;
+        int local_8;
+        @local_1 = array<tamer@>();
+        local_2 = arg0.get_length();
+        local_4 = 0;
+        for (; local_4 < local_2; local_4++) {
+            if (arg0[local_4].allowed_creatures_on_field > 0) {
+                continue;
+            }
+            arg0[local_4].allowed_creatures_on_field = 1;
+            @local_6 = arg0[local_4];
+            local_1.insert_last(local_6);
+        }
+        local_4 = local_1.get_length();
+        while (true) {
+            @local_7 = arg0;
+            if (get_total_creatures_allowed_on_field(local_7) >= arg1) {
+                break;
+            }
+            for (local_8 = 0; local_8 < local_4; local_8++) {
+                local_1[local_8].allowed_creatures_on_field += 1;
+            }
+        }
+    }
+
+    tamer@[]@ get_associated_team(tamer@ arg0)
+    {
+        if (tamer_in_list(player_team, arg0)) {
+            return player_team;
+        }
+        return opponent_team;
+    }
+
+    void set_partners(tamer@ arg0)
+    {
+        int local_1;
+        int local_3;
+        tamer@ local_5;
+        tamer@[]@ local_4;
+        local_1 = arg0.partners.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_5 = arg0;
+            @local_4 = this.get_associated_team(local_5);
+            @local_5 = arg0.partners[local_3];
+            local_4.insert_last(local_5);
+        }
+    }
+
+    character@[]@ team_send_out_initial(tamer@[]@ arg0)
+    {
+        character@[]@ local_1;
+        int local_2;
+        int local_5;
+        int local_7;
+        tamer@ local_8;
+        character@[]@ local_9;
+        character@[]@ local_6;
+        int local_10;
+        int local_11;
+        character@ local_12;
+        send_out_container[]@ local_13;
+        @local_1 = array<character@>();
+        local_2 = 1;
+        if (arg0.get_length() > 1) {
+            local_2 = 0;
+        }
+        local_5 = arg0.get_length();
+        for (local_7 = 0; local_7 < local_5; local_7++) {
+            @local_8 = arg0[local_7];
+            @local_9 = this.send_out_initial(local_8, (local_2 != 0));
+            @local_6 = local_9;
+            local_10 = local_6.get_length();
+            for (local_11 = 0; local_11 < local_10; local_11++) {
+                @local_12 = local_6[local_11];
+                local_1.insert_last(local_12);
+            }
+        }
+        if (local_2 == 0) {
+            @local_13 = send_out_queue;
+            process_send_out_queue(local_13);
+        }
+        return local_1;
+    }
+
+    void heal_tamer_list(tamer@[]@ arg0)
+    {
+        int local_1;
+        int local_3;
+        character@[]@ local_4;
+        local_1 = arg0.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (arg0[local_3].heal_after_battle) {
+                @local_4 = arg0[local_3].party;
+                heal_all(local_4);
+            }
+        }
+    }
+
+    bool one_on_one_battle()
+    {
+        if (battle_type != 1) {
+            return false;
+        }
+        if ((player_team.get_length() > 1) || (opponent_team.get_length() > 1)) {
+            return false;
+        }
+        if ((player_team[0].allowed_creatures_on_field != 1) || (opponent_team[0].allowed_creatures_on_field != 1)) {
+            return false;
+        }
+        return true;
+    }
+
+    bool same_group(character@ arg0, character@ arg1)
+    {
+        if (this.get_associated_team(arg0.owner_tamer) == this.get_associated_team(arg1.owner_tamer)) {
+            return true;
+        }
+        return false;
+    }
+
+    void handle_initial_send_out()
+    {
+        character@[]@ local_1;
+        tamer@[]@ local_4;
+        character@[]@ local_5;
+        character@[]@ local_2;
+        character@[]@ local_6;
+        string local_10;
+        character@ local_12;
+        int local_13;
+        int local_14;
+        @local_1 = array<character@>();
+        if (you_send_first) {
+            @local_4 = player_team;
+            @local_5 = this.team_send_out_initial(local_4);
+            @local_2 = local_5;
+            @local_5 = local_2;
+            @local_6 = local_1;
+            add_characters_to_list(local_6, local_5);
+        }
+        if (battle_type == 1) {
+            @local_4 = opponent_team;
+            @local_5 = this.team_send_out_initial(local_4);
+            @local_2 = local_5;
+        } else {
+            @local_6 = opposing_party;
+            @local_2 = local_6;
+        }
+        @local_5 = local_2;
+        @local_6 = local_1;
+        add_characters_to_list(local_6, local_5);
+        if (!opposing_party.is_empty()) {
+            if (player.controlled) {
+                local_10 = string("");
+                @local_5 = opposing_party;
+                @local_12 = select_party_member(local_5, false, local_10, 1, false);
+            }
+        }
+        if (!you_send_first) {
+            @local_4 = player_team;
+            @local_6 = this.team_send_out_initial(local_4);
+            @local_2 = local_6;
+            @local_5 = local_2;
+            @local_6 = local_1;
+            add_characters_to_list(local_6, local_5);
+        }
+        local_13 = local_1.get_length();
+        for (local_14 = 0; local_14 < local_13; local_14++) {
+            @local_12 = local_1[local_14];
+            this.handle_callbacks(0, local_12, null);
+            @local_12 = local_1[local_14];
+            this.handle_callbacks(1, local_12, null);
+        }
+    }
+
+    bool can_exit_field(character@ arg0, string&out arg1 = void)
+    {
+        string __nvgt_out_1_6;
+        bool __nvgt_ret_6;
+        int local_4;
+        int local_5;
+        character@ local_6;
+        character@ local_7;
+        string __nvgt_out_1_87;
+        bool __nvgt_ret_87;
+        __nvgt_ret_6 = arg0.can_exit(__nvgt_out_1_6);
+        arg1 = __nvgt_out_1_6;
+        if (!__nvgt_ret_6) {
+            return false;
+        }
+        local_4 = battler_list.get_length();
+        local_5 = 0;
+        for (; local_5 < local_4; local_5++) {
+            @local_6 = battler_list[local_5];
+            @local_7 = arg0;
+            if (this.same_group(local_7, local_6)) {
+                continue;
+            }
+            __nvgt_ret_87 = battler_list[local_5].prevent_foes_from_escaping(__nvgt_out_1_87);
+            arg1 = __nvgt_out_1_87;
+            if (!__nvgt_ret_87) {
+                continue;
+            }
+            return false;
+        }
+        return true;
+    }
+
+    void speak_trap_message(string arg0)
+    {
+        string local_4;
+        local_4 = arg0;
+        speak(local_4, true, true, false);
+    }
+
+    bool run_away(character@ arg0, bool arg1 = false, character@[]@&out arg2 = void, character@[]@&out arg3 = void)
+    {
+        int local_1;
+        character@ local_3;
+        character@[]@ local_4;
+        character@[]@ local_5;
+        int local_6;
+        character@[]@ local_7;
+        character@[]@ local_8;
+        character@[]@ local_9;
+        flag@ local_15;
+        local_1 = 0;
+        @local_3 = arg0;
+        @local_4 = this.get_friendly_party(local_3);
+        @local_5 = player_party;
+        if (local_4 is local_5) {
+            @local_4 = player_party;
+            @arg2 = local_4;
+            @local_5 = opposing_party;
+            @arg3 = local_5;
+        } else {
+            @local_4 = opposing_party;
+            @arg2 = local_4;
+            @local_5 = player_party;
+            @arg3 = local_5;
+        }
+        if (arg1) {
+            local_6 = 1;
+        } else {
+            @local_7 = array<character@>();
+            @local_7 = arg3;
+            @local_8 = array<character@>();
+            @local_8 = arg2;
+            @local_3 = arg0;
+            local_6 = (flee_success(local_3, local_8, local_7) ? 1 : 0);
+        }
+        if (local_6 != 0) {
+            local_1 = 1;
+            @local_9 = arg2;
+            @local_5 = player_party;
+            if (local_9 is local_5) {
+                outcome = 3;
+            } else {
+                @local_4 = opposing_party;
+                if (get_alive_characters(local_4) <= 1) {
+                    outcome = 4;
+                } else {
+                    arg0.stat[0].current = 0.0;
+                    @local_15 = arg0.give_flag(4, 0, 0);
+                }
+            }
+        }
+        return local_1 != 0;
+    }
+
+    void set_tamer_victory_music()
+    {
+        victory_bgm = "tamer_battle_victory";
+    }
+
+    void set_big_victory_music()
+    {
+        victory_bgm = "boss_victory";
+    }
+
+    void set_feral_victory_music()
+    {
+        victory_bgm = "battle_victory";
+    }
+
+    void get_tamer_experience_and_gold()
+    {
+        int local_1;
+        local_1 = battle_type;
+        if ((local_1 == 1) && ((battle_experience > 0.0) || (battle_gold > 0.0))) {
+            this.get_experience_and_gold();
+        }
+    }
+
+    void set_used_item(collect@ arg0)
+    {
+        item@ local_1;
+        @local_1 = cast<item@>(arg0);
+        if (local_1.act_in_turn) {
+            @move.used_item = local_1;
+        }
+        move.action = 6;
+    }
+
+    void ai_act(character@ arg0)
+    {
+        character@ local_2;
+        character@[]@ local_1;
+        int local_4;
+        tamer@ local_6;
+        tamer@ local_7;
+        turn@ local_8;
+        character@[]@ local_3;
+        character@[]@ local_9;
+        @local_2 = arg0;
+        @local_1 = this.get_opposing_party(local_2);
+        local_4 = 0;
+        @local_6 = arg0.owner_tamer;
+        @local_7 = null;
+        if (local_6 !is local_7) {
+            @local_8 = @move;
+            local_4 = (arg0.owner_tamer.act(local_8) ? 1 : 0);
+        }
+        if (local_4 == 0) {
+            @local_3 = local_1;
+            @local_9 = arg0.owner_party;
+            @local_8 = @move;
+            arg0.act(local_8, local_9, local_3);
+            @local_2 = arg0;
+            if ((move.action == 7) && (get_remaining_usage_points(local_2) <= 0)) {
+                @local_8 = @move;
+                set_final_endeavor(local_8);
+            }
+        }
+    }
+
+    double get_experience_boost(character@ arg0, exp_holder@ arg1)
+    {
+        exp_holder@ local_1;
+        exp_holder@ local_2;
+        character@ local_4;
+        character@ local_5;
+        tamer@ local_9;
+        tamer@ local_10;
+        double local_12;
+        int local_13;
+        int local_14;
+        int local_15;
+        @local_1 = arg1;
+        @local_2 = null;
+        @local_4 = arg1.killed;
+        @local_5 = null;
+        if ((local_1 is local_2) || (local_4 is local_5)) {
+            return 1.0;
+        }
+        @local_9 = arg1.killed.owner_tamer;
+        @local_10 = null;
+        if ((local_9 !is local_10) && arg1.killed.owner_tamer.ignore_exp_level_cut()) {
+            return 1.0;
+        }
+        local_12 = 1.0;
+        local_13 = arg0.level;
+        local_14 = arg1.killed.level;
+        local_15 = get_delta(local_13, local_14);
+        if (local_15 >= 5) {
+            local_12 *= 1.2;
+        }
+        if (local_15 >= 7) {
+            local_12 *= 1.25;
+        }
+        if (local_15 >= 10) {
+            local_12 *= 1.5;
+        }
+        if (local_15 >= 12) {
+            local_12 *= 1.5;
+        }
+        if (local_15 >= 15) {
+            local_12 *= 1.5;
+        }
+        if (local_15 >= 20) {
+            local_12 *= 1.7500000000000002;
+        }
+        if (local_15 >= 25) {
+            local_12 *= 2.25;
+        }
+        if (local_13 > local_14) {
+            if (battle_type == 0) {
+                local_12 /= 1.5;
+            }
+            if (local_12 < 1.0) {
+                local_12 = 1.0;
+            }
+            local_12 = (1.0 / local_12);
+        } else {
+            local_12 /= 2.0;
+            if (local_12 < 1.0) {
+                local_12 = 1.0;
+            }
+        }
+        return local_12;
+    }
+
+    bool is_one_on_one()
+    {
+        if ((opponent_team.get_length() > 1) || (player_team.get_length() > 1)) {
+            return false;
+        }
+        if (player_party.get_length() > 1) {
+            return false;
+        }
+        if (opposing_party.get_length() > 1) {
+            return false;
+        }
+        return true;
+    }
+
+    bool allow_mid_switching(character@ arg0, tamer@ arg1)
+    {
+        foreign_battle@ local_1;
+        foreign_battle@ local_2;
+        battle_recorder@ local_4;
+        battle_recorder@ local_5;
+        character@ local_7;
+        character@ local_8;
+        tamer@ local_10;
+        tamer@[]@ local_11;
+        tamer@[]@ local_12;
+        character@[]@ local_13;
+        @local_1 = online_battle;
+        @local_2 = null;
+        if (local_1 !is local_2) {
+            return false;
+        }
+        @local_4 = recorder;
+        @local_5 = null;
+        if ((local_4 !is local_5) && recorder.playing) {
+            return false;
+        }
+        @local_7 = arg0;
+        @local_8 = null;
+        @local_10 = arg1;
+        @local_11 = this.get_associated_team(local_10);
+        @local_12 = opponent_team;
+        @local_13 = player.party;
+        if ((((((local_7 !is local_8) && allow_switch_after_kill) && (battle_type == 1)) && (local_11 is local_12)) && this.is_one_on_one()) && !all_inactive_are_dead(local_13)) {
+            return true;
+        }
+        return false;
+    }
+
+    bool is_online_battle()
+    {
+        if (online_battle !is null) {
+            return true;
+        }
+        return false;
+    }
+
+    bool is_recorded_battle()
+    {
+        if ((recorder !is null) && recorder.playing) {
+            return true;
+        }
+        return false;
+    }
+
+    character@[]@ get_battlers_not_in_group(character@ arg0)
+    {
+        int local_1;
+        character@[]@ local_3;
+        int local_4;
+        character@ local_5;
+        character@ local_6;
+        local_1 = battler_list.get_length();
+        @local_3 = array<character@>();
+        local_4 = 0;
+        for (; local_4 < local_1; local_4++) {
+            @local_5 = arg0;
+            @local_6 = battler_list[local_4];
+            if (this.same_group(local_6, local_5)) {
+                continue;
+            }
+            @local_5 = battler_list[local_4];
+            local_3.insert_last(local_5);
+        }
+        return local_3;
+    }
+
+    void add_round_count()
+    {
+        round_count += 1;
+    }
+
+    void debug_message(string arg0)
+    {
+        string local_4;
+        if (!debug_battle) {
+            return;
+        }
+        local_4 = (arg0 + "\r\n");
+        debug_log += local_4;
+    }
+
+    void output_debug_messages()
+    {
+        file@ local_1;
+        @local_1 = file();
+        local_1.open("wireless_battle.txt", "wb");
+        local_1.write((((player.name + "\r\n") + debug_log) + random_get_state()));
+        local_1.close();
+    }
+
+    bool should_play_attack_animations()
+    {
+        if (this.is_online_battle()) {
+            return true;
+        }
+        if (this.is_recorded_battle()) {
+            return true;
+        }
+        if (display_attack_animations) {
+            return true;
+        }
+        return false;
+    }
+
+    void run_party_maintenance_on_all()
+    {
+        int local_1;
+        int local_3;
+        character@[]@ local_4;
+        int local_5;
+        local_1 = player_team.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_4 = player_team[local_3].party;
+            this.run_party_maintenance(local_4);
+        }
+        local_3 = opponent_team.get_length();
+        for (local_5 = 0; local_5 < local_3; local_5++) {
+            @local_4 = opponent_team[local_5].party;
+            this.run_party_maintenance(local_4);
+        }
+    }
+
+    tamer@[]@ get_losing_team()
+    {
+        int local_1;
+        int local_3;
+        tamer@ local_4;
+        tamer@[]@ local_5;
+        local_1 = player_team.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_4 = player_team[local_3];
+            if (this.has_alive_manamon(local_4)) {
+                @local_5 = opponent_team;
+                return local_5;
+            }
+        }
+        @local_5 = player_team;
+        return local_5;
+    }
+
+    bool has_alive_manamon(tamer@ arg0)
+    {
+        character@[]@ local_1;
+        character@[]@ local_4;
+        @local_1 = arg0.party;
+        @local_4 = local_1;
+        if (get_first_alive(local_4, 1) < 0) {
+            return false;
+        }
+        return true;
+    }
+
+    string get_tamer_challenge_text(tamer@[]@ arg0, string&out arg1 = void)
+    {
+        tamer@[]@ local_3;
+        string local_4;
+        arg1 = "has";
+        if (arg0.get_length() != 1) {
+            arg1 = "have";
+        }
+        @local_3 = array<tamer@>();
+        @local_3 = arg0;
+        local_4 = combine_tamer_names(local_3);
+        return local_4;
+    }
+
+}

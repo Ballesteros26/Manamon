@@ -1,0 +1,76 @@
+// includes/classes/tamer_class.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class tamer_class {
+    int id;
+    string internal_name;
+    string name;
+    int intellect;
+    int left_sight;
+    int right_sight;
+    int behind_sight;
+    int front_sight;
+    string bgm;
+    string male_bgm;
+    string female_bgm;
+    int[] default_items;
+    int gold_bonus;
+
+    tamer_class() {
+        internal_name = string();
+        name = string();
+        bgm = string();
+        male_bgm = string();
+        female_bgm = string();
+        this.reset();
+    }
+
+    void reset()
+    {
+        id = 0;
+        name = "";
+        intellect = 0;
+        bgm = "";
+        male_bgm = "";
+        female_bgm = "";
+        left_sight = 1;
+        right_sight = 1;
+        behind_sight = 1;
+        front_sight = 1;
+        default_items.resize(0);
+        gold_bonus = 0;
+    }
+
+    void set_name(string arg0)
+    {
+        name = arg0;
+        internal_name = create_internal_name(arg0);
+    }
+
+    void set_sight(int arg0, int arg1, int arg2, int arg3)
+    {
+        left_sight = arg0;
+        right_sight = arg1;
+        behind_sight = arg2;
+        front_sight = arg3;
+        if (right_sight < 0) {
+            right_sight = left_sight;
+        }
+        if (front_sight < 0) {
+            front_sight = behind_sight;
+        }
+    }
+
+    void add_default_item(int arg0)
+    {
+        default_items.insert_last(arg0);
+    }
+
+    int get_gold_bonus()
+    {
+        return gold_bonus;
+    }
+
+}

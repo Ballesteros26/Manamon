@@ -1,0 +1,33 @@
+// includes/classes/minature_body.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class minature_body : ability {
+
+    minature_body() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        ability::reset();
+        this.type = 23;
+        this.runs = 0;
+        local_3 = "Minature Body";
+        this.set_name(local_3);
+        this.description = "When the Manamon appears on the field, its evasiveness is increased by a stage.";
+    }
+
+    void act(character@[]@ arg0, character@[]@ arg1, character@ arg2 = null)
+    {
+        string local_3;
+        character@ local_4;
+        local_3 = string("");
+        @local_4 = this.owner;
+        this.change_stat(8, 1, local_4, local_3, false);
+    }
+
+}

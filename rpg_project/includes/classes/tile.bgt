@@ -1,0 +1,46 @@
+// includes/classes/tile.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class tile {
+    tile_helper@ helper;
+    int id;
+    string name;
+
+    tile() {
+        name = string();
+    }
+
+    int get_step_count()
+    {
+        return helper.versions;
+    }
+
+    int get_id()
+    {
+        return helper.id;
+    }
+
+    bool opEquals(int arg0)
+    {
+        if (id == arg0) {
+            return true;
+        }
+        return false;
+    }
+
+    bool get_default_encounter_tile()
+    {
+        return helper.default_encounter_tile;
+    }
+
+    bool opEquals(string arg0)
+    {
+        if (name == arg0) {
+            return true;
+        }
+        return false;
+    }
+
+}

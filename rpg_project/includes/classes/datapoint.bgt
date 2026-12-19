@@ -1,0 +1,68 @@
+// includes/classes/datapoint.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class datapoint {
+    bool set;
+    int x;
+    int y;
+    string internal_name;
+
+    datapoint() {
+        internal_name = string();
+        this.reset();
+    }
+
+    void reset()
+    {
+        set = false;
+        x = 0;
+        y = 0;
+        internal_name = "";
+    }
+
+    bool same_datapoint(datapoint@ arg0)
+    {
+        if (((arg0.x == x) && (arg0.y == y)) && (arg0.internal_name == internal_name)) {
+            return true;
+        }
+        return false;
+    }
+
+    void serialize(dictionary@ arg0, string arg1)
+    {
+        string local_2;
+        local_2 = (arg1 + "x");
+        arg0.set(local_2, int64(x));
+        local_2 = (arg1 + "y");
+        arg0.set(local_2, int64(y));
+        local_2 = (arg1 + "internal_name");
+        arg0.set(local_2, internal_name);
+        local_2 = (arg1 + "set");
+        arg0.set(local_2, set);
+    }
+
+    void deserialize(dictionary@ arg0, string arg1)
+    {
+        string local_2;
+        int64 __nvgt_out_4_21;
+        int64 __nvgt_out_4_52;
+        string local_7;
+        bool __nvgt_ret_88;
+        bool __nvgt_out_5_127;
+        local_2 = (arg1 + "x");
+        arg0.get(local_2, __nvgt_out_4_21);
+        x = int(__nvgt_out_4_21);
+        local_2 = (arg1 + "y");
+        arg0.get(local_2, __nvgt_out_4_52);
+        y = int(__nvgt_out_4_52);
+        local_2 = (arg1 + "internal_name");
+        __nvgt_ret_88 = arg0.get(local_2, local_7);
+        internal_name = local_7;
+        local_2 = (arg1 + "set");
+        arg0.get(local_2, __nvgt_out_5_127);
+        set = __nvgt_out_5_127;
+    }
+
+}

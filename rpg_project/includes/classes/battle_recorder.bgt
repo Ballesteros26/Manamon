@@ -1,0 +1,236 @@
+// includes/classes/battle_recorder.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class battle_recorder {
+    battle_recorder_pov@[] views;
+    string random_seed;
+    int battle_background;
+    int allowed_creatures;
+    dictionary@ move_store;
+    string move_prepend;
+    bool playing;
+    uint recorded_with_version;
+
+    battle_recorder() {
+        random_seed = string();
+        move_prepend = string();
+        playing = false;
+    }
+
+    void set_move_source(dictionary@ arg0, string arg1)
+    {
+        @move_store = arg0;
+        move_prepend = arg1;
+    }
+
+    void give_tamer(tamer@ arg0, int arg1)
+    {
+        battle_recorder_pov@ local_1;
+        battle_recorder_pov@ local_4;
+        @local_1 = battle_recorder_pov();
+        local_1.side = arg1;
+        @local_1.the_tamer = arg0;
+        if (views.is_empty()) {
+            views.insert_last(local_1);
+            return;
+        }
+        if (views[0].side == 1) {
+            @local_4 = local_1;
+            views.insert_at(0, local_4);
+            return;
+        }
+        @local_4 = local_1;
+        views.insert_last(local_4);
+    }
+
+    void give_battle_setup_values(string arg0, int arg1, int arg2)
+    {
+        random_seed = arg0;
+        battle_background = arg1;
+        allowed_creatures = arg2;
+    }
+
+    void add_replacement(int arg0, int arg1)
+    {
+        views[arg0].replacements.insert_last(arg1);
+    }
+
+    void add_move(int arg0, turn arg1)
+    {
+        views[arg0].moves.insert_last(arg1);
+    }
+
+    void serialize(dictionary@ arg0, string arg1)
+    {
+        int local_1;
+        int local_7;
+        string local_8;
+        dictionary@ local_9;
+        local_1 = views.get_length();
+        arg0.set((arg1 + "views_length"), int64(local_1));
+        for (local_7 = 0; local_7 < local_1; local_7++) {
+            local_8 = ((arg1 + "views_") + local_7);
+            @local_9 = arg0;
+            views[local_7].serialize(local_9, local_8);
+        }
+        arg0.set((arg1 + "random_seed"), random_seed);
+        arg0.set((arg1 + "battle_background"), int64(battle_background));
+        arg0.set((arg1 + "allowed_creatures"), int64(allowed_creatures));
+        arg0.set((arg1 + "version"), 10);
+    }
+
+    void deserialize(dictionary@ arg0, string arg1)
+    {
+        int local_1;
+        int64 __nvgt_out_6_30;
+        bool __nvgt_ret_30;
+        int local_8;
+        battle_recorder_pov@ local_9;
+        battle_recorder_pov@ local_10;
+        string local_11;
+        dictionary@ local_12;
+        string __nvgt_out_13_161;
+        bool __nvgt_ret_161;
+        int64 __nvgt_out_6_198;
+        int64 __nvgt_out_6_229;
+        int64 __nvgt_out_6_288;
+        __nvgt_ret_30 = arg0.get((arg1 + "views_length"), __nvgt_out_6_30);
+        local_1 = int(__nvgt_out_6_30);
+        views.resize(int(__nvgt_out_6_30));
+        for (local_8 = 0; local_8 < local_1; local_8++) {
+            @local_9 = battle_recorder_pov();
+            @local_10 = local_9;
+            @views[local_8] = local_10;
+            local_11 = ((arg1 + "views_") + local_8);
+            @local_12 = arg0;
+            views[local_8].deserialize(local_12, local_11);
+        }
+        __nvgt_ret_161 = arg0.get((arg1 + "random_seed"), __nvgt_out_13_161);
+        random_seed = __nvgt_out_13_161;
+        arg0.get((arg1 + "battle_background"), __nvgt_out_6_198);
+        battle_background = int(__nvgt_out_6_198);
+        arg0.get((arg1 + "allowed_creatures"), __nvgt_out_6_229);
+        allowed_creatures = int(__nvgt_out_6_229);
+        if (arg0.exists((arg1 + "version"))) {
+            arg0.get((arg1 + "version"), __nvgt_out_6_288);
+            recorded_with_version = int(__nvgt_out_6_288);
+            return;
+        }
+        recorded_with_version = 0;
+    }
+
+    void play()
+    {
+        string local_5;
+        character@[]@ local_6;
+        int local_7;
+        int local_8;
+        character@ local_10;
+        character@[]@ local_11;
+        tamer@ local_12;
+        tamer@ local_13;
+        battle@ local_14;
+        int local_16;
+        if (this.recording_is_too_old()) {
+            local_5 = "Sorry, but this recording is from an incompatible previous version of Manamon.";
+            speak(local_5, true, true, true);
+            return;
+        }
+        playing = true;
+        @local_6 = array<character@>();
+        local_7 = your_party.get_length();
+        for (local_8 = 0; local_8 < local_7; local_8++) {
+            @local_10 = your_party[local_8];
+            local_6.insert_last(local_10);
+        }
+        your_party.resize(0);
+        @local_11 = views[0].the_tamer.party;
+        your_party = local_11;
+        @local_11 = your_party;
+        @views[0].the_tamer.party = local_11;
+        @local_12 = player;
+        @local_13 = views[0].the_tamer;
+        @player = local_13;
+        player.controlled = false;
+        views[1].the_tamer.controlled = false;
+        for (local_8 = 0; local_8 <= 1; local_8++) {
+            @local_11 = views[local_8].the_tamer.party;
+            heal_all(local_11);
+        }
+        @local_13 = views[1].the_tamer;
+        @local_14 = battle_tamer(local_13, 1, false);
+        if (battle_background == 1) {
+            local_14.bgs = "stadium";
+            local_14.stadium_battle = true;
+            local_14.bgm = "boss";
+            local_14.set_tamer_victory_music();
+        }
+        views[1].the_tamer.allowed_creatures_on_field = allowed_creatures;
+        views[0].the_tamer.allowed_creatures_on_field = allowed_creatures;
+        local_14.allow_loss = true;
+        random_set_state(random_seed);
+        local_14.start();
+        @player = local_12;
+        your_party.resize(0);
+        local_8 = views.get_length();
+        for (local_16 = 0; local_16 < local_8; local_16++) {
+            views[local_16].reset();
+        }
+        your_party = local_6;
+    }
+
+    turn@ handle_move(character@ arg0)
+    {
+        int local_2;
+        int local_4;
+        tamer@ local_5;
+        tamer@ local_6;
+        int local_1;
+        character@ local_10;
+        string local_11;
+        dictionary@ local_12;
+        turn@ local_14;
+        local_2 = views.get_length();
+        for (local_4 = 0; local_4 < local_2; local_4++) {
+            @local_5 = arg0.owner_tamer;
+            @local_6 = views[local_4].the_tamer;
+            if (local_5 is local_6) {
+                local_1 = local_4;
+            }
+        }
+        @local_10 = arg0;
+        local_11 = ((move_prepend + "views_") + local_1);
+        @local_12 = move_store;
+        @local_14 = views[local_1].get_next_move(local_12, local_11, local_10);
+        return local_14;
+    }
+
+    int get_next_manamon(tamer@ arg0)
+    {
+        int local_2;
+        int local_4;
+        tamer@ local_5;
+        tamer@ local_6;
+        int local_1;
+        local_2 = views.get_length();
+        for (local_4 = 0; local_4 < local_2; local_4++) {
+            @local_5 = arg0;
+            @local_6 = views[local_4].the_tamer;
+            if (local_5 is local_6) {
+                local_1 = local_4;
+            }
+        }
+        return views[local_1].get_replacement();
+    }
+
+    bool recording_is_too_old()
+    {
+        if (recorded_with_version <= 9) {
+            return true;
+        }
+        return false;
+    }
+
+}

@@ -1,0 +1,115 @@
+// includes/classes/unknown_gift_item.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class unknown_gift_item {
+    character@ creature;
+    int gold;
+    int item_id;
+    int item_quantity;
+    int equipment_id;
+
+    unknown_gift_item() {
+        this.reset();
+    }
+
+    void reset()
+    {
+        @creature = null;
+        gold = 0;
+        item_id = -1;
+        equipment_id = -1;
+    }
+
+    void serialize(dictionary@ arg0, string arg1)
+    {
+        character@ local_1;
+        character@ local_2;
+        string local_6;
+        dictionary@ local_7;
+        @local_1 = creature;
+        @local_2 = null;
+        if (local_1 !is local_2) {
+            local_6 = (arg1 + "creature");
+            @local_7 = arg0;
+            creature.serialize(local_7, local_6);
+        } else {
+            arg0.set((arg1 + "nullcreature"), 0);
+        }
+        arg0.set((arg1 + "gold"), int64(gold));
+        arg0.set((arg1 + "item_id"), int64(item_id));
+        arg0.set((arg1 + "item_quantity"), int64(item_quantity));
+        arg0.set((arg1 + "equipment_id"), int64(equipment_id));
+    }
+
+    void deserialize(dictionary@ arg0, string arg1)
+    {
+        int64 __nvgt_out_7_56;
+        character@ local_8;
+        string local_9;
+        dictionary@ local_10;
+        int64 __nvgt_out_7_142;
+        int64 __nvgt_out_7_173;
+        int64 __nvgt_out_7_204;
+        int64 __nvgt_out_7_235;
+        if (!arg0.exists((arg1 + "nullcreature"))) {
+            arg0.get((arg1 + "creaturetype"), __nvgt_out_7_56);
+            @local_8 = create_manamon(int(__nvgt_out_7_56));
+            @creature = local_8;
+            local_9 = (arg1 + "creature");
+            @local_10 = arg0;
+            creature.deserialize(local_10, local_9);
+        }
+        arg0.get((arg1 + "gold"), __nvgt_out_7_142);
+        gold = int(__nvgt_out_7_142);
+        arg0.get((arg1 + "item_id"), __nvgt_out_7_173);
+        item_id = int(__nvgt_out_7_173);
+        arg0.get((arg1 + "item_quantity"), __nvgt_out_7_204);
+        item_quantity = int(__nvgt_out_7_204);
+        arg0.get((arg1 + "equipment_id"), __nvgt_out_7_235);
+        equipment_id = int(__nvgt_out_7_235);
+    }
+
+    void give()
+    {
+        character@ local_1;
+        character@ local_2;
+        internal_stat@[]@ local_5;
+        internal_stat@[]@ local_4;
+        int local_6;
+        string local_14;
+        item@ local_16;
+        string local_13;
+        equipment@ local_19;
+        @local_1 = creature;
+        @local_2 = null;
+        if (local_1 !is local_2) {
+            @local_5 = creature.stat;
+            @local_4 = local_5;
+            for (local_6 = 0; local_6 < 7; local_6++) {
+                if (local_4[local_6].variation < 0.0) {
+                    local_4[local_6].set_variation();
+                }
+            }
+            creature.upgrade_base_stats();
+            creature.set_deviant(false);
+            @local_1 = creature;
+            obtain_creature(local_1, false, creature.capture_text, "%playername% received %manamonname%", false);
+        }
+        if (item_id > -1) {
+            local_14 = string("");
+            @local_16 = generate_item(item_id, item_quantity);
+            get_item(local_16, local_14, true, true);
+        }
+        if (equipment_id > -1) {
+            local_13 = string("");
+            @local_19 = create_equipment(equipment_id);
+            get_item(local_19, local_13, true, true);
+        }
+        if (gold > 0) {
+            get_gold(gold, "Obtained %goldamount% gold");
+        }
+    }
+
+}

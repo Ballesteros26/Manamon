@@ -1,0 +1,27 @@
+Changes in Manamon
+
+V1.1
+Various small bug fixes, including an important issue which kept some equipment from having the desired effect, mostly late game equipment with more complex effects.
+Improved performance all around a little bit, including a theoretical performance decrease over time.
+Regretably, battle recordings created before this update will no longer work.
+
+V1.0.9
+This is a patch that fixes several small bugs.
+
+V1.0.8
+Updated some moves, such as Charge Tackle now being slightly more powerful, much more accurate, and slightly more likely to improve the user's strength.
+Meteor Rush is now a special attack.
+The game will no longer tell you the experience to reach level 101 when at level 100, since levels past 100 are not possible.
+
+V1.0.7
+More bug fixes to improve your gameplay experience.
+Unfortunately battle recordings from V1.0.6 and before are not backward compatible, but breaking these are often necessary to fix issues in the game code.
+This will hopefully be the last time recordings are broken.
+Added a dialog which warns about equipment and/or held item loss when offering a Manamon in an offline trade.
+This will not display during online trades.
+
+V 1.0.6
+Fixed a bug introduced in V1.0.5 which caused a few problems.
+
+V1.0.5
+This version fixes some bugs and makes some slight changes in order to improve your gameplay experience.

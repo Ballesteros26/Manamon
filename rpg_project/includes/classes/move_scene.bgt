@@ -1,0 +1,143 @@
+// includes/classes/move_scene.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class move_scene {
+    int start_x;
+    int start_y;
+    int end_x;
+    int end_y;
+    float pan_step;
+    float volume_step;
+    int base_speed;
+    int speed;
+    int deviation;
+    pathfinder@ finder;
+    vector[]@ path;
+    timer step_limit;
+    int current_path_index;
+
+    move_scene() {
+        this.reset();
+    }
+
+    move_scene(int arg0, int arg1, int arg2, int arg3, int arg4 = 250, int arg5 = 0) {
+        this.reset();
+        this.set_path(arg0, arg1, arg2, arg3, arg4, arg5);
+    }
+
+    void reset()
+    {
+        pathfinder@ local_2;
+        start_x = 0;
+        start_y = 0;
+        end_x = 0;
+        end_y = 0;
+        pan_step = -2.0;
+        volume_step = -2.0;
+        base_speed = 100;
+        deviation = 0;
+        @local_2 = locator;
+        @finder = local_2;
+    }
+
+    void set_sound_values(float arg0 = - 2, float arg1 = - 2)
+    {
+        if (arg0 > 0.0) {
+            pan_step = arg0;
+        }
+        if (arg1 > 0.0) {
+            volume_step = arg1;
+        }
+    }
+
+    void set_path(int arg0, int arg1, int arg2, int arg3, int arg4 = - 1, int arg5 = - 1)
+    {
+        start_x = arg0;
+        start_y = arg1;
+        end_x = arg2;
+        end_y = arg3;
+        if (arg4 > -1) {
+            base_speed = arg4;
+        }
+        if (arg5 >= 0) {
+            deviation = arg5;
+        }
+    }
+
+    void setup_run()
+    {
+        vector[]@ local_1;
+        double local_4;
+        @local_1 = this.find_path();
+        @path = local_1;
+        current_path_index = 0;
+        this.set_next_speed();
+        local_4 = double(speed);
+        step_limit.force(local_4);
+    }
+
+    void run()
+    {
+        this.setup_run();
+        while (true) {
+            if (this.poll()) {
+                break;
+            }
+            waiting(true, true);
+        }
+    }
+
+    void start()
+    {
+        this.setup_run();
+    }
+
+    bool poll()
+    {
+        int local_7;
+        int local_8;
+        if (path.is_empty()) {
+            return true;
+        }
+        if (step_limit.get_elapsed() <= double(speed)) {
+            return false;
+        }
+        local_7 = pool.pan_step;
+        local_8 = pool.volume_step;
+        pool.pan_step = pan_step;
+        pool.volume_step = volume_step;
+        play_footstep(int(path[current_path_index].x), int(path[current_path_index].y), false);
+        pool.pan_step = local_7;
+        pool.volume_step = local_8;
+        current_path_index += 1;
+        this.set_next_speed();
+        step_limit.restart();
+        if (current_path_index >= path.get_length()) {
+            path.resize(0);
+            return true;
+        }
+        return false;
+    }
+
+    vector[] find_path()
+    {
+        string local_2;
+        vector[]@ local_7;
+        local_2 = string("");
+        @local_7 = finder.find(start_x, start_y, end_x, end_y, local_2);
+        return local_7;
+    }
+
+    void create_path_map()
+    {
+        finder.create_map(current_map.world.get_length(), current_map.world[0].get_length());
+    }
+
+    void set_next_speed()
+    {
+        speed = random((base_speed - deviation), (base_speed + deviation));
+    }
+
+}

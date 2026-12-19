@@ -1,0 +1,33 @@
+// includes/classes/tunnel.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class tunnel : skill {
+
+    tunnel() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_5;
+        skill::reset();
+        this.effect = 0;
+        this.effect_points = 90;
+        this.set_max_up(15);
+        this.set_type(157);
+        this.accuracy = 100;
+        this.add_element(15);
+        this.give_charging_text("%name% tunneled under ground.");
+        this.set_description("The user tunnels beneath the ground, likely evading the user's next move. In a tornado of dirt and rocks, the user returns to the surface beneath the opponent.");
+        this.chargeup_turns = 1;
+        this.set_chargeup_flag(8, -1);
+        local_3 = string("");
+        local_5 = "Tunnel";
+        this.set_name(local_5, local_3);
+    }
+
+}

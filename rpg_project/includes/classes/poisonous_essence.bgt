@@ -1,0 +1,41 @@
+// includes/classes/poisonous_essence.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class poisonous_essence : ability {
+
+    poisonous_essence() {
+        super();
+    }
+
+    void reset()
+    {
+        string local_7;
+        ability::reset();
+        this.type = 5;
+        this.runs = 5;
+        this.add_status(0, 5, false, -1, -1);
+        local_7 = "Poisonous Essence";
+        this.set_name(local_7);
+        this.description = "Every physical attack the Manamon uses has a five percent chance to poison the foe.";
+    }
+
+    void act(character@[]@ arg0, character@[]@ arg1, character@ arg2 = null)
+    {
+        skill@ local_1;
+        skill@ local_2;
+        character@ local_4;
+        @local_1 = this.info.move.the_skill;
+        @local_2 = null;
+        if (local_1 is local_2) {
+            return;
+        }
+        if (local_1.special_attack) {
+            return;
+        }
+        @local_4 = this.info.target;
+        this.inflict_statuses(local_4);
+    }
+
+}

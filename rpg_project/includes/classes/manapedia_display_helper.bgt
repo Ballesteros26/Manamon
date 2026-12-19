@@ -1,0 +1,76 @@
+// includes/classes/manapedia_display_helper.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class manapedia_display_helper {
+    int creature_type;
+    string item_text;
+    string item_name;
+    bool disabled;
+    manapedia_sort_object@ sort_object;
+    character@ creature;
+
+    manapedia_display_helper() {
+        item_text = string();
+        item_name = string();
+    }
+
+    int opCmp(manapedia_display_helper@ arg0)
+    {
+        double local_8;
+        manamon_entry@ local_5;
+        manamon_entry@ local_6;
+        if (sort_object.sort_type <= 2) {
+            if (sort_object.sort_type >= 0) {
+                switch (sort_object.sort_type) {
+                    case 0:
+                        if (creature.name.opCmp(arg0.creature.name) > 0) {
+                            return 1;
+                        }
+                        if (creature.name.opCmp(arg0.creature.name) < 0) {
+                            return -1;
+                        }
+                        return 0;
+                    case 1:
+                        @local_5 = this.get_entry();
+                        local_8 = local_5.height;
+                        @local_6 = arg0.get_entry();
+                        if (local_8 > local_6.height) {
+                            return 1;
+                        }
+                        @local_6 = this.get_entry();
+                        local_8 = local_6.height;
+                        @local_5 = arg0.get_entry();
+                        if (local_8 < local_5.height) {
+                            return -1;
+                        }
+                        return 0;
+                    case 2:
+                        @local_5 = this.get_entry();
+                        local_8 = local_5.weight;
+                        @local_6 = arg0.get_entry();
+                        if (local_8 > local_6.weight) {
+                            return 1;
+                        }
+                        @local_6 = this.get_entry();
+                        local_8 = local_6.weight;
+                        @local_5 = arg0.get_entry();
+                        if (local_8 < local_5.weight) {
+                            return -1;
+                        }
+                        return 0;
+                }
+            }
+        }
+        return 0;
+    }
+
+    manamon_entry@ get_entry()
+    {
+        manamon_entry@ local_3;
+        @local_3 = @manamon_table[creature_type];
+        return local_3;
+    }
+
+}

@@ -1,0 +1,50 @@
+// includes/classes/turoison.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class turoison : character {
+
+    turoison() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_4;
+        string local_5;
+        string local_2;
+        character::reset();
+        this.set_type(130);
+        local_3 = string("");
+        local_4 = string("");
+        this.set_name("Turoison", false, local_4, local_3);
+        this.set_initial_stats(58.0, 63.0, 110.0, 60.0, 105.0, 44.0, 0.0);
+        this.base_experience = 166.0;
+        this.base_gold = 17.0;
+        this.set_rareness(70);
+        this.set_height(1.8900000000000001);
+        this.set_weight(100.0);
+        this.add_elements(2, -1);
+        this.add_elements(16, -1);
+        local_5 = (this.name + " is a large turtle. Its shell is molded to its body and the shell has a slimy reptilian texture. Its shell is extremely large and crowded with growing bacteria, fungus, and coral.");
+        this.set_description(local_5);
+        local_2 = (get_possessive(this.name) + " shell is extremely poisonous due to the fungus and bacteria living on it. The shell alone weighs over 80 percent of ");
+        local_4 = ((local_2 + get_possessive(this.name)) + " total weight.");
+        this.set_manapedia_entry(local_4);
+        this.add_ability(13);
+        this.add_skill(96, 1);
+        this.add_skill(103, 1);
+        this.add_skill(22, 8);
+        this.add_skill(12, 13);
+        this.add_skill(152, 18);
+        this.add_skill(104, 23);
+        this.add_skill(70, 31);
+        this.add_skill(167, 36);
+        this.add_skill(42, 41);
+        this.add_skill(46, 47);
+    }
+
+}

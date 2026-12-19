@@ -1,0 +1,44 @@
+// includes/classes/daedalus_dust.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class daedalus_dust : item, collect {
+
+    daedalus_dust() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        item::reset();
+        this.set_name("Daedalus Dust");
+        this.type = 18;
+        this.cost = 600;
+        this.set_obtain_text("%playername% %obtainword% %itemname%");
+        this.description = "A dust which will allow you to warp outside of some large areas such as caves or towers.";
+    }
+
+    bool use()
+    {
+        string local_8;
+        map@ local_6;
+        if (!current_map.dungeon) {
+            speak("This item cannot be used here.", true, true, false);
+            return false;
+        }
+        if (!no_dungeon.set) {
+            speak("This item cannot be used right now.", true, true, false);
+            return false;
+        }
+        this.play_item_se("warp", false);
+        rest(2000);
+        local_8 = string("");
+        @local_6 = map_from_name(no_dungeon.internal_name);
+        teleport(no_dungeon.x, no_dungeon.y, local_6, local_8, true, 0);
+        this.exit_bag = true;
+        return true;
+    }
+
+}

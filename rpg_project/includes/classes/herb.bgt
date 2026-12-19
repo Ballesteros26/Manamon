@@ -1,0 +1,25 @@
+// includes/classes/herb.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class herb : healer_item, collect {
+
+    herb() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_2;
+        healer_item::reset();
+        local_2 = "Herb";
+        this.set_name(local_2);
+        this.type = 2;
+        this.cost = 300;
+        this.healing_amount = 50;
+        this.description = (("The leaves of a plant said to have healing properties. It will heal up to " + this.healing_amount) + " hitpoints.");
+    }
+
+}

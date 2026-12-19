@@ -1,0 +1,134 @@
+// includes/classes/field_action_item.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class field_action_item : interact {
+    action_item@ the_item;
+    int disappear_distance_x;
+    int disappear_distance_y;
+
+    field_action_item() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        interact::reset();
+        this.type = 38;
+        this.solid = false;
+        this.importance = 10;
+        this.always_act = true;
+        disappear_distance_x = 0;
+        disappear_distance_y = 0;
+        this.pan_step = 3.0;
+        this.volume_step = 3.0;
+    }
+
+    void act()
+    {
+        if (this.is_inside(xpos, ypos)) {
+            this.give_item();
+            return;
+        }
+        this.handle_disappearing();
+    }
+
+    void disappear()
+    {
+        this.set_inactive();
+    }
+
+    void give_item()
+    {
+        item@ local_2;
+        string local_8;
+        string local_9;
+        the_item.action_timer.restart();
+        @local_2 = the_item;
+        add_global_item(local_2);
+        the_item.start_effect();
+        local_8 = "sounds/interacts/";
+        local_9 = (this.action_file + "_get");
+        this.play_stationary_sound(local_9, false, local_8);
+        this.disappear();
+    }
+
+    void destroy_item()
+    {
+        string local_9;
+        string local_10;
+        local_9 = string("");
+        local_10 = (this.action_file + "_disappear");
+        this.play_sound(local_10, false, (this.pan_step - 0.5), (this.volume_step - 0.5), local_9, false);
+        this.disappear();
+    }
+
+    void handle_disappearing()
+    {
+        int local_4;
+        int local_5;
+        int local_6;
+        int local_7;
+        if ((disappear_distance_x == 0) && (disappear_distance_y == 0)) {
+            return;
+        }
+        local_4 = 0;
+        if (disappear_distance_x == 0) {
+            local_4 = 1;
+        } else {
+            local_5 = this.x;
+            if (disappear_distance_x > 0) {
+                local_5 = this.rx;
+            }
+            local_6 = (local_5 + disappear_distance_x);
+            if (((disappear_distance_x == 0) && (xpos >= this.x)) && (xpos <= this.rx)) {
+                local_4 = 1;
+            } else {
+                if ((disappear_distance_x > 0) && (xpos >= local_6)) {
+                    local_4 = 1;
+                } else {
+                    if ((disappear_distance_x < 0) && (xpos <= local_6)) {
+                        local_4 = 1;
+                    }
+                }
+            }
+        }
+        if (local_4 == 0) {
+            return;
+        }
+        local_5 = 0;
+        local_6 = this.by;
+        if (disappear_distance_y == 0) {
+            local_5 = 1;
+        } else {
+            if (disappear_distance_y > 0) {
+                local_6 = this.y;
+            }
+            local_7 = (local_6 + disappear_distance_y);
+            if (((disappear_distance_y == 0) && (ypos <= this.y)) && (ypos >= this.by)) {
+                local_5 = 1;
+            } else {
+                if ((disappear_distance_y > 0) && (ypos >= local_7)) {
+                    local_5 = 1;
+                } else {
+                    if ((disappear_distance_y < 0) && (ypos <= local_7)) {
+                        local_5 = 1;
+                    }
+                }
+            }
+        }
+        if (local_5 != 0) {
+            this.destroy_item();
+        }
+    }
+
+    void set_item(item@ arg0)
+    {
+        @the_item = cast<action_item@>(arg0);
+        this.sound_file = the_item.sound_file;
+        this.action_file = the_item.action_file;
+    }
+
+}

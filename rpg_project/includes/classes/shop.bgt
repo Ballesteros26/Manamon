@@ -1,0 +1,209 @@
+// includes/classes/shop.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class shop {
+    shop_item@[] items;
+    string continue_shopping_text;
+    bool show_continue_shopping_prompt;
+    string shopping_intro_text;
+    string currency;
+
+    shop() {
+        continue_shopping_text = string();
+        shopping_intro_text = string();
+        currency = string();
+        this.reset();
+    }
+
+    void reset()
+    {
+        continue_shopping_text = "Thanks! Do you wish to continue shopping?";
+        show_continue_shopping_prompt = true;
+        shopping_intro_text = "Select the item you wish to buy.";
+        currency = "gold";
+    }
+
+    void add(collect@ arg0, int arg1)
+    {
+        shop_item@ local_1;
+        @local_1 = shop_item();
+        @local_1.the_item = arg0;
+        local_1.cost = arg1;
+        items.insert_last(local_1);
+    }
+
+    void add_equipment(int arg0, int arg1 = - 1)
+    {
+        equipment@ local_3;
+        int local_1;
+        collect@ local_5;
+        @local_3 = create_equipment(arg0);
+        local_1 = local_3.cost;
+        if (arg1 > -1) {
+            local_1 = arg1;
+        }
+        @local_5 = local_3;
+        this.add(local_5, local_1);
+    }
+
+    void add_item(int arg0, int arg1 = - 1)
+    {
+        item@ local_3;
+        int local_1;
+        collect@ local_5;
+        @local_3 = create_item(arg0);
+        local_1 = local_3.cost;
+        if (arg1 > -1) {
+            local_1 = arg1;
+        }
+        @local_5 = local_3;
+        this.add(local_5, local_1);
+    }
+
+    void add_manamon(character@ arg0, string arg1, int arg2)
+    {
+        item@ local_3;
+        creature_container@ local_5;
+        string local_7;
+        character@ local_8;
+        collect@ local_9;
+        @local_3 = create_item(57);
+        @local_5 = cast<creature_container@>(local_3);
+        local_7 = arg1;
+        @local_8 = arg0;
+        local_5.add_creature(local_8, local_7);
+        @local_9 = local_5;
+        this.add(local_9, arg2);
+    }
+
+    void add_manamon(int arg0, int arg1, string arg2, int arg3)
+    {
+        character@ local_1;
+        string local_5;
+        character@ local_2;
+        @local_1 = create_manamon(arg0);
+        local_1.set_level(arg1, true, true);
+        local_5 = arg2;
+        @local_2 = local_1;
+        this.add_manamon(local_2, local_5, arg3);
+    }
+
+    bool run()
+    {
+        int local_7;
+        int local_1;
+        collect@[]@ local_3;
+        int local_4;
+        int local_5;
+        int local_6;
+        string local_17;
+        string local_18;
+        collect@ local_13;
+        collect@[]@ local_19;
+        shop@ local_20;
+        collect@ local_28;
+        int local_29;
+        equipment@ local_30;
+        equipment@ local_32;
+        item@ local_33;
+        item@ local_34;
+        int local_35;
+        string local_36;
+        local_1 = 0;
+        while (true) {
+            if (false) {
+                break;
+            }
+            menu_reset(false);
+            @local_3 = array<collect@>();
+            local_4 = items.get_length();
+            for (local_5 = 0; local_5 < local_4; local_5++) {
+                local_6 = 0;
+                local_7 = items[local_5].cost;
+                if (this.get_total_money() < double(items[local_5].cost)) {
+                    local_6 = 1;
+                }
+                local_17 = string(local_5);
+                local_18 = (((((items[local_5].the_item.get_name() + ", ") + local_7) + " ") + this.get_currency(local_7)) + ".");
+                menu_add_item(local_18, local_17, (local_6 != 0));
+                @local_13 = items[local_5].the_item;
+                local_3.insert_last(local_13);
+            }
+            @local_19 = local_3;
+            @menu_focus_item_list = local_19;
+            @local_20 = this;
+            @menu_focus_shop = local_20;
+            local_7 = menu_run_extended(shopping_intro_text, true, 1, true, true, true);
+            if (local_7 == 0) {
+                return local_1 != 0;
+            }
+            local_5 = int(string_to_number(menu_get_item_name(local_7)));
+            local_6 = 1;
+            if (items[local_5].the_item.can_choose_quantity()) {
+                @local_20 = this;
+                local_6 = choose_quantity("How many would you like to buy?", 1, int((this.get_total_money() / double(items[local_5].cost))), true, local_20, items[local_5].cost);
+            }
+            if (local_6 == -1) {
+                continue;
+            }
+            @local_28 = items[local_5].the_item;
+            if (local_28.is_equipment()) {
+                for (local_29 = 1; local_29 <= local_6; local_29++) {
+                    @local_30 = create_equipment(local_28.get_item_type());
+                    @local_32 = cast<equipment@>(local_28);
+                    local_30 = local_32;
+                    @local_13 = local_30;
+                    store_item(local_13);
+                }
+            } else {
+                @local_33 = generate_item(local_28.get_item_type(), local_6);
+                if (local_28.is_creature_container()) {
+                    @local_34 = cast<item@>(local_28);
+                    @local_33 = local_34;
+                }
+                @local_13 = local_33;
+                store_item(local_13);
+            }
+            this.take_money(double((items[local_5].cost * local_6)));
+            local_1 = 1;
+            local_35 = 2;
+            if (show_continue_shopping_prompt) {
+                local_18 = string("");
+                local_36 = continue_shopping_text;
+                local_35 = multiple_choice(local_36, "Yes[nc]No", local_18, true, false, true);
+            }
+            if ((local_35 == 0) || (local_35 == 2)) {
+                return local_1 != 0;
+            }
+        }
+        return local_1 != 0;
+    }
+
+    double get_total_money()
+    {
+        double local_3;
+        local_3 = double(total_gold);
+        return local_3;
+    }
+
+    void take_money(double arg0)
+    {
+        play_gold_sound(int(arg0));
+        take_gold(int(arg0));
+    }
+
+    string get_currency(int arg0)
+    {
+        string local_1;
+        string local_3;
+        local_1 = currency;
+        if (arg0 != 1) {
+            local_3 = currency;
+            local_1 = get_plural(local_3);
+        }
+        return local_1;
+    }
+
+}

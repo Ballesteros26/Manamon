@@ -1,0 +1,64 @@
+// includes/classes/soundsystem_object.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class soundsystem_object {
+    sound@ the_sound;
+    tweener@ volume_slider;
+    tweener@ pitch_slider;
+
+    soundsystem_object() {
+    }
+
+    void reset()
+    {
+        sound@ local_1;
+        sound@ local_2;
+        @local_1 = the_sound;
+        @local_2 = null;
+        if (local_1 !is local_2) {
+            the_sound.close();
+        }
+        @the_sound = local_1;
+        @volume_slider = null;
+        @pitch_slider = null;
+    }
+
+    bool update()
+    {
+        tweener@ local_3;
+        tweener@ local_4;
+        if (!the_sound.get_playing() || !the_sound.get_active()) {
+            return true;
+        }
+        @local_3 = volume_slider;
+        @local_4 = null;
+        if (local_3 !is local_4) {
+            the_sound.set_volume(volume_slider.get_value());
+            if (volume_slider.concluded()) {
+                @volume_slider = local_3;
+                if (the_sound.get_volume() <= -60.0) {
+                    the_sound.stop();
+                }
+            }
+        }
+        @local_3 = pitch_slider;
+        @local_4 = null;
+        if (local_3 !is local_4) {
+            the_sound.set_pitch(pitch_slider.get_value());
+            if (pitch_slider.concluded()) {
+                @pitch_slider = local_3;
+            }
+        }
+        @local_4 = volume_slider;
+        @local_3 = null;
+        @local_4 = pitch_slider;
+        @local_3 = null;
+        if ((local_4 is local_3) && (local_4 is local_3)) {
+            return true;
+        }
+        return false;
+    }
+
+}

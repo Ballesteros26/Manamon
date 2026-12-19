@@ -1,0 +1,2642 @@
+// includes/functions/part_19.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+character@ select_party_member(character@[]@ arg0, bool arg1 = false, string arg2 = "%defaulttext%", int arg3 = 1, bool arg4 = true, item@ arg5 = null)
+{
+    int local_3;
+    int local_4;
+    int local_5;
+    string local_8;
+    item@ local_9;
+    item@ local_10;
+    character@ local_11;
+    string local_14;
+    string local_15;
+    if (arg2 == "%defaulttext%") {
+        arg2 = "Please select a party member";
+    }
+    menu_reset(false);
+    @menu_focus_party = arg0;
+    menu.allow_escape = arg1;
+    local_3 = arg0.get_length();
+    for (local_4 = 0; local_4 < local_3; local_4++) {
+        local_5 = 0;
+        if ((menu_only_select_manamon >= 0) && (arg0[local_4].type != menu_only_select_manamon)) {
+            local_5 = 1;
+        }
+        local_8 = "";
+        @local_9 = arg5;
+        @local_10 = null;
+        @local_11 = arg0[local_4];
+        if ((local_9 !is local_10) && arg5.check_highlighted(local_11)) {
+            local_8 = ", highlighted.";
+        }
+        local_14 = string(local_4);
+        local_15 = (arg0[local_4].display_name + local_8);
+        menu_add_item(local_15, local_14, (local_5 != 0));
+    }
+    local_5 = menu_run_extended(arg2, true, arg3, arg4, arg1, true);
+    if (local_5 == 0) {
+        return null;
+    }
+    local_8 = menu_get_item_name(local_5);
+    @local_11 = arg0[int(string_to_number(local_8))];
+    return local_11;
+}
+
+bool collect_actions_menu(collect@ arg0, character@ arg1 = null)
+{
+    equipment@ local_2;
+    character@ local_4;
+    equipment@ local_3;
+    item@ local_6;
+    item@ local_7;
+    if (arg0.is_equipment()) {
+        @local_2 = cast<equipment@>(arg0);
+        @local_4 = arg1;
+        @local_3 = local_2;
+        equipment_actions_menu(local_3, local_4);
+    }
+    if (!arg0.is_equipment()) {
+        @local_6 = cast<item@>(arg0);
+        @local_4 = arg1;
+        @local_7 = local_6;
+        if (item_actions_menu(local_7, local_4, false)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool item_actions_menu(item@ arg0, character@ arg1 = null, bool arg2 = false)
+{
+    int local_2;
+    string local_12;
+    battle@ local_13;
+    battle@ local_14;
+    character@ local_16;
+    character@ local_17;
+    character@ local_15;
+    int local_18;
+    character@[]@ local_19;
+    item@ local_20;
+    character@[]@ local_21;
+    while (true) {
+        if (false) {
+            break;
+        }
+        if (!arg2) {
+            menu_reset(false);
+            menu_add_item("Use", "use", false);
+            if (!battle_in_progress()) {
+                if (arg0.can_be_held) {
+                    menu_add_item("Give", "give", false);
+                }
+                if (is_quick_item(arg0.type)) {
+                    menu_add_item("Remove as quick item", "quickitem", false);
+                } else {
+                    menu_add_item("Set as quick item", "quickitem", false);
+                }
+            }
+            local_2 = menu_run_extended("Select the action you wish to perform.", true, 1, true, true, true);
+            if (local_2 == 0) {
+                return false;
+            }
+            voice.stop();
+        }
+        local_12 = menu_get_item_name(local_2);
+        if (arg2) {
+            local_12 = "use";
+        }
+        if (local_12 == "use") {
+            @local_13 = fight;
+            @local_14 = null;
+            if ((local_13 is local_14) && !arg0.field_item) {
+                speak("The item will have no effect here.", true, true, false);
+                if (arg2) {
+                    return false;
+                }
+                continue;
+            }
+            if (arg0.select_user) {
+                @local_16 = arg1;
+                @local_17 = null;
+                if (local_16 !is local_17) {
+                    @local_15 = arg1;
+                } else {
+                    if (arg0.target_self) {
+                        local_18 = 1;
+                        @local_14 = fight;
+                        @local_13 = null;
+                        @local_16 = fight.current;
+                        @local_17 = null;
+                        if ((local_14 !is local_13) && (local_16 !is local_17)) {
+                            @local_16 = fight.current;
+                            @local_19 = your_party;
+                            local_18 = get_party_member_index(local_19, local_16);
+                            local_18++;
+                        }
+                        @local_20 = arg0;
+                        @local_19 = your_party;
+                        @local_17 = select_party_member(local_19, true, "Select the character to use this item on.", local_18, true, local_20);
+                        @local_15 = local_17;
+                    } else {
+                        @local_19 = fight.choose_target(local_16, "Select the manamon to use this item on.", 0, 0);
+                        @local_21 = local_19;
+                        @local_19 = null;
+                        if ((local_21 !is local_19) && (local_21.get_length() > 0)) {
+                            @local_17 = local_21[0];
+                            @local_15 = local_17;
+                        }
+                    }
+                }
+                @local_16 = null;
+                if (local_15 is local_16) {
+                    if (arg2) {
+                        return false;
+                    }
+                    continue;
+                }
+                voice.stop();
+                @arg0.user = local_15;
+            }
+            if (arg0.act_in_turn) {
+                local_18 = 1;
+            } else {
+                local_18 = (arg0.use() ? 1 : 0);
+                @last_item = arg0;
+            }
+            if (local_18 == 0) {
+                if (battle_in_progress()) {
+                    fight.move.clear_targets();
+                }
+                if (arg2) {
+                    return false;
+                }
+                continue;
+            }
+            if (local_18 != 0) {
+                @local_16 = null;
+                if ((local_15 !is local_16) && !battle_in_progress()) {
+                    local_15.add_criterion(1, arg0.type);
+                    local_15.check_transformations();
+                    local_15.reset_transformation_criteria();
+                }
+                arg0.take_away_quantity();
+                return battle_in_progress();
+            }
+        }
+        if (local_12 == "quickitem") {
+            if (is_quick_item(arg0.type)) {
+                remove_quick_item(arg0.type);
+            } else {
+                set_quick_item(arg0.type);
+            }
+        }
+        if (local_12 == "give") {
+            @local_19 = your_party;
+            @local_15 = select_party_member(local_19, true, "Who do you want to give this item to?", 1, true, local_20);
+            @local_17 = null;
+            if (local_15 is local_17) {
+                break;
+            }
+            @local_20 = arg0;
+            @local_16 = local_15;
+            hold_items_menu(local_16, local_20);
+            break;
+        }
+    }
+    return false;
+}
+
+void equipment_actions_menu(equipment@ arg0, character@ arg1 = null)
+{
+    character@ local_1;
+    character@ local_2;
+    string local_9;
+    character@ local_10;
+    character@ local_11;
+    int local_13;
+    string local_17;
+    equipment@ local_19;
+    @local_1 = arg1;
+    @local_2 = null;
+    @local_1 = arg1;
+    if ((local_1 !is local_2) && !arg0.can_wear(local_1)) {
+        local_9 = (arg1.display_name + " cannot equip this.");
+        speak(local_9, true, true, false);
+        return;
+    }
+    @local_10 = arg0.equipped_by();
+    @local_1 = arg1;
+    @local_2 = null;
+    @local_1 = null;
+    @local_11 = arg1;
+    if (((local_1 !is local_2) && (local_10 !is local_1)) && (local_10 !is local_11)) {
+        speak("This item is equipped to someone else.", true, true, false);
+        return;
+    }
+    while (true) {
+        if (false) {
+            break;
+        }
+        menu_reset(false);
+        @local_2 = arg0.equipped_by();
+        @local_1 = null;
+        if (local_2 !is local_1) {
+            menu_add_item("unequip", "unequip", false);
+        } else {
+            menu_add_item("equip", "equip", false);
+        }
+        local_13 = menu_run_extended("What action should be performed.", true, 1, true, true, true);
+        if (local_13 == 0) {
+            return;
+        }
+        local_17 = menu.get_item_name(local_13);
+        if (local_17 == "unequip") {
+            @local_19 = arg0;
+            unequip_accessory(local_19, false);
+            return;
+        }
+        if (local_17 == "equip") {
+            @local_2 = arg1;
+            @local_19 = arg0;
+            if (equip_menu(local_19, local_2) == 1) {
+                return;
+            }
+        }
+    }
+}
+
+int equip_menu(equipment@ arg0, character@ arg1 = null)
+{
+    character@ local_2;
+    character@ local_3;
+    character@ local_1;
+    equipment@ local_7;
+    character@[]@ local_8;
+    string local_9;
+    equipment@ local_10;
+    string local_6;
+    collect@ local_11;
+    string local_13;
+    @local_2 = arg1;
+    @local_3 = null;
+    if (local_2 !is local_3) {
+        @local_1 = arg1;
+    } else {
+        @local_7 = arg0;
+        @local_8 = array<character@>();
+        @local_8 = your_party;
+        @local_2 = select_equipee(local_8, local_7, "Please select a character");
+        @local_1 = local_2;
+    }
+    @local_3 = null;
+    if (local_1 is local_3) {
+        return 0;
+    }
+    @local_7 = arg0;
+    local_9 = local_1.unequip_conflicting_accessory(local_7);
+    @local_10 = create_equipment(arg0.type);
+    @local_7 = null;
+    if (local_10 is local_7) {
+        local_6 = (arg0.type + " is not a valid accessory type.");
+        error(local_6);
+    }
+    local_10 = arg0;
+    @local_7 = local_10;
+    local_1.equip_accessory(local_7);
+    @local_11 = arg0;
+    remove_item(local_11, 1);
+    local_13 = "";
+    if (local_9 == "") {
+        local_13 = (local_1.display_name + " successfully ");
+    } else {
+        local_13 = (((local_1.display_name + " unequipped the ") + local_9) + ", and ");
+    }
+    local_13 += ("equipped the " + arg0.name);
+    speak(local_13, true, true, false);
+    return 1;
+}
+
+character@ select_equipee(character@[] arg0, equipment@ arg1, string arg2 = "Please select a character")
+{
+    int local_2;
+    character@ local_3;
+    character@[]@ local_8;
+    menu_reset(false);
+    for (local_2 = 0; local_2 < arg0.get_length(); local_2++) {
+        @local_3 = arg0[local_2];
+        if (!arg1.can_wear(local_3)) {
+            arg0.remove_at(local_2);
+            local_2--;
+        }
+    }
+    if (arg0.is_empty()) {
+        speak("Nobody is able to equip this.", true, true, true);
+        return null;
+    }
+    @local_8 = arg0;
+    @local_3 = select_party_member(local_8, true, arg2, 1, true);
+    return local_3;
+}
+
+void party_menu()
+{
+    int local_15;
+    int local_22;
+    character@[]@ local_3;
+    character@ local_2;
+    character@ local_9;
+    string local_11;
+    item@ local_4;
+    item@ local_12;
+    string local_19;
+    int local_23;
+    string local_10;
+    string local_7;
+    equipment@[]@ local_26;
+    collect@[]@ local_27;
+    string local_28;
+    equipment@ local_31;
+    collect@ local_32;
+    collect@ local_33;
+    while (true) {
+        if (false) {
+            break;
+        }
+        @local_3 = your_party;
+        @local_2 = select_party_member(local_3, true, "View your party", 1, true);
+        @local_9 = null;
+        if (local_2 is local_9) {
+            return;
+        }
+        while (true) {
+            if (false) {
+                break;
+            }
+            menu_reset(false);
+            @menu_focus_character = local_2;
+            menu_add_item("Overview", "overview", false);
+            menu_add_item("Swap Manamon", "swap_manamon", false);
+            menu_add_item("Train", "train", false);
+            menu_add_item("Equipment", "equipment", false);
+            local_11 = "";
+            @local_4 = local_2.held_item;
+            @local_12 = null;
+            if (local_4 is local_12) {
+                local_11 = "Give item";
+            } else {
+                local_11 = ("Remove the held " + local_2.held_item.name);
+            }
+            menu_add_item(local_11, "holditems", false);
+            menu_add_item("Cure", "cure", false);
+            local_15 = menu_run_extended("Select an option.", true, 1, true, true, true);
+            if (local_15 == 0) {
+                break;
+            }
+            local_19 = menu_get_item_name(local_15);
+            if (local_19 == "overview") {
+                @local_9 = local_2;
+                overview_menu(local_9, battle_in_progress());
+                break;
+            }
+            if (local_19 == "swap_manamon") {
+                @local_3 = your_party;
+                @local_9 = local_2;
+                swap_manamon(local_9, -1, local_3);
+                break;
+            }
+            if (local_19 == "train") {
+                @local_9 = local_2;
+                train_stat(local_9, -1);
+                break;
+            }
+            if (local_19 == "equipment") {
+                if (!local_2.accessories.is_empty()) {
+                    menu_reset(false);
+                    menu_add_item("view equipment inventory", "view", false);
+                    local_22 = local_2.accessories.get_length();
+                    for (local_23 = 0; local_23 < local_22; local_23++) {
+                        local_10 = string(local_23);
+                        local_7 = ("Unequip the " + local_2.accessories[local_23].name);
+                        menu_add_item(local_7, local_10, false);
+                    }
+                    if (true) {
+                        @local_26 = local_2.accessories;
+                        @local_27 = equipment_array_to_collect_array(local_26);
+                        @menu_focus_item_list = local_27;
+                        menu_item_index_modifier = 1;
+                    }
+                    local_15 = menu_run_extended("Viewing equipment.", true, 1, true, false, true);
+                    if (local_15 == 0) {
+                        break;
+                    }
+                    local_28 = menu_get_item_name(local_15);
+                    if (local_28 != "view") {
+                        @local_31 = local_2.accessories[int(string_to_number(local_28))];
+                        unequip_accessory(local_31, false);
+                        break;
+                    }
+                }
+                local_23 = pocket_cursor;
+                pocket_cursor = 2;
+                @local_32 = inventory_menu(false, true, true);
+                @local_33 = null;
+                if (local_32 is local_33) {
+                    continue;
+                }
+                @local_9 = local_2;
+                @local_33 = local_32;
+                collect_actions_menu(local_33, local_9);
+                pocket_cursor = local_23;
+                break;
+            }
+            if (local_19 == "holditems") {
+                @local_9 = local_2;
+                hold_items_menu(local_9, local_4);
+                break;
+            }
+            if (local_19 == "cure") {
+                local_23 = pocket_cursor;
+                pocket_cursor = 1;
+                @local_32 = inventory_menu(false, true, true);
+                @local_33 = null;
+                if (local_32 is local_33) {
+                    continue;
+                }
+                @local_9 = local_2;
+                @local_4 = cast<item@>(local_32);
+                item_actions_menu(local_4, local_9, true);
+                pocket_cursor = local_23;
+                break;
+            }
+        }
+    }
+}
+
+void speak_pocket_and_item()
+{
+    speak_pocket();
+    speak_item(false);
+}
+
+void list_able_equipees(character@[] arg0, equipment@ arg1)
+{
+    string local_1;
+    int local_5;
+    character@ local_7;
+    int local_11;
+    local_1 = (("The " + arg1.name) + " can be equipped by ");
+    for (local_5 = 0; local_5 < arg0.get_length(); local_5++) {
+        @local_7 = arg0[local_5];
+        if (!arg1.can_wear(local_7)) {
+            arg0.remove_at(local_5);
+            local_5--;
+        }
+    }
+    if (arg0.is_empty()) {
+        speak("Nobody is able to equip this.", true, true, true);
+        return;
+    }
+    local_5 = arg0.get_length();
+    for (local_11 = 0; local_11 < local_5; local_11++) {
+        local_1 += arg0[local_11].display_name;
+        if (local_11 < (local_5 - 2)) {
+            local_1 += ", ";
+        }
+        if (local_11 < (local_5 - 1)) {
+            local_1 += " and ";
+        }
+    }
+    speak(local_1, false, true, true);
+}
+
+void overview_menu(character@ arg0, bool arg1 = false)
+{
+    int local_9;
+    int local_17;
+    int local_5;
+    string local_7;
+    string local_16;
+    string local_8;
+    string local_18;
+    int local_19;
+    character@ local_22;
+    int local_23;
+    skill@[]@ local_27;
+    int local_28;
+    rest(100);
+    arg0.say(0, false, 100.0);
+    rest(500);
+    local_5 = 1;
+    while (true) {
+        if (local_5 == 0) {
+            break;
+        }
+        menu_reset(false);
+        @menu_focus_character = arg0;
+        menu_add_item("General", "general", false);
+        menu_add_item("Moves", "moves", false);
+        menu_add_item("Abilities", "abilities", false);
+        menu_add_item("Stats", "stats", false);
+        local_7 = (("Viewing overview for " + arg0.display_name) + ".");
+        local_9 = menu_run_extended(local_7, true, 1, true, false, true);
+        local_16 = menu_get_item_name(local_9);
+        if (local_9 == 0) {
+            return;
+        }
+        if (local_16 == "abilities") {
+            if (arg0.abilities.is_empty()) {
+                local_8 = (arg0.display_name + " does not have an ability.");
+                speak(local_8, true, true, true);
+                continue;
+            }
+            menu_reset(false);
+            @menu_focus_character = arg0;
+            local_17 = arg0.abilities.get_length();
+            local_18 = "abilities";
+            if (arg0.abilities.get_length() == 1) {
+                local_18 = "ability";
+            }
+            for (local_19 = 0; local_19 < local_17; local_19++) {
+                local_7 = string("");
+                local_8 = ((arg0.abilities[local_19].name + ", ") + arg0.abilities[local_19].description);
+                menu_add_item(local_8, local_7, false);
+            }
+            menu.menu_type = 1;
+            local_7 = ((((arg0.display_name + " has ") + local_17) + " ") + local_18);
+            menu_run_extended(local_7, true, 1, true, false, true);
+        } else {
+            if (local_16 == "general") {
+                menu_reset(false);
+                @menu_focus_character = arg0;
+                @local_22 = arg0;
+                local_8 = ("Type: " + elemental_message(local_22, true));
+                menu_add_item(local_8, "types", false);
+                local_8 = ("Species name: " + arg0.name);
+                menu_add_item(local_8, "name", false);
+                if (arg0.nickname != "") {
+                    local_7 = ("Nickname: " + arg0.nickname);
+                    menu_add_item(local_7, "name", false);
+                }
+                local_7 = string("");
+                local_8 = ("Description: " + arg0.get_description());
+                menu_add_item(local_8, local_7, false);
+                local_7 = string("");
+                local_8 = ("Original Tamer: " + arg0.original_tamer);
+                menu_add_item(local_8, local_7, false);
+                local_7 = string("");
+                local_8 = ("Origin: " + arg0.capture_text);
+                menu_add_item(local_8, local_7, false);
+                menu.menu_type = 1;
+                @menu_focus_character = arg0;
+                menu_run_extended("General information", true, 1, true, false, true);
+            } else {
+                if (local_16 == "stats") {
+                    local_17 = 1;
+                    while (true) {
+                        if (local_17 == 0) {
+                            break;
+                        }
+                        menu_reset(false);
+                        @menu_focus_character = arg0;
+                        @local_22 = arg0;
+                        add_stats_to_menu(local_22);
+                        if (arg1) {
+                            menu.menu_type = 1;
+                        }
+                        local_7 = ("Viewing stats for " + arg0.display_name);
+                        local_9 = menu_run_extended(local_7, true, 0, false, false, true);
+                        if (local_9 == 0) {
+                            break;
+                        }
+                        local_16 = menu_get_item_name(local_9);
+                        local_19 = int(string_to_number(local_16));
+                        local_23 = 1;
+                        while (true) {
+                            if (local_23 == 0) {
+                                break;
+                            }
+                            menu_reset(false);
+                            menu_add_item("Train", "train", false);
+                            local_9 = menu_run_extended("What action do you wish to perform on this stat?", true, 1, true, false, true);
+                            if (local_9 == 0) {
+                                break;
+                            }
+                            local_16 = menu_get_item_name(local_9);
+                            if (local_16 == "train") {
+                                if (arg0.training_points < 1.0) {
+                                    speak("You don't have any training points.", true, true, true);
+                                    break;
+                                }
+                                @local_22 = arg0;
+                                train_stat(local_22, local_19);
+                                break;
+                            }
+                        }
+                    }
+                } else {
+                    if (local_16 == "moves") {
+                        local_19 = 1;
+                        while (true) {
+                            if (local_19 == 0) {
+                                break;
+                            }
+                            menu_reset(false);
+                            local_17 = arg0.skills.get_length();
+                            for (local_23 = 0; local_23 < local_17; local_23++) {
+                                local_8 = string("");
+                                menu_add_item(arg0.skills[local_23].name, local_8, false);
+                            }
+                            @local_27 = arg0.skills;
+                            @menu_focus_skills = local_27;
+                            if (arg1) {
+                                menu.menu_type = 1;
+                            }
+                            local_23 = menu_run_extended("Move list", true, 1, true, false, true);
+                            if (menu_run_extended("Move list", true, 1, true, false, true) == 0) {
+                                break;
+                            }
+                            local_23--;
+                            local_28 = 1;
+                            while (true) {
+                                if (local_28 == 0) {
+                                    break;
+                                }
+                                menu_reset(false);
+                                menu_add_item("Swap moves", "swap", false);
+                                local_7 = (("What action do you want to perform on " + arg0.skills[local_23].name) + "?");
+                                local_9 = menu_run_extended(local_7, true, 1, true, false, true);
+                                if (local_9 == 0) {
+                                    break;
+                                }
+                                if (local_9 == 1) {
+                                    @local_22 = arg0;
+                                    swap_skills(local_22, local_23);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+void swap_manamon(character@ arg0, int arg1 = - 1, character@[]@ arg2 = @ your_party, character@[]@ arg3 = null)
+{
+    character@[]@ local_2;
+    character@[]@ local_3;
+    character@ local_6;
+    int local_5;
+    character@ local_1;
+    character@[]@ local_12;
+    character@[]@ local_13;
+    string local_10;
+    string local_15;
+    sound@ local_16;
+    @local_2 = arg3;
+    @local_3 = null;
+    if (local_2 is local_3) {
+        @arg3 = arg2;
+    }
+    @local_6 = arg0;
+    @local_2 = arg2;
+    local_5 = get_party_member_index(local_2, local_6);
+    if (arg1 < 0) {
+        @local_3 = arg3;
+        @local_6 = select_party_member(local_3, true, "Select the Manamon you want to swap positions with.", (local_5 + 1), true);
+        @local_1 = local_6;
+    } else {
+        @local_6 = arg3[arg1];
+        @local_1 = local_6;
+    }
+    @local_6 = null;
+    if ((local_1 is local_6) && (arg1 < 0)) {
+        return;
+    }
+    if (arg1 < 0) {
+        @local_6 = local_1;
+        @local_2 = arg3;
+        arg1 = get_party_member_index(local_2, local_6);
+    }
+    @local_12 = arg2;
+    @local_13 = arg3;
+    if ((local_12 is local_13) && (local_5 == arg1)) {
+        return;
+    }
+    @arg2[local_5] = local_1;
+    @arg3[arg1] = arg0;
+    local_10 = string("");
+    local_15 = "swap";
+    @local_16 = play_se(local_15, true, 0.0, 0, local_10, false);
+}
+
+void swap_skills(character@ arg0, int arg1)
+{
+    int local_2;
+    int local_3;
+    string local_6;
+    skill@ local_15;
+    skill@ local_16;
+    string local_7;
+    sound@ local_17;
+    menu_reset(false);
+    local_2 = arg0.skills.get_length();
+    for (local_3 = 0; local_3 < local_2; local_3++) {
+        local_6 = string("");
+        menu_add_item(arg0.skills[local_3].name, local_6, false);
+    }
+    local_6 = ("Select the move to swap positions with " + arg0.skills[arg1].name);
+    local_3 = menu_run_extended(local_6, true, (arg1 + 1), true, false, true);
+    if (local_3 == 0) {
+        return;
+    }
+    local_3--;
+    @local_15 = arg0.skills[arg1];
+    @local_16 = arg0.skills[local_3];
+    @arg0.skills[arg1] = local_16;
+    @arg0.skills[local_3] = local_15;
+    local_7 = string("");
+    @local_17 = play_se("swap", true, 0.0, 0, local_7, false);
+}
+
+void train_stat(character@ arg0, int arg1 = - 1)
+{
+    character@ local_2;
+    string local_12;
+    string local_6;
+    int local_7;
+    int local_19;
+    int local_22;
+    if (arg1 == -1) {
+        while (true) {
+            if (false) {
+                break;
+            }
+            menu_reset(false);
+            @menu_focus_character = arg0;
+            @local_2 = arg0;
+            add_stats_to_menu(local_2);
+            if (arg0.get_usable_training_points() > 0) {
+                menu_add_item("Evenly distribute Training points", "eventp", false);
+            }
+            local_7 = menu_run_extended("Select the stat you wish to train.", true, 1, true, false, true);
+            if (local_7 == 0) {
+                return;
+            }
+            local_12 = menu_get_item_name(local_7);
+            if (local_12 == "eventp") {
+                @local_2 = arg0;
+                local_6 = auto_distribute_even_tp(local_2);
+                storyline_scroll(local_6, false, true, false);
+            } else {
+                @local_2 = arg0;
+                train_stat(local_2, int(string_to_number(local_12)));
+            }
+        }
+    }
+    if (arg0.stat[arg1].fully_trained()) {
+        speak("This stat cannot be trained any more!", true, true, true);
+        return;
+    }
+    local_7 = arg0.get_usable_training_points();
+    local_19 = int((240.0 - arg0.stat[arg1].trained));
+    if (local_19 < local_7) {
+        local_7 = local_19;
+    }
+    local_6 = (("How many points do you want to allocate to the " + get_stat_name(arg1)) + " stat?");
+    local_22 = choose_quantity(local_6, 1, local_7, true, null, -1);
+    if (local_22 == -1) {
+        return;
+    }
+    @local_2 = arg0;
+    local_12 = give_training_points(local_2, arg1, local_22);
+    if (local_12 == "") {
+        local_12 = "No improvements are immediately noticeable";
+    }
+    local_6 = (("Success. " + local_12) + ".");
+    speak(local_6, true, true, true);
+}
+
+string give_training_points(character@ arg0, int arg1, int arg2)
+{
+    string local_10;
+    string local_11;
+    string local_13;
+    arg0.training_points -= double(arg2);
+    arg0.stat[arg1].trained += double(arg2);
+    arg0.upgrade_base_stats();
+    local_10 = "";
+    if ((int(arg0.stat[arg1].base) - int(arg0.stat[arg1].base)) > 0) {
+        local_11 = get_stat_name(arg1);
+        local_13 = (local_11 + " has increased by ");
+        local_11 = (local_13 + (int(arg0.stat[arg1].base) - int(arg0.stat[arg1].base)));
+        local_10 += local_11;
+        arg0.set_stats(false, false);
+    }
+    return local_10;
+}
+
+string auto_distribute_even_tp(character@ arg0)
+{
+    int[]@ local_1;
+    int local_3;
+    internal_stat@ local_4;
+    internal_stat@ local_5;
+    string[]@ local_6;
+    int local_7;
+    string[]@ local_8;
+    int local_9;
+    string local_11;
+    string local_12;
+    character@ local_16;
+    string[]@ local_18;
+    @local_1 = array<int>(7);
+    local_3 = 0;
+    while (true) {
+        if (local_3 >= arg0.get_usable_training_points()) {
+            break;
+        }
+        @local_4 = arg0.get_least_auto_trained_stat();
+        local_4.auto_train += 1;
+        local_3++;
+        @local_5 = local_4;
+        local_1[arg0.get_stat_index(local_5)] += 1;
+    }
+    @local_6 = array<string>();
+    local_7 = local_1.get_length();
+    @local_8 = array<string>();
+    local_9 = 0;
+    for (; local_9 < local_7; local_9++) {
+        if (local_1[local_9] <= 0) {
+            continue;
+        }
+        local_11 = "Training Points";
+        if (local_1[local_9] == 1) {
+            local_11 = "Training Point";
+        }
+        local_12 = ((((get_stat_name(local_9) + " was assigned ") + local_1[local_9]) + " ") + local_11);
+        local_6.insert_last(local_12);
+        @local_16 = arg0;
+        local_12 = give_training_points(local_16, local_9, local_1[local_9]);
+        if (local_12 != "") {
+            local_8.insert_last(local_12);
+        }
+    }
+    @local_18 = local_6;
+    local_12 = combine_strings(local_18, "and");
+    local_11 = (local_12 + ".");
+    if (!local_8.is_empty()) {
+        @local_18 = local_8;
+        local_11 += ("[/]" + combine_strings(local_18, "and"));
+    }
+    return local_11;
+}
+
+void add_stats_to_menu(character@ arg0)
+{
+    int local_1;
+    int local_3;
+    string local_14;
+    string local_15;
+    local_1 = arg0.stat.get_length();
+    local_3 = 0;
+    for (; local_3 < local_1; local_3++) {
+        if (local_3 >= 7) {
+            return;
+        }
+        if (true && (local_3 == 6)) {
+            continue;
+        }
+        local_14 = string(local_3);
+        local_15 = ((((((get_stat_name(local_3) + ", base ") + floor(arg0.stat[local_3].base)) + ", current ") + floor(arg0.stat[local_3].current)) + ", trained ") + arg0.stat[local_3].trained);
+        menu_add_item(local_15, local_14, false);
+    }
+}
+
+void hold_items_menu(character@ arg0, item@ arg1 = null)
+{
+    item@ local_1;
+    item@ local_2;
+    string local_11;
+    string local_13;
+    character@ local_16;
+    item@ local_15;
+    string local_17;
+    item@ local_18;
+    string local_12;
+    @local_1 = arg1;
+    @local_2 = null;
+    @local_1 = arg0.held_item;
+    @local_2 = null;
+    if ((local_1 !is local_2) && (local_1 !is local_2)) {
+        local_11 = string("");
+        local_13 = (((((arg0.display_name + " is already holding an item. Do you want to remove the ") + arg0.held_item.name) + " and replace it with the ") + arg1.name) + "?");
+        if (multiple_choice(local_13, "Yes[nc]No", local_11, false, true, true) == 2) {
+            return;
+        }
+        @local_16 = arg0;
+        @local_15 = take_held_item_menu(local_16);
+        local_17 = ("Successfully removed the " + local_15.name);
+        @local_2 = arg1;
+        @local_16 = arg0;
+        @local_18 = give_held_item_menu(local_16, local_2);
+        @local_2 = null;
+        if (local_18 is local_2) {
+            return;
+        }
+        @local_1 = null;
+        if (local_18 !is local_1) {
+            local_17 += ((((" and gave the " + local_18.name) + " to ") + arg0.display_name) + ".");
+        }
+        speak(local_17, true, true, true);
+        return;
+    }
+    @local_1 = arg0.held_item;
+    @local_2 = null;
+    if (local_1 is local_2) {
+        @local_1 = arg1;
+        @local_16 = arg0;
+        @local_15 = give_held_item_menu(local_16, local_1);
+        @local_1 = null;
+        if (local_15 !is local_1) {
+            local_12 = (((("Successfully gave the " + local_15.name) + " to ") + arg0.display_name) + ".");
+            speak(local_12, true, true, true);
+        }
+        return;
+    }
+    @local_16 = arg0;
+    @local_18 = take_held_item_menu(local_16);
+    local_11 = (((("Successfully removed the " + local_18.name) + " from ") + arg0.display_name) + ".");
+    speak(local_11, true, true, true);
+}
+
+item@ give_held_item_menu(character@ arg0, item@ arg1 = null)
+{
+    item@ local_2;
+    item@ local_3;
+    collect@ local_5;
+    collect@ local_8;
+    item@ local_1;
+    item@ local_11;
+    @local_2 = arg1;
+    @local_3 = null;
+    if (local_2 is local_3) {
+        @local_5 = inventory_menu(true, true, true);
+        @local_8 = null;
+        if (local_5 is local_8) {
+            return local_2;
+        }
+        if (local_5.is_equipment()) {
+            speak("This item cannot be held. You must equip it from the equipment menu.", true, true, true);
+            return local_2;
+        }
+        @local_3 = local_2;
+        @local_1 = local_3;
+        if (!local_1.can_be_held) {
+            speak("This item cannot be held.", true, true, true);
+            return local_3;
+        }
+    } else {
+        @local_1 = arg1;
+    }
+    @local_11 = create_item(local_1.type);
+    local_11 = local_1;
+    local_11.quantity = 1;
+    @local_3 = local_11;
+    arg0.give_item(local_3);
+    @local_8 = local_1;
+    remove_item(local_8, 1);
+    return local_11;
+}
+
+item@ take_held_item_menu(character@ arg0)
+{
+    item@ local_1;
+    @local_1 = arg0.held_item;
+    arg0.take_item();
+    store_item(local_1);
+    return local_1;
+}
+
+void unequip_accessory(equipment@ arg0, bool arg1 = false)
+{
+    character@ local_1;
+    equipment@ local_2;
+    collect@ local_5;
+    string local_11;
+    @local_1 = arg0.owner;
+    @local_2 = arg0;
+    arg0.owner.unequip_accessory(local_2);
+    @local_5 = arg0;
+    store_item(local_5);
+    if (!arg1) {
+        local_11 = ((((("The " + arg0.name) + " ") + arg0.get_has_or_have()) + " been unequipped from ") + local_1.display_name);
+        speak(local_11, true, true, false);
+    }
+}
+
+void teleport(int arg0, int arg1, map@ arg2, string arg3 = "", bool arg4 = true, int arg5 = 0, event@ arg6 = null)
+{
+    string local_5;
+    event@ local_3;
+    event@ local_4;
+    map@ local_6;
+    map@ local_7;
+    int local_11;
+    map@ local_12;
+    map@ local_13;
+    int local_16;
+    int local_17;
+    sound@ local_20;
+    event_timer@ local_22;
+    event_timer@ local_23;
+    @local_3 = arg6;
+    @local_4 = null;
+    if (local_3 !is local_4) {
+    }
+    local_5 = current_bgm;
+    @local_6 = arg2;
+    @local_7 = null;
+    if (local_6 is local_7) {
+        error("Could not teleport to map.");
+        return;
+    }
+    if (arg2.alternate_map_name != "") {
+        @local_6 = map_from_name(arg2.alternate_map_name);
+        @arg2 = local_6;
+    }
+    local_11 = 1;
+    @local_12 = arg2;
+    @local_13 = current_map;
+    if (local_12 is local_13) {
+        local_11 = 0;
+    }
+    @local_7 = current_map;
+    @local_6 = null;
+    if ((local_11 != 0) && (local_7 !is local_6)) {
+        if (!current_map.dungeon && arg2.dungeon) {
+            local_16 = prevx;
+            local_17 = prevy;
+            if ((prevx < 0) || (prevy < 0)) {
+                local_16 = xpos;
+                local_17 = ypos;
+            }
+            no_dungeon.x = local_16;
+            no_dungeon.y = local_17;
+            no_dungeon.internal_name = current_map.internal_name;
+            no_dungeon.set = true;
+        }
+        current_map.exit_map();
+    }
+    @local_6 = current_map;
+    @local_7 = null;
+    if (local_6 !is local_7) {
+        @local_20 = play_se(arg3, false, 0.0, 0, "sounds/", false);
+        if (arg5 > 0) {
+            rest(arg5);
+        }
+    }
+    @local_3 = arg6;
+    @local_4 = null;
+    if (local_3 !is local_4) {
+        arg6(null);
+    }
+    @current_map = arg2;
+    if (local_11 != 0) {
+        arg2.enter_map(arg0, arg1);
+        @local_22 = current_timer;
+        @local_23 = null;
+        if (local_22 !is local_23) {
+            current_timer.enter_new_map(arg2.internal_name);
+        }
+    } else {
+        move_player(arg0, arg1);
+        if (local_11 == 0) {
+            arg2.play_appropriate_song();
+        }
+    }
+    if (current_bgm == local_5) {
+        rest(200);
+    }
+    if (display_area_names && arg4) {
+        speak(arg2.name, false, true, true);
+    }
+    update();
+    current_map.check_interacts(false, false, false);
+}
+
+int setup_trade(trade_criteria arg0, character@ arg1, string arg2, bool arg3 = true)
+{
+    character@[]@ local_6;
+    character@ local_5;
+    character@ local_11;
+    string local_15;
+    string local_16;
+    character@ local_17;
+    arg1.original_tamer = arg2;
+    arg1.capture_text = (("Received from " + arg2) + " from a trade.");
+    while (true) {
+        menu_only_select_manamon = arg0.species;
+        @local_6 = your_party;
+        @local_5 = select_party_member(local_6, true, "%defaulttext%", 1, true);
+        menu_only_select_manamon = -1;
+        @local_11 = null;
+        if (local_5 is local_11) {
+            return 1;
+        }
+        if (local_5.type != arg0.species) {
+            return 2;
+        }
+        if (((arg0.min_level > 0) && (local_5.level < arg0.min_level)) || ((arg0.max_level > 0) && (local_5.level > arg0.max_level))) {
+            local_15 = "No[nc]Yes";
+            local_16 = (local_5.display_name + " does not meet all of the requirements, do you want to pick another?");
+            if (multiple_choice(local_16, local_15, "question", false, true, true) == 2) {
+                continue;
+            }
+            return 2;
+        }
+        @local_11 = local_5;
+        if (warn_trade(local_11)) {
+            return 1;
+        }
+        if (arg3) {
+            arg1.set_level(local_5.level, true, true);
+        }
+        @local_6 = your_party;
+        @local_11 = arg1;
+        @local_17 = local_5;
+        perform_trade(local_17, local_11, local_6);
+        break;
+    }
+    return 0;
+}
+
+void perform_trade(character@ arg0, character@ arg1, character@[]@ arg2 = @ your_party)
+{
+    character@ local_2;
+    character@[]@ local_3;
+    tamer@ local_5;
+    string local_7;
+    sound@ local_8;
+    string local_20;
+    @local_2 = arg0;
+    @local_3 = arg2;
+    @arg2[get_party_member_index(local_3, local_2)] = arg1;
+    @arg1.owner_party = arg2;
+    @local_5 = player;
+    @arg1.owner_tamer = local_5;
+    arg1.controlled = true;
+    local_7 = string("");
+    arg1.set_display_name(local_7);
+    arg1.original_tamer_id = generate_tamer_id(arg1.original_tamer);
+    @local_2 = arg1;
+    received_manamon(local_2);
+    @local_8 = music;
+    fade(local_8, music.get_volume(), -60.0, 1000.0, true);
+    local_7 = ("Goodbye " + arg0.display_name);
+    speak(local_7, false, true, true);
+    local_7 = string("");
+    local_20 = "trade";
+    @local_8 = play_se(local_20, false, 0.0, 0, local_7, false);
+    rest(1196);
+    if (voice.speaking()) {
+        voice.stop();
+    }
+    play_manamon_sfx(arg0.type, false, 0);
+    rest(16000);
+    play_manamon_sfx(arg1.type, true, 0);
+    play_me("join_party", true, false, true);
+    @local_8 = music;
+    fade(local_8, -60.0, double(default_volume), 1000.0, true);
+    arg1.add_criterion(2, -1);
+    arg1.check_transformations();
+    arg1.reset_transformation_criteria();
+    if ((arg1.original_tamer_id != player.tamer_id) && (arg1.nickname != "")) {
+        arg1.can_change_nickname = false;
+    }
+    if (get_obedience_level() < arg1.level) {
+        arg1.disobedient = true;
+    }
+}
+
+trade_criteria@ create_criteria(int arg0, int arg1 = - 1, int arg2 = - 1)
+{
+    trade_criteria@ local_1;
+    @local_1 = trade_criteria();
+    local_1.species = arg0;
+    local_1.min_level = arg1;
+    local_1.max_level = arg2;
+    return local_1;
+}
+
+bool warn_trade(character@ arg0)
+{
+    string[]@ local_1;
+    int local_2;
+    int local_4;
+    string local_5;
+    item@ local_13;
+    item@ local_14;
+    string[]@ local_15;
+    string local_8;
+    string local_17;
+    string local_18;
+    @local_1 = array<string>();
+    local_2 = arg0.accessories.get_length();
+    for (local_4 = 0; local_4 < local_2; local_4++) {
+        local_5 = (a_or_an(arg0.accessories[local_4].name, false, true) + " ");
+        if (!arg0.accessories[local_4].include_a_or_an()) {
+            local_5 = "";
+        }
+        local_1.insert_last((local_5 + arg0.accessories[local_4].name));
+    }
+    @local_13 = arg0.held_item;
+    @local_14 = null;
+    if (local_13 !is local_14) {
+        local_1.insert_last(a_or_an(arg0.held_item.name, false, false));
+    }
+    if (local_1.is_empty()) {
+        return false;
+    }
+    @local_15 = local_1;
+    local_5 = combine_strings(local_15, "and");
+    local_8 = (("If you trade this Manamon, you will lose " + local_5) + ".");
+    speak(local_8, true, true, false);
+    local_17 = "No[nc]Yes";
+    local_18 = "Do you want to perform the trade anyway?";
+    if (multiple_choice(local_18, local_17, "question", false, true, true) == 1) {
+        return true;
+    }
+    return false;
+}
+
+void initialize_voices()
+{
+    voice_manager@ local_1;
+    @local_1 = voice_manager();
+    local_1.reset();
+    local_1.owner_type = 145;
+    local_1.add(0, "sounds/voice/monster/ampheakub/intro", 1);
+    local_1.add(1, "sounds/voice/monster/ampheakub/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/ampheakub/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 104;
+    local_1.add(0, "sounds/voice/monster/aperishian/intro", 1);
+    local_1.add(1, "sounds/voice/monster/aperishian/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/aperishian/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 4;
+    local_1.add(0, "sounds/voice/monster/aquaffe/intro", 1);
+    local_1.add(1, "sounds/voice/monster/aquaffe/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/aquaffe/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 84;
+    local_1.add(0, "sounds/voice/monster/arctana/intro", 1);
+    local_1.add(1, "sounds/voice/monster/arctana/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/arctana/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 60;
+    local_1.add(0, "sounds/voice/monster/autoson/intro", 1);
+    local_1.add(1, "sounds/voice/monster/autoson/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/autoson/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 9;
+    local_1.add(0, "sounds/voice/monster/banyardan/intro", 1);
+    local_1.add(1, "sounds/voice/monster/banyardan/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/banyardan/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 64;
+    local_1.add(0, "sounds/voice/monster/bayowoof/intro", 1);
+    local_1.add(1, "sounds/voice/monster/bayowoof/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/bayowoof/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 146;
+    local_1.add(0, "sounds/voice/monster/bearran/intro", 1);
+    local_1.add(1, "sounds/voice/monster/bearran/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/bearran/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 35;
+    local_1.add(0, "sounds/voice/monster/bellaard/intro", 1);
+    local_1.add(1, "sounds/voice/monster/bellaard/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/bellaard/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 124;
+    local_1.add(0, "sounds/voice/monster/blaizond/intro", 1);
+    local_1.add(1, "sounds/voice/monster/blaizond/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/blaizond/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 63;
+    local_1.add(0, "sounds/voice/monster/boibul/intro", 1);
+    local_1.add(1, "sounds/voice/monster/boibul/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/boibul/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 96;
+    local_1.add(0, "sounds/voice/monster/bombusect/intro", 1);
+    local_1.add(1, "sounds/voice/monster/bombusect/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/bombusect/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 8;
+    local_1.add(0, "sounds/voice/monster/bulpine/intro", 1);
+    local_1.add(1, "sounds/voice/monster/bulpine/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/bulpine/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 83;
+    local_1.add(0, "sounds/voice/monster/burgan/intro", 1);
+    local_1.add(1, "sounds/voice/monster/burgan/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/burgan/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 95;
+    local_1.add(0, "sounds/voice/monster/cacone/intro", 1);
+    local_1.add(1, "sounds/voice/monster/cacone/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/cacone/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 34;
+    local_1.add(0, "sounds/voice/monster/chingle/intro", 1);
+    local_1.add(1, "sounds/voice/monster/chingle/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/chingle/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 112;
+    local_1.add(0, "sounds/voice/monster/chiroperta/intro", 1);
+    local_1.add(1, "sounds/voice/monster/chiroperta/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/chiroperta/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 59;
+    local_1.add(0, "sounds/voice/monster/craggallem/intro", 1);
+    local_1.add(1, "sounds/voice/monster/craggallem/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/craggallem/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 85;
+    local_1.add(0, "sounds/voice/monster/deciced/intro", 1);
+    local_1.add(1, "sounds/voice/monster/deciced/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/deciced/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 62;
+    local_1.add(0, "sounds/voice/monster/domestress/intro", 1);
+    local_1.add(1, "sounds/voice/monster/domestress/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/domestress/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 110;
+    local_1.add(0, "sounds/voice/monster/donnammer/intro", 1);
+    local_1.add(1, "sounds/voice/monster/donnammer/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/donnammer/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 111;
+    local_1.add(0, "sounds/voice/monster/dormanoid/intro", 1);
+    local_1.add(1, "sounds/voice/monster/dormanoid/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/dormanoid/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 120;
+    local_1.add(0, "sounds/voice/monster/drabao/intro", 1);
+    local_1.add(1, "sounds/voice/monster/drabao/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/drabao/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 121;
+    local_1.add(0, "sounds/voice/monster/dragetull/intro", 1);
+    local_1.add(1, "sounds/voice/monster/dragetull/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/dragetull/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 122;
+    local_1.add(0, "sounds/voice/monster/dragomier/intro", 1);
+    local_1.add(1, "sounds/voice/monster/dragomier/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/dragomier/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 74;
+    local_1.add(0, "sounds/voice/monster/dramegon/intro", 1);
+    local_1.add(1, "sounds/voice/monster/dramegon/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/dramegon/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 126;
+    local_1.add(0, "sounds/voice/monster/duskond/intro", 1);
+    local_1.add(1, "sounds/voice/monster/duskond/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/duskond/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 138;
+    local_1.add(0, "sounds/voice/monster/dussoket/intro", 1);
+    local_1.add(1, "sounds/voice/monster/dussoket/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/dussoket/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 15;
+    local_1.add(0, "sounds/voice/monster/eagala/intro", 1);
+    local_1.add(1, "sounds/voice/monster/eagala/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/eagala/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 16;
+    local_1.add(0, "sounds/voice/monster/eagawk/intro", 1);
+    local_1.add(1, "sounds/voice/monster/eagawk/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/eagawk/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 131;
+    local_1.add(0, "sounds/voice/monster/effigem/intro", 1);
+    local_1.add(1, "sounds/voice/monster/effigem/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/effigem/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 151;
+    local_1.add(0, "sounds/voice/monster/eksponge/intro", 1);
+    local_1.add(1, "sounds/voice/monster/eksponge/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/eksponge/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 109;
+    local_1.add(0, "sounds/voice/monster/electrist/intro", 1);
+    local_1.add(1, "sounds/voice/monster/electrist/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/electrist/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 125;
+    local_1.add(0, "sounds/voice/monster/elvond/intro", 1);
+    local_1.add(1, "sounds/voice/monster/elvond/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/elvond/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 118;
+    local_1.add(0, "sounds/voice/monster/embird/intro", 1);
+    local_1.add(1, "sounds/voice/monster/embird/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/embird/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 66;
+    local_1.add(0, "sounds/voice/monster/enchandithol/intro", 1);
+    local_1.add(1, "sounds/voice/monster/enchandithol/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/enchandithol/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 69;
+    local_1.add(0, "sounds/voice/monster/erroir/intro", 1);
+    local_1.add(1, "sounds/voice/monster/erroir/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/erroir/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 13;
+    local_1.add(0, "sounds/voice/monster/evillion/intro", 1);
+    local_1.add(1, "sounds/voice/monster/evillion/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/evillion/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 6;
+    local_1.add(0, "sounds/voice/monster/fauntozaur/intro", 1);
+    local_1.add(1, "sounds/voice/monster/fauntozaur/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/fauntozaur/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 106;
+    local_1.add(0, "sounds/voice/monster/feefeye/intro", 1);
+    local_1.add(1, "sounds/voice/monster/feefeye/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/feefeye/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 101;
+    local_1.add(0, "sounds/voice/monster/feruddae/intro", 1);
+    local_1.add(1, "sounds/voice/monster/feruddae/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/feruddae/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 72;
+    local_1.add(0, "sounds/voice/monster/fiendour/intro", 1);
+    local_1.add(1, "sounds/voice/monster/fiendour/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/fiendour/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 93;
+    local_1.add(0, "sounds/voice/monster/finaut/intro", 1);
+    local_1.add(1, "sounds/voice/monster/finaut/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/finaut/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 2;
+    local_1.add(0, "sounds/voice/monster/flammerick/intro", 1);
+    local_1.add(1, "sounds/voice/monster/flammerick/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/flammerick/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 1;
+    local_1.add(0, "sounds/voice/monster/flammia/intro", 1);
+    local_1.add(1, "sounds/voice/monster/flammia/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/flammia/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 107;
+    local_1.add(0, "sounds/voice/monster/foefumb/intro", 1);
+    local_1.add(1, "sounds/voice/monster/foefumb/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/foefumb/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 33;
+    local_1.add(0, "sounds/voice/monster/fowliture/intro", 1);
+    local_1.add(1, "sounds/voice/monster/fowliture/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/fowliture/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 140;
+    local_1.add(0, "sounds/voice/monster/frenrir/intro", 1);
+    local_1.add(1, "sounds/voice/monster/frenrir/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/frenrir/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 41;
+    local_1.add(0, "sounds/voice/monster/friggle/intro", 1);
+    local_1.add(1, "sounds/voice/monster/friggle/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/friggle/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 42;
+    local_1.add(0, "sounds/voice/monster/frorgeril/intro", 1);
+    local_1.add(1, "sounds/voice/monster/frorgeril/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/frorgeril/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 94;
+    local_1.add(0, "sounds/voice/monster/fyngon/intro", 1);
+    local_1.add(1, "sounds/voice/monster/fyngon/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/fyngon/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 22;
+    local_1.add(0, "sounds/voice/monster/fyrate/intro", 1);
+    local_1.add(1, "sounds/voice/monster/fyrate/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/fyrate/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 21;
+    local_1.add(0, "sounds/voice/monster/fyste/intro", 1);
+    local_1.add(1, "sounds/voice/monster/fyste/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/fyste/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 152;
+    local_1.add(0, "sounds/voice/monster/galvana/intro", 1);
+    local_1.add(1, "sounds/voice/monster/galvana/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/galvana/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 108;
+    local_1.add(0, "sounds/voice/monster/garganchan/intro", 1);
+    local_1.add(1, "sounds/voice/monster/garganchan/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/garganchan/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 113;
+    local_1.add(0, "sounds/voice/monster/ghoperto/intro", 1);
+    local_1.add(1, "sounds/voice/monster/ghoperto/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/ghoperto/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 70;
+    local_1.add(0, "sounds/voice/monster/ghoulad/intro", 1);
+    local_1.add(1, "sounds/voice/monster/ghoulad/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/ghoulad/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 5;
+    local_1.add(0, "sounds/voice/monster/girmarine/intro", 1);
+    local_1.add(1, "sounds/voice/monster/girmarine/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/girmarine/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 19;
+    local_1.add(0, "sounds/voice/monster/globular/intro", 1);
+    local_1.add(1, "sounds/voice/monster/globular/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/globular/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 57;
+    local_1.add(0, "sounds/voice/monster/granate/intro", 1);
+    local_1.add(1, "sounds/voice/monster/granate/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/granate/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 82;
+    local_1.add(0, "sounds/voice/monster/grandlan/intro", 1);
+    local_1.add(1, "sounds/voice/monster/grandlan/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/grandlan/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 147;
+    local_1.add(0, "sounds/voice/monster/grizzlord/intro", 1);
+    local_1.add(1, "sounds/voice/monster/grizzlord/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/grizzlord/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 81;
+    local_1.add(0, "sounds/voice/monster/groller/intro", 1);
+    local_1.add(1, "sounds/voice/monster/groller/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/groller/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 80;
+    local_1.add(0, "sounds/voice/monster/gronk/intro", 1);
+    local_1.add(1, "sounds/voice/monster/gronk/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/gronk/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 99;
+    local_1.add(0, "sounds/voice/monster/guerrerrol/intro", 1);
+    local_1.add(1, "sounds/voice/monster/guerrerrol/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/guerrerrol/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 139;
+    local_1.add(0, "sounds/voice/monster/houndorf/intro", 1);
+    local_1.add(1, "sounds/voice/monster/houndorf/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/houndorf/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 38;
+    local_1.add(0, "sounds/voice/monster/hydrake/intro", 1);
+    local_1.add(1, "sounds/voice/monster/hydrake/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/hydrake/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 73;
+    local_1.add(0, "sounds/voice/monster/hydrobird/intro", 1);
+    local_1.add(1, "sounds/voice/monster/hydrobird/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/hydrobird/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 156;
+    local_1.add(0, "sounds/voice/monster/irroadium/intro", 1);
+    local_1.add(1, "sounds/voice/monster/irroadium/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/irroadium/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 161;
+    local_1.add(0, "sounds/voice/monster/irroadium_boss/intro", 1);
+    local_1.add(1, "sounds/voice/monster/irroadium_boss/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/irroadium_boss/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 65;
+    local_1.add(0, "sounds/voice/monster/jackanaipe/intro", 1);
+    local_1.add(1, "sounds/voice/monster/jackanaipe/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/jackanaipe/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 28;
+    local_1.add(0, "sounds/voice/monster/jiminar/intro", 1);
+    local_1.add(1, "sounds/voice/monster/jiminar/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/jiminar/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 29;
+    local_1.add(0, "sounds/voice/monster/jiminite/intro", 1);
+    local_1.add(1, "sounds/voice/monster/jiminite/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/jiminite/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 30;
+    local_1.add(0, "sounds/voice/monster/jimitron/intro", 1);
+    local_1.add(1, "sounds/voice/monster/jimitron/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/jimitron/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 45;
+    local_1.add(0, "sounds/voice/monster/junanchel/intro", 1);
+    local_1.add(1, "sounds/voice/monster/junanchel/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/junanchel/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 153;
+    local_1.add(0, "sounds/voice/monster/kinidul/intro", 1);
+    local_1.add(1, "sounds/voice/monster/kinidul/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/kinidul/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 135;
+    local_1.add(0, "sounds/voice/monster/lamgurk/intro", 1);
+    local_1.add(1, "sounds/voice/monster/lamgurk/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/lamgurk/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 48;
+    local_1.add(0, "sounds/voice/monster/larvae/intro", 1);
+    local_1.add(1, "sounds/voice/monster/larvae/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/larvae/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 49;
+    local_1.add(0, "sounds/voice/monster/lavalan/intro", 1);
+    local_1.add(1, "sounds/voice/monster/lavalan/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/lavalan/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 7;
+    local_1.add(0, "sounds/voice/monster/leefox/intro", 1);
+    local_1.add(1, "sounds/voice/monster/leefox/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/leefox/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 56;
+    local_1.add(0, "sounds/voice/monster/leonatar/intro", 1);
+    local_1.add(1, "sounds/voice/monster/leonatar/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/leonatar/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 54;
+    local_1.add(0, "sounds/voice/monster/leonra/intro", 1);
+    local_1.add(1, "sounds/voice/monster/leonra/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/leonra/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 55;
+    local_1.add(0, "sounds/voice/monster/lonar/intro", 1);
+    local_1.add(1, "sounds/voice/monster/lonar/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/lonar/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 75;
+    local_1.add(0, "sounds/voice/monster/loonis/intro", 1);
+    local_1.add(1, "sounds/voice/monster/loonis/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/loonis/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 50;
+    local_1.add(0, "sounds/voice/monster/magmizire/intro", 1);
+    local_1.add(1, "sounds/voice/monster/magmizire/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/magmizire/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 51;
+    local_1.add(0, "sounds/voice/monster/manja/intro", 1);
+    local_1.add(1, "sounds/voice/monster/manja/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/manja/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 17;
+    local_1.add(0, "sounds/voice/monster/martiagle/intro", 1);
+    local_1.add(1, "sounds/voice/monster/martiagle/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/martiagle/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 78;
+    local_1.add(0, "sounds/voice/monster/merembear/intro", 1);
+    local_1.add(1, "sounds/voice/monster/merembear/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/merembear/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 11;
+    local_1.add(0, "sounds/voice/monster/miterosier/intro", 1);
+    local_1.add(1, "sounds/voice/monster/miterosier/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/miterosier/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 24;
+    local_1.add(0, "sounds/voice/monster/mondevol/intro", 1);
+    local_1.add(1, "sounds/voice/monster/mondevol/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/mondevol/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 23;
+    local_1.add(0, "sounds/voice/monster/montor/intro", 1);
+    local_1.add(1, "sounds/voice/monster/montor/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/montor/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 71;
+    local_1.add(0, "sounds/voice/monster/morghoul/intro", 1);
+    local_1.add(1, "sounds/voice/monster/morghoul/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/morghoul/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 105;
+    local_1.add(0, "sounds/voice/monster/mortrex/intro", 1);
+    local_1.add(1, "sounds/voice/monster/mortrex/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/mortrex/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 12;
+    local_1.add(0, "sounds/voice/monster/murkit/intro", 1);
+    local_1.add(1, "sounds/voice/monster/murkit/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/murkit/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 123;
+    local_1.add(0, "sounds/voice/monster/mutmo/intro", 1);
+    local_1.add(1, "sounds/voice/monster/mutmo/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/mutmo/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 91;
+    local_1.add(0, "sounds/voice/monster/myaneko/intro", 1);
+    local_1.add(1, "sounds/voice/monster/myaneko/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/myaneko/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 52;
+    local_1.add(0, "sounds/voice/monster/niamanja/intro", 1);
+    local_1.add(1, "sounds/voice/monster/niamanja/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/niamanja/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 53;
+    local_1.add(0, "sounds/voice/monster/ninjarkin/intro", 1);
+    local_1.add(1, "sounds/voice/monster/ninjarkin/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/ninjarkin/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 27;
+    local_1.add(0, "sounds/voice/monster/orystar/intro", 1);
+    local_1.add(1, "sounds/voice/monster/orystar/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/orystar/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 31;
+    local_1.add(0, "sounds/voice/monster/owlaw/intro", 1);
+    local_1.add(1, "sounds/voice/monster/owlaw/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/owlaw/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 32;
+    local_1.add(0, "sounds/voice/monster/owlex/intro", 1);
+    local_1.add(1, "sounds/voice/monster/owlex/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/owlex/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 89;
+    local_1.add(0, "sounds/voice/monster/paladine/intro", 1);
+    local_1.add(1, "sounds/voice/monster/paladine/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/paladine/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 88;
+    local_1.add(0, "sounds/voice/monster/palador/intro", 1);
+    local_1.add(1, "sounds/voice/monster/palador/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/palador/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 39;
+    local_1.add(0, "sounds/voice/monster/pandourbit/intro", 1);
+    local_1.add(1, "sounds/voice/monster/pandourbit/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/pandourbit/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 158;
+    local_1.add(0, "sounds/voice/monster/peggisen/intro", 1);
+    local_1.add(1, "sounds/voice/monster/peggisen/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/peggisen/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 144;
+    local_1.add(0, "sounds/voice/monster/placebot/intro", 1);
+    local_1.add(1, "sounds/voice/monster/placebot/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/placebot/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 154;
+    local_1.add(0, "sounds/voice/monster/polosses/intro", 1);
+    local_1.add(1, "sounds/voice/monster/polosses/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/polosses/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 58;
+    local_1.add(0, "sounds/voice/monster/promolder/intro", 1);
+    local_1.add(1, "sounds/voice/monster/promolder/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/promolder/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 97;
+    local_1.add(0, "sounds/voice/monster/pythor/intro", 1);
+    local_1.add(1, "sounds/voice/monster/pythor/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/pythor/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 47;
+    local_1.add(0, "sounds/voice/monster/ratiera/intro", 1);
+    local_1.add(1, "sounds/voice/monster/ratiera/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/ratiera/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 46;
+    local_1.add(0, "sounds/voice/monster/ratsal/intro", 1);
+    local_1.add(1, "sounds/voice/monster/ratsal/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/ratsal/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 37;
+    local_1.add(0, "sounds/voice/monster/recobrah/intro", 1);
+    local_1.add(1, "sounds/voice/monster/recobrah/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/recobrah/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 142;
+    local_1.add(0, "sounds/voice/monster/redonkeus/intro", 1);
+    local_1.add(1, "sounds/voice/monster/redonkeus/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/redonkeus/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 86;
+    local_1.add(0, "sounds/voice/monster/reefe/intro", 1);
+    local_1.add(1, "sounds/voice/monster/reefe/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/reefe/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 143;
+    local_1.add(0, "sounds/voice/monster/remullion/intro", 1);
+    local_1.add(1, "sounds/voice/monster/remullion/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/remullion/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 150;
+    local_1.add(0, "sounds/voice/monster/rhinodyo/intro", 1);
+    local_1.add(1, "sounds/voice/monster/rhinodyo/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/rhinodyo/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 127;
+    local_1.add(0, "sounds/voice/monster/roazah/intro", 1);
+    local_1.add(1, "sounds/voice/monster/roazah/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/roazah/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 76;
+    local_1.add(0, "sounds/voice/monster/sacroloon/intro", 1);
+    local_1.add(1, "sounds/voice/monster/sacroloon/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/sacroloon/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 114;
+    local_1.add(0, "sounds/voice/monster/sansuran/intro", 1);
+    local_1.add(1, "sounds/voice/monster/sansuran/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/sansuran/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 115;
+    local_1.add(0, "sounds/voice/monster/sansurgion/intro", 1);
+    local_1.add(1, "sounds/voice/monster/sansurgion/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/sansurgion/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 43;
+    local_1.add(0, "sounds/voice/monster/sapple/intro", 1);
+    local_1.add(1, "sounds/voice/monster/sapple/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/sapple/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 132;
+    local_1.add(0, "sounds/voice/monster/sculpton/intro", 1);
+    local_1.add(1, "sounds/voice/monster/sculpton/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/sculpton/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 134;
+    local_1.add(0, "sounds/voice/monster/sheepit/intro", 1);
+    local_1.add(1, "sounds/voice/monster/sheepit/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/sheepit/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 133;
+    local_1.add(0, "sounds/voice/monster/simulon/intro", 1);
+    local_1.add(1, "sounds/voice/monster/simulon/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/simulon/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 20;
+    local_1.add(0, "sounds/voice/monster/skirial/intro", 1);
+    local_1.add(1, "sounds/voice/monster/skirial/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/skirial/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 79;
+    local_1.add(0, "sounds/voice/monster/sluggugg/intro", 1);
+    local_1.add(1, "sounds/voice/monster/sluggugg/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/sluggugg/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 141;
+    local_1.add(0, "sounds/voice/monster/snowmonno/intro", 1);
+    local_1.add(1, "sounds/voice/monster/snowmonno/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/snowmonno/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 103;
+    local_1.add(0, "sounds/voice/monster/spirost/intro", 1);
+    local_1.add(1, "sounds/voice/monster/spirost/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/spirost/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 44;
+    local_1.add(0, "sounds/voice/monster/sprucel/intro", 1);
+    local_1.add(1, "sounds/voice/monster/sprucel/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/sprucel/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 136;
+    local_1.add(0, "sounds/voice/monster/squarpha/intro", 1);
+    local_1.add(1, "sounds/voice/monster/squarpha/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/squarpha/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 10;
+    local_1.add(0, "sounds/voice/monster/squirmunk/intro", 1);
+    local_1.add(1, "sounds/voice/monster/squirmunk/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/squirmunk/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 102;
+    local_1.add(0, "sounds/voice/monster/steellion/intro", 1);
+    local_1.add(1, "sounds/voice/monster/steellion/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/steellion/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 87;
+    local_1.add(0, "sounds/voice/monster/submenno/intro", 1);
+    local_1.add(1, "sounds/voice/monster/submenno/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/submenno/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 117;
+    local_1.add(0, "sounds/voice/monster/sullorb/intro", 1);
+    local_1.add(1, "sounds/voice/monster/sullorb/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/sullorb/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 157;
+    local_1.add(0, "sounds/voice/monster/tabalus/intro", 1);
+    local_1.add(1, "sounds/voice/monster/tabalus/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/tabalus/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 40;
+    local_1.add(0, "sounds/voice/monster/tadder/intro", 1);
+    local_1.add(1, "sounds/voice/monster/tadder/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/tadder/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 148;
+    local_1.add(0, "sounds/voice/monster/tarba/intro", 1);
+    local_1.add(1, "sounds/voice/monster/tarba/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/tarba/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 149;
+    local_1.add(0, "sounds/voice/monster/tarboo/intro", 1);
+    local_1.add(1, "sounds/voice/monster/tarboo/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/tarboo/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 77;
+    local_1.add(0, "sounds/voice/monster/tedibern/intro", 1);
+    local_1.add(1, "sounds/voice/monster/tedibern/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/tedibern/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 90;
+    local_1.add(0, "sounds/voice/monster/tenshaino/intro", 1);
+    local_1.add(1, "sounds/voice/monster/tenshaino/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/tenshaino/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 100;
+    local_1.add(0, "sounds/voice/monster/terruffalo/intro", 1);
+    local_1.add(1, "sounds/voice/monster/terruffalo/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/terruffalo/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 128;
+    local_1.add(0, "sounds/voice/monster/thornita/intro", 1);
+    local_1.add(1, "sounds/voice/monster/thornita/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/thornita/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 98;
+    local_1.add(0, "sounds/voice/monster/thundron/intro", 1);
+    local_1.add(1, "sounds/voice/monster/thundron/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/thundron/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 14;
+    local_1.add(0, "sounds/voice/monster/tigrath/intro", 1);
+    local_1.add(1, "sounds/voice/monster/tigrath/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/tigrath/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 61;
+    local_1.add(0, "sounds/voice/monster/titomaton/intro", 1);
+    local_1.add(1, "sounds/voice/monster/titomaton/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/titomaton/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 129;
+    local_1.add(0, "sounds/voice/monster/torto/intro", 1);
+    local_1.add(1, "sounds/voice/monster/torto/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/torto/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 92;
+    local_1.add(0, "sounds/voice/monster/trumer/intro", 1);
+    local_1.add(1, "sounds/voice/monster/trumer/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/trumer/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 130;
+    local_1.add(0, "sounds/voice/monster/turoison/intro", 1);
+    local_1.add(1, "sounds/voice/monster/turoison/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/turoison/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 3;
+    local_1.add(0, "sounds/voice/monster/tylavile/intro", 1);
+    local_1.add(1, "sounds/voice/monster/tylavile/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/tylavile/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 36;
+    local_1.add(0, "sounds/voice/monster/vibrogen/intro", 1);
+    local_1.add(1, "sounds/voice/monster/vibrogen/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/vibrogen/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 116;
+    local_1.add(0, "sounds/voice/monster/viralite/intro", 1);
+    local_1.add(1, "sounds/voice/monster/viralite/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/viralite/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 119;
+    local_1.add(0, "sounds/voice/monster/vultair/intro", 1);
+    local_1.add(1, "sounds/voice/monster/vultair/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/vultair/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 67;
+    local_1.add(0, "sounds/voice/monster/wizz/intro", 1);
+    local_1.add(1, "sounds/voice/monster/wizz/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/wizz/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 68;
+    local_1.add(0, "sounds/voice/monster/wizzell/intro", 1);
+    local_1.add(1, "sounds/voice/monster/wizzell/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/wizzell/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 18;
+    local_1.add(0, "sounds/voice/monster/wormar/intro", 1);
+    local_1.add(1, "sounds/voice/monster/wormar/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/wormar/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 137;
+    local_1.add(0, "sounds/voice/monster/zapistan/intro", 1);
+    local_1.add(1, "sounds/voice/monster/zapistan/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/zapistan/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 155;
+    local_1.add(0, "sounds/voice/monster/zeognioss/intro", 1);
+    local_1.add(1, "sounds/voice/monster/zeognioss/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/zeognioss/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 25;
+    local_1.add(0, "sounds/voice/monster/zinbat/intro", 1);
+    local_1.add(1, "sounds/voice/monster/zinbat/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/zinbat/die", 1);
+    voices.insert_last(local_1);
+    local_1.reset();
+    local_1.owner_type = 26;
+    local_1.add(0, "sounds/voice/monster/zintrabat/intro", 1);
+    local_1.add(1, "sounds/voice/monster/zintrabat/hurt", 1);
+    local_1.add(3, "sounds/voice/monster/zintrabat/die", 1);
+    voices.insert_last(local_1);
+}
+
+int rpg_callback(dynamic_menu@ arg0, string arg1 = "")
+{
+    string local_5;
+    character@ local_11;
+    character@ local_12;
+    character@[]@ local_13;
+    character@[]@ local_14;
+    int local_16;
+    character@[]@ local_17;
+    skill@[]@ local_18;
+    skill@[]@ local_19;
+    skill@ local_20;
+    collect@[]@ local_21;
+    collect@[]@ local_22;
+    collect@ local_23;
+    shop@ local_24;
+    shop@ local_25;
+    double local_27;
+    int local_15;
+    wireless_manager@ local_30;
+    wireless_manager@ local_31;
+    local_5 = menu.get_option_text((arg0.get_position() - 1));
+    allow_copy_text(local_5);
+    if (menu_viewing_recordings) {
+        if (key_pressed(KEY_DELETE)) {
+            file_delete(("recordings/" + menu_get_item_name(menu.get_position())));
+            menu_deleted_recording = true;
+            return menu.get_position();
+        }
+    }
+    if (menu_manapedia) {
+        if (key_pressed(KEY_S)) {
+            local_5 = (("You have seen " + get_seen_manamon_count()) + " manamon.");
+            speak(local_5, false, true, true);
+        }
+        if (key_pressed(KEY_G)) {
+            local_5 = (("You have caught " + get_caught_manamon_count()) + " manamon.");
+            speak(local_5, false, true, true);
+        }
+        if (key_pressed(KEY_F)) {
+            return -2;
+        }
+        if (key_pressed(KEY_R)) {
+            return -3;
+        }
+    }
+    @local_11 = menu_focus_character;
+    @local_12 = null;
+    @local_13 = menu_focus_party;
+    @local_14 = null;
+    if ((local_11 !is local_12) && (local_13 is local_14)) {
+        @local_12 = menu_focus_character;
+        check_character(local_12, true, menu_manapedia);
+    }
+    @local_14 = menu_focus_party;
+    @local_13 = null;
+    if (local_14 !is local_13) {
+        local_15--;
+        local_15 = (arg0.get_position() + menu_manamon_index_modifier);
+        if ((local_15 > -1) && (local_15 < menu_focus_party.get_length())) {
+            local_16 = 0;
+            @local_17 = menu_focus_party;
+            @local_13 = your_party;
+            if ((local_17 is local_13) || menu_viewing_partition) {
+                local_16 = 1;
+            }
+            @local_13 = menu_focus_party;
+            @local_12 = menu_focus_party[local_15];
+            check_character(local_12, (local_16 != 0), menu_manapedia);
+        }
+    }
+    @local_18 = menu_focus_skills;
+    @local_19 = null;
+    if (local_18 !is local_19) {
+        local_15 = arg0.get_position();
+        local_15--;
+        if ((local_15 > -1) && (local_15 < menu_focus_skills.get_length())) {
+            @local_19 = menu_focus_skills;
+            @local_20 = menu_focus_skills[local_15];
+            examine_skill(local_20);
+        }
+    }
+    @local_21 = menu_focus_item_list;
+    @local_22 = null;
+    if (local_21 !is local_22) {
+        local_15--;
+        local_15 = (arg0.get_position() - menu_item_index_modifier);
+        if ((local_15 > -1) && (local_15 < menu_focus_item_list.get_length())) {
+            @local_22 = menu_focus_item_list;
+            @local_23 = menu_focus_item_list[local_15];
+            view_item_keystrokes(local_23);
+        }
+    }
+    @local_24 = menu_focus_shop;
+    @local_25 = null;
+    if (local_24 !is local_25) {
+        if (key_pressed(KEY_G)) {
+            local_27 = menu_focus_shop.get_total_money();
+            local_5 = (((local_27 + " ") + menu_focus_shop.get_currency(int(local_27))) + ".");
+            speak(local_5, false, true, true);
+        }
+        if (key_pressed(KEY_I)) {
+            @local_23 = inventory_menu(true, false, false);
+        }
+    }
+    local_15 = 0;
+    @local_30 = online;
+    @local_31 = null;
+    if (local_30 !is local_31) {
+        local_15 = 1;
+    }
+    waiting(true, true);
+    if (local_15 != 0) {
+        online.handle_last_event_disconnect();
+        online.text_messaging();
+        if (menu_check_for_disconnects && online.communication_terminated()) {
+            return -10;
+        }
+    }
+    return 0;
+}
+
+int tile_callback(int arg0, int arg1, int arg2, int arg3, string arg4 = "")
+{
+    if (!is_allowed_here(arg0, arg1, false, false, -1, -1)) {
+        return 10;
+    }
+    return 0;
+}
+
+void flier_manager(interact@ arg0)
+{
+    field_flier@ local_2;
+    field_flier@ local_3;
+    string local_8;
+    int local_4;
+    collect@ local_12;
+    string local_10;
+    interact@ local_15;
+    interact@[]@ local_16;
+    string local_9;
+    sound@ local_17;
+    while (true) {
+        if (false) {
+            break;
+        }
+        @local_2 = field_flier();
+        @local_3 = cast<field_flier@>(arg0);
+        local_2 = local_3;
+        local_8 = "flier_open";
+        local_4 = multiple_choice("What do you want to do with the flier?", "Read flier[nc]Pick up flier[nc]Do nothing", local_8, false, true, true);
+        if (local_4 == 1) {
+            arg0.check_texts();
+            continue;
+        }
+        if (local_4 == 2) {
+            @local_12 = local_2.origin_item;
+            store_item(local_12);
+            local_10 = (((player.name + " picked up the ") + local_2.origin_item.name) + ".");
+            storyline_scroll(local_10, true, true, false);
+            @local_15 = arg0;
+            @local_16 = global_interacts;
+            remove_interact(local_16, local_15);
+            @local_15 = arg0;
+            @local_16 = current_map.interacts;
+            remove_interact(local_16, local_15);
+            return;
+        }
+        if (local_4 == 3) {
+            local_9 = string("");
+            @local_17 = play_se("flier_close", true, 0.0, 0, local_9, false);
+            return;
+        }
+    }
+}
+
+int user_level_damage(turn@ arg0, bool arg1)
+{
+    return arg0.user.level;
+}
+
+int sound_wave_formula(turn@ arg0, bool arg1)
+{
+    roulette_wheel_selector@ local_1;
+    int local_2;
+    int local_4;
+    roulette_node@ local_7;
+    string local_10;
+    @local_1 = roulette_wheel_selector();
+    for (local_2 = 1; local_2 <= 5; local_2++) {
+        if ((local_2 == 1) || (local_2 == 2)) {
+        }
+        local_1.add_item(local_2, 6);
+    }
+    for (local_4 = 6; local_4 <= 10; local_4++) {
+        local_1.add_item(local_4, ((10 - local_4) + 1));
+    }
+    @local_7 = local_1.spin_wheel();
+    local_2 = local_7.get_item_type();
+    if (local_2 <= 10) {
+        if (local_2 >= 1) {
+            switch (local_2) {
+                case 1:
+                    local_4 = 10;
+                    break;
+                case 2:
+                    local_4 = 15;
+                    break;
+                case 3:
+                    local_4 = 20;
+                    break;
+                case 4:
+                    local_4 = 25;
+                    break;
+                case 5:
+                    local_4 = 30;
+                    break;
+                case 6:
+                    local_4 = 40;
+                    break;
+                case 7:
+                    local_4 = 50;
+                    break;
+                case 8:
+                    local_4 = 60;
+                    break;
+                case 9:
+                    local_4 = 75;
+                    break;
+                case 10:
+                    local_4 = 100;
+            }
+        }
+    }
+    if (!arg1) {
+        local_10 = ("Power is " + local_2);
+        battle_message(local_10, false);
+    }
+    return local_4;
+}
+
+int volume_level_formula(turn@ arg0, bool arg1)
+{
+    double local_5;
+    local_5 = double((arg0.user.level + 10));
+    return int(round(local_5, -1));
+}
+
+bool phone_handler(telephone@ arg0, string arg1)
+{
+    string local_6;
+    if (arg1 == "911") {
+        arg0.ring(1);
+        storyline_scroll("Prank calling the police is a big no no.[/]Do you actually have anything to say, or are you just playing on the phone?", true, true, false);
+        rest(2000);
+        storyline_scroll("Nope, obviously you've not got anything to say.[/]Goodbye.", true, true, false);
+        return true;
+    }
+    if (arg1 == "999") {
+        arg0.ring(-1);
+        storyline_scroll("Manamon was made in America, we don't recognize the british emergency number.[/]Friggle off.", true, true, false);
+        return true;
+    }
+    if (arg1 == "0") {
+        rest(250);
+        speak("Operator", true, true, false);
+        storyline_scroll("Use the numbers on your keyboard to dial out.[/]The telephone resembles an American telephone.[/]This means typing 1 will allow you to input a long distance number, consisting of 10 digits plus the 1.[/]If your not calling long distance, just type in your 7 digit number.", true, true, false);
+        return true;
+    }
+    if (arg1 == "18006262666") {
+        arg0.ring(-1);
+        storyline_scroll("You have dialed 1 800 Manamon.", false, true, false);
+        if (!diled_1800_manamon) {
+            storyline_scroll("For discovering this phone number, you shall receive a reward.", true, true, false);
+            get_gold(2500, "Obtained %goldamount% gold");
+            diled_1800_manamon = true;
+        }
+        return true;
+    }
+    if (arg1 == "18887774554") {
+        arg0.ring(-1);
+        storyline_scroll("Hello?[/]Hello.[/]Right, guess I'll hang up.", false, true, false);
+        if (!dialed_genius_number) {
+            local_6 = (("Wait, sorry, it's me. I said.[/]Oh, hello. The person said.[/]Who are you?[/]" + player.name) + ". I said.[/]Oh, hi. I'm Preston, how'd you get my number? The person asked.[/]Never mind that. I said.[/]You're kind of weird, ya know. Preston said.[/]I'll see ya round.");
+            storyline_scroll(local_6, true, true, false);
+            global_interacts[preston_slot].set_mode(1);
+            dialed_genius_number = true;
+        }
+        return true;
+    }
+    return false;
+}
+
+int daring_comeback_damage(turn@ arg0, bool arg1)
+{
+    if (arg0.target.stat[0].current <= arg0.user.stat[0].current) {
+        return -1;
+    }
+    return int((arg0.target.stat[0].current - arg0.user.stat[0].current));
+}
+
+int always_40_damage(turn@ arg0, bool arg1)
+{
+    return 40;
+}
+
+int[] elemental_breath_formula(turn@ arg0, bool arg1 = false)
+{
+    int local_1;
+    int local_5;
+    string local_9;
+    int[]@ local_10;
+    int[]@ local_11;
+    local_1 = random(1, 3);
+    local_5 = 1;
+    if (local_1 == 2) {
+        local_5 = 2;
+    }
+    if (local_1 == 3) {
+        local_5 = 4;
+    }
+    local_9 = (get_element_name(local_5) + " damage.");
+    battle_message(local_9, false);
+    @local_10 = array<int>();
+    local_10.insert_last(local_5);
+    @local_11 = array<int>();
+    @local_11 = local_10;
+    return local_11;
+}
+
+bool walk(int arg0)
+{
+    int local_2;
+    int local_3;
+    int local_11;
+    int local_12;
+    walking_timer.restart();
+    facing = arg0;
+    store_player_position();
+    local_2 = xpos;
+    local_3 = ypos;
+    if (arg0 == 0) {
+        ypos += 1;
+        if (!is_allowed_here(xpos, ypos, true, true, local_2, local_3)) {
+            ypos -= 1;
+            return false;
+        }
+    }
+    if (arg0 == 1) {
+        ypos -= 1;
+        if (!is_allowed_here(xpos, ypos, true, true, local_2, local_3)) {
+            ypos += 1;
+            return false;
+        }
+    }
+    if (arg0 == 3) {
+        xpos += 1;
+        if (!is_allowed_here(xpos, ypos, true, true, local_2, local_3)) {
+            xpos -= 1;
+            return false;
+        }
+    }
+    if (arg0 == 2) {
+        xpos -= 1;
+        if (!is_allowed_here(xpos, ypos, true, true, local_2, local_3)) {
+            xpos += 1;
+            return false;
+        }
+    }
+    total_steps += 1;
+    local_11 = xpos;
+    local_12 = ypos;
+    moved_to_tile();
+    if ((local_11 != xpos) || (local_12 != ypos)) {
+        return true;
+    }
+    current_map.check_interacts_act_on_step(local_2, local_3);
+    return true;
+}
+
+bool is_allowed_here(int arg0, int arg1, bool arg2 = true, bool arg3 = true, int arg4 = - 1, int arg5 = - 1)
+{
+    if (solid_tile_in_location(arg0, arg1, arg2, arg4, arg5)) {
+        return false;
+    }
+    if (arg3 && interact_in_location(arg0, arg1, arg2)) {
+        return false;
+    }
+    return true;
+}
+
+void bump_wall()
+{
+    string local_4;
+    local_4 = "sounds/steps/wall/hit.wav";
+    pool.play_stationary(local_4, false, false);
+}
+
+void building_wall_bump()
+{
+    string local_4;
+    local_4 = "sounds/steps/building_wall/hit.wav";
+    pool.play_stationary(local_4, false, false);
+}

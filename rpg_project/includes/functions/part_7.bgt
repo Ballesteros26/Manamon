@@ -1,0 +1,688 @@
+// includes/functions/part_7.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+void backup_party(int arg0, character@[]@ arg1)
+{
+    if (backup_parties.get_length() <= arg0) {
+        backup_parties.resize((arg0 + 1));
+    }
+    backup_parties[arg0] = arg1;
+}
+
+void restore_party(int arg0, bool arg1 = true)
+{
+    string local_6;
+    int local_9;
+    int local_10;
+    character@[]@ local_11;
+    if (arg0 > (backup_parties.get_length() + 1)) {
+        local_6 = (("No backup party entry located at index " + arg0) + ".");
+        error(local_6);
+    }
+    your_party = backup_parties[arg0];
+    local_9 = your_party.get_length();
+    for (local_10 = 0; local_10 < local_9; local_10++) {
+        @local_11 = your_party;
+        @your_party[local_10].owner_party = local_11;
+    }
+    if (arg1) {
+        backup_parties.remove_at(arg0);
+    }
+}
+
+void sleep_in_bed()
+{
+    string local_9;
+    character@[]@ local_10;
+    local_9 = "All manamon have been completely healed.";
+    storyline_scroll(local_9, true, true, false);
+    @local_10 = your_party;
+    heal_all(local_10);
+}
+
+string get_news_story()
+{
+    string[]@ local_1;
+    roulette_wheel_selector@ local_3;
+    int local_6;
+    int local_7;
+    roulette_node@ local_9;
+    string[] __nvgt_list_2_150 = {"Tangerian rap star \"Da Fyste\" has been arrested due to a video he posted on social media depicting him being abusive toward one of his Manamon.[/]Charles Graham, the real name of rapper Da Fyste, issued the following statement.[/]I didn't do nothin' that creature didn't deserve.[/]You got to teach yo manamons to respect yo.[/]It ain't like I were doin' this to a human or nuttin.[/]Da Fyste, who earned his fame as the best caucasian rapper in all of Tangeria, is expected to serve no fewer than three years in prison.[/]Fans of Da Fyste's music are angry since this will result in his new album, \"Strutting on Bodies\", being significantly delayed and possibly canceled.[/]The record studio which publishes his music, Deadline Soundtracks, are distancing themselves from Da Fyste, and have since terminated his contract.", "Barlo Gates, the Manamon Stadium Trophy holder from the year 2x12 to 2x14 has past away after a long fight with heart disease.[/]Barlo Gates, fifty-four, suffered from a rare heart condition known as mortus corde.[/]His predecessor, John Miles, recounted his heated battle with Gates over twenty years ago in vivid detail in an interview conducted shortly after Gates' passing.[/]Connor Evans, Gates' successor, also spoke fondly of Gates' in an interview.[/]Gates is survived by his mother Terry and his three sisters Cathy, Angie, and Judy.", "Tangerian stocks are significantly down today.[/]Stock analysts and stockbrokers are shocked at this significant drop of 5 percent.[/]Lead analyst Fernando Xoc claims the issue should work itself out in the coming weeks and that hasty selling of stocks would be a foolish part on behalf of investers.", "Kiarre, a country located west of Tangeria, remains in serious need of rain.[/]Kiarre has been in a state of drought for a year and a half now, causing many to flee the country.[/]Tangeria, among other countries part of the Exigon pact, have been doing their best to reasonably support Kiarre in this time of great suffering.[/]Many Aquaffe are being bred to help produce water for the country's inhabitants.", "Police say there is still no leads whatsoever on the murder of actress Lia Baibern.[/]The motive for the murder has still not been determined.[/]Police are speculating the cause may be linked to terrorism, but no publicized proof has been cited.[/]Lia's seventeen year old son Alex has said that he did not want to hold a funeral while the investigation was still ongoing.", "Today marks an important day for the M E T A, (the Manamon Ethical Treatment Association).[/]META has been attempting to pass laws in Deldorn which would outlaw the uncivilized practice of eating Manamon.[/]META spokesperson Cozzuki Myerov said, \"META's soul goal is to show countries which still permit and endorse this evil practice that Manamon are more intellegent and more powerful than normal animals, and as such should not be eaten.\"[/]Deldorn has just past the META proposed law, meaning it is no longer one of the last five countries to allow the eating of Manamon.", "Last night, Jonus Harper resigned from his position on the Manamon Stadium Regulations Committee after reports leaked that Harper had been helping some select Tamers through some of the more difficult stadiums by letting the challengers borrow Manamon.[/]These Manamon were supposedly trained for the spesific purpose of defeating the stadium leader the challenger was about to face.[/]After a formal investigation in to the matter, it was discovered Harper made 5000000 gold through offering to lend tamers Manamon for 25000 gold.[/]This has been going on for at least two years.[/]Harper may face up to ten years in prison and a minimum fine of 12000000 gold.[/]Harper refused to make a public statement, despite the severity of the crime.", "Solodey, a religious group which worship the Sun and moon as deities, has put out a long statement regarding Solodey extremism.[/]The article is over ten pages of small print, but the basic point is an official rebuke of violence caused by Solodey extremists.[/]The article begs extremists to fight the spiritual battle with words, not weapons.[/]Nancy Rythman, the leader of the church of Solodism and writer of the article, said earlier this year in an interview that violence is never the way to solve any conflict, and the sacred Solodian texts offer non-violent ways to solve conflict.", "Scientist Samuel Richardson is being awarded an onorary P.H.D. after this twenty-five year old scientist discovered a cure for a common type of genetic deafness in newborns.[/]The treatment has had an eighty-five percent success rate in test subjects as old as fifty-nine years and as young as three weeks.[/]In all cases where the treatment was unsuccessful, the reason was identified and further research is being performed.[/]Richardson has said he is humbled by the gift of the honorary P.H.D., and would not have been disappointed if he had not received the award.[/]He says he does science for the sake of science, not for awards or notoriety.[/]Richardson's own daughter Carry Richardson was born with this genetic disorder.", "Prior Manamon Stadium Trophy Holder Henderson Smith was caught in a state of undress with rock idle Sally Bates.[/]They have both issued a statement that they had been dating for several months but had not wanted their relationship to be public yet.[/]Sally said in a statement, \"Well we were just, ya know, looking for the right time to tell the world about our relationship and I guess whether we like it or not, now is that time.\"[/]The couple has since announced wedding plans.[/]Henderson has stated that vocalist Sean Johnson, a close friend of Sally's, will be their best man.", "A new group has been gaining some momentum with their cause to end Manamon battling.[/]Joanne Austin, the leader of a new group called PMA or Pacifistic Manamon Advicates, had this to say.[/]Manamon look and act like they enjoy battling with their tamers, but that is only because we've psychologically conditioned them to love fighting.[/]This is no better than the enormously illegal sport of dog fighting.[/]Do you not see the double standard here?[/]Opposers of the PMA group cite research showing that Manamon Magic allows a Manamon to healthily and enjoyably fight for sport where dogs, who lack this magical endurance risk extreme injury or death.[/]The M E T A, (the Manamon Ethical Treatment Association), has been attempting to distance themselves from the PMA.", "Tangerian officials are considering new legislation which would remove government funding of new Manamon Tamers.[/]This legislation is not expected to pass as it would likely result in Manamon taming becoming a thing of the past.[/]The legislation includes amendments removing the free hotel stay pollacy for tamers under the age of sixteen, as well as removing starter Manamon funding and market discounts.[/]These laws were proposed in hopes of paying off debts to various countries."};
+    @local_1 = __nvgt_list_2_150;
+    @local_3 = roulette_wheel_selector();
+    local_6 = local_1.get_length();
+    local_7 = 0;
+    for (; local_7 < local_6; local_7++) {
+        if (used_newspaper_entries.find(local_7) > -1) {
+            continue;
+        }
+        local_3.add_item(local_7, 1);
+    }
+    if (false) {
+        return "";
+    }
+    @local_9 = local_3.spin_wheel();
+    local_7 = local_9.get_item_type();
+    used_newspaper_entries.insert_last(local_9.get_item_type());
+    return local_1[local_7];
+}
+
+int get_total_creatures_allowed_on_field(tamer@[]@ arg0)
+{
+    int local_1;
+    int local_3;
+    int local_4;
+    int local_5;
+    local_1 = 0;
+    local_3 = arg0.get_length();
+    for (local_4 = 0; local_4 < local_3; local_4++) {
+        local_5 = arg0[local_4].allowed_creatures_on_field;
+        if (local_5 <= 0) {
+            local_5 = 1;
+        }
+        local_1 += local_5;
+    }
+    return local_1;
+}
+
+string combine_tamer_names(tamer@[] arg0)
+{
+    int local_2;
+    tamer@[]@ local_1;
+    int local_5;
+    int local_6;
+    tamer@ local_7;
+    string local_8;
+    int local_9;
+    int local_10;
+    string[]@ local_13;
+    string[]@ local_14;
+    @local_1 = array<tamer@>();
+    while (true) {
+        if (arg0.is_empty()) {
+            break;
+        }
+        local_2 = arg0[0].tamer_type.id;
+        local_5 = arg0.get_length();
+        for (local_6 = 0; local_6 < local_5; local_6++) {
+            if (local_2 == arg0[local_6].tamer_type.id) {
+                @local_7 = arg0[local_6];
+                local_1.insert_last(local_7);
+                arg0.remove_at(local_6);
+                local_6--;
+                local_5--;
+            }
+        }
+    }
+    local_6 = local_1.get_length();
+    local_5 = 0;
+    while (local_9 < local_6) {
+        local_9 = (local_6 - 1);
+        for (local_10 = local_5; local_10 < local_6; local_10++) {
+            if (local_1[local_5].tamer_type.id != local_1[local_10].tamer_type.id) {
+                local_9 = (local_10 - 1);
+                break;
+            }
+        }
+        if (local_9 != local_5) {
+            local_8 += get_plural(local_1[local_5].tamer_type.name);
+        } else {
+            local_8 += local_1[local_5].tamer_type.name;
+        }
+        @local_13 = array<string>();
+        for (local_10 = local_5; local_10 <= local_9; local_10++) {
+            local_13.insert_last(local_1[local_10].name);
+        }
+        @local_14 = local_13;
+        local_8 += (" " + combine_strings(local_14, "and"));
+        if (local_9 <= (local_6 - 3)) {
+            local_8 += ", ";
+        }
+        if (local_9 == (local_6 - 2)) {
+            local_8 += " and ";
+        }
+        local_5++;
+    }
+    return local_8;
+}
+
+bool all_tamers_dead(tamer@[]@ arg0)
+{
+    int local_1;
+    int local_3;
+    int local_4;
+    character@[]@ local_5;
+    local_1 = 1;
+    local_3 = arg0.get_length();
+    for (local_4 = 0; local_4 < local_3; local_4++) {
+        @local_5 = arg0[local_4].party;
+        if (!all_are_dead(local_5)) {
+            local_1 = 0;
+        }
+    }
+    return local_1 != 0;
+}
+
+int get_remaining_usage_points(character@ arg0)
+{
+    int local_1;
+    int local_3;
+    int local_4;
+    local_1 = arg0.skills.get_length();
+    local_3 = 0;
+    for (local_4 = 0; local_4 < local_1; local_4++) {
+        local_3 += arg0.skills[local_4].usage_points;
+    }
+    return local_3;
+}
+
+void set_final_endeavor(turn@ arg0)
+{
+    skill@ local_1;
+    character@ local_4;
+    skill@ local_3;
+    character@[]@ local_7;
+    character@[]@ local_5;
+    character@[]@ local_8;
+    @local_1 = create_skill(219);
+    @local_4 = arg0.user;
+    @local_1.owner = local_4;
+    arg0.clear_targets();
+    arg0.action = 3;
+    @local_3 = local_1;
+    arg0.set_skill(local_3);
+    @local_4 = arg0.user;
+    @local_7 = fight.get_opposing_party(local_4);
+    @local_5 = local_7;
+    @local_8 = array<character@>();
+    @local_8 = local_5;
+    @local_7 = strip_dead_characters(local_8);
+    @local_5 = local_7;
+    @local_4 = local_5[random(0, (local_5.get_length() - 1))];
+    arg0.set_target(local_4);
+}
+
+bool tamer_in_list(tamer@[]@ arg0, tamer@ arg1)
+{
+    int local_1;
+    int local_3;
+    tamer@ local_4;
+    tamer@ local_5;
+    local_1 = arg0.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        @local_4 = arg0[local_3];
+        @local_5 = arg1;
+        if (local_4 is local_5) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void process_send_out_queue(send_out_container[]@ arg0 = send_out_queue)
+{
+    int local_1;
+    string local_3;
+    int local_8;
+    int local_12;
+    tamer@ local_13;
+    int local_14;
+    int local_15;
+    character@ local_16;
+    battle@ local_18;
+    battle@ local_19;
+    tamer@ local_20;
+    tamer@[]@ local_21;
+    string local_7;
+    string local_22;
+    sound@ local_23;
+    int local_24;
+    local_1 = arg0.get_length();
+    if (arg0.get_length() == 1) {
+        speak(arg0[0].send_out_text, true, true, false);
+    } else {
+        for (local_8 = 0; local_8 < local_1; local_8++) {
+            local_3 += (arg0[local_8].send_out_text + ".\n");
+        }
+        battle_message(local_3, false);
+    }
+    local_8 = 0;
+    if ((arg0.get_length() >= 2) || (arg0[0].creatures.get_length() >= 2)) {
+        local_8 = 1;
+    }
+    for (local_12 = 0; local_12 < local_1; local_12++) {
+        @local_13 = arg0[local_12].the_tamer;
+        local_14 = arg0[local_12].creatures.get_length();
+        for (local_15 = 0; local_15 < local_14; local_15++) {
+            @local_16 = arg0[local_12].creatures[local_15];
+            @local_18 = fight;
+            @local_19 = null;
+            @local_20 = local_13;
+            @local_21 = fight.player_team;
+            if ((local_18 !is local_19) && tamer_in_list(local_21, local_20)) {
+                local_16.voice_pan = 8;
+            } else {
+                local_16.voice_pan = -8;
+            }
+            local_16.intellect = local_13.get_intellect();
+            local_7 = string("");
+            local_22 = "summon";
+            @local_23 = play_se(local_22, false, 0.0, 0, local_7, false);
+            rest(350);
+            local_24 = (get_opposite((local_8 != 0)) ? 1 : 0);
+            if (((local_24 == 0) && (local_12 == (local_1 - 1))) && (local_15 == (local_14 - 1))) {
+                local_24 = 1;
+            }
+            local_16.say_intro((local_24 != 0), true);
+            if (local_8 != 0) {
+                rest(200);
+            }
+        }
+    }
+    arg0.resize(0);
+}
+
+void process_send_out_queue(send_out_container@ arg0)
+{
+    send_out_container[]@ local_1;
+    @local_1 = array<send_out_container>(1);
+    local_1[0] = arg0;
+    process_send_out_queue(local_1);
+}
+
+void register_partner(int arg0, string arg1, int arg2 = 0, bool arg3 = false)
+{
+    tamer@ local_1;
+    tamer@ local_4;
+    string local_3;
+    @local_1 = get_tamer(arg0, arg1, arg2, false);
+    @local_4 = local_1;
+    player.set_partner(local_4, true);
+    if (!arg3) {
+        play_me("partner", true, true, true);
+        local_3 = (((local_1.tamer_type.name + " ") + local_1.name) + " has joined up with you.");
+        storyline_scroll(local_3, false, true, false);
+    }
+}
+
+void deregister_partner(int arg0, string arg1, int arg2 = 0, bool arg3 = false)
+{
+    tamer@[]@ local_2;
+    tamer@ local_1;
+    tamer@ local_4;
+    string local_3;
+    @local_2 = player.partners;
+    @local_1 = find_tamer(arg0, arg1, arg2, local_2);
+    @local_4 = null;
+    if (local_1 is local_4) {
+        return;
+    }
+    @local_4 = local_1;
+    player.remove_partner(local_4);
+    if (!arg3) {
+        play_me("partner", true, true, true);
+        local_3 = (((local_1.tamer_type.name + " ") + local_1.name) + " has left you.");
+        storyline_scroll(local_3, false, true, false);
+    }
+}
+
+void play_move(string arg0, bool arg1 = false)
+{
+    string local_3;
+    string local_6;
+    sound@ local_7;
+    local_3 = "sounds/moves/";
+    local_6 = arg0;
+    @local_7 = play_se(local_6, arg1, 0.0, 0, local_3, false);
+}
+
+void play_move(int arg0, bool arg1 = false)
+{
+    skill@ local_1;
+    string local_6;
+    @local_1 = create_skill(arg0);
+    local_6 = (local_1.internal_name + "/move");
+    play_move(local_6, arg1);
+}
+
+character@ clone_manamon(character@ arg0)
+{
+    character@ local_3;
+    character@ local_1;
+    @local_3 = create_manamon(arg0.type);
+    @local_1 = local_3;
+    local_1 = arg0;
+    return local_1;
+}
+
+sound@ get_interact_sound(int arg0)
+{
+    sound@ local_5;
+    @local_5 = pool.items[global_interacts[arg0].slot].handle;
+    return local_5;
+}
+
+bool stats_will_change(character@ arg0, stat_change_helper[]@ arg1)
+{
+    int local_1;
+    int local_3;
+    double local_7;
+    double local_9;
+    int local_10;
+    int local_11;
+    int local_12;
+    local_1 = arg1.get_length();
+    local_3 = 0;
+    for (; local_3 < local_1; local_3++) {
+        local_7 = arg0.stat[int(arg1[local_3].stat)].current;
+        local_9 = 0.0;
+        if (local_7 <= local_9) {
+            continue;
+        }
+        local_10 = int(arg1[local_3].modifier);
+        local_11 = 1;
+        if (local_10 < 0) {
+            local_11 = -1;
+        }
+        local_12 = (int(arg0.stat[int(arg1[local_3].stat)].stage) + local_11);
+        if ((local_12 < -5) || (local_12 > 5)) {
+            continue;
+        }
+        return true;
+    }
+    return false;
+}
+
+void set_insignificant(int arg0)
+{
+    global_interacts[arg0].importance = 0;
+}
+
+int select_skill(string arg0, character@ arg1, skill@ arg2, bool arg3 = true)
+{
+    skill@[]@ local_1;
+    skill@[]@ local_3;
+    skill@[]@ local_4;
+    skill@[]@ local_5;
+    int local_7;
+    int local_8;
+    string local_12;
+    skill@ local_14;
+    string local_15;
+    skill@ local_16;
+    string local_20;
+    @local_1 = array<skill@>();
+    menu_reset(false);
+    @local_3 = array<skill@>();
+    @local_3 = arg1.skills;
+    @local_4 = arg1.skills;
+    @local_5 = restore_original_skills(local_4);
+    arg1.skills = local_5;
+    local_7 = arg1.skills.get_length();
+    local_8 = 0;
+    for (; local_8 < local_7; local_8++) {
+        @local_5 = arg1.skills;
+        if (!arg3 && arg1.skills[local_8].temporary) {
+            continue;
+        }
+        local_12 = string(local_8);
+        menu_add_item(arg1.skills[local_8].name, local_12, false);
+        @local_5 = arg1.skills;
+        @local_14 = arg1.skills[local_8];
+        local_1.insert_last(local_14);
+    }
+    local_15 = "Cancel";
+    @local_14 = arg2;
+    @local_16 = null;
+    if (local_14 !is local_16) {
+        local_15 = arg2.name;
+        local_1.insert_last(arg2);
+    }
+    menu_add_item(local_15, "stop", false);
+    @local_4 = local_1;
+    @menu_focus_skills = local_4;
+    arg1.skills = local_3;
+    local_8 = menu_run_extended(arg0, true, 1, true, false, true);
+    local_20 = menu_get_item_name(local_8);
+    if ((local_8 == 0) || (local_20 == "stop")) {
+        return -1;
+    }
+    return int(string_to_number(local_20));
+}
+
+int[]@ get_scene_manamon()
+{
+    int[]@ local_1;
+    int local_2;
+    @local_1 = array<int>();
+    for (local_2 = 1; local_2 < 159; local_2++) {
+        if (manamon_table[local_2].seen) {
+            local_1.insert_last(local_2);
+        }
+    }
+    return local_1;
+}
+
+void add_characters_to_list(character@[]@ arg0, character@[]@ arg1)
+{
+    int local_1;
+    int local_3;
+    character@ local_4;
+    local_1 = arg1.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        @local_4 = arg1[local_3];
+        arg0.insert_last(local_4);
+    }
+}
+
+void set_min_max_turns(status@ arg0, status_helper@ arg1)
+{
+    if ((arg1.minimum_turns >= 0) || (arg1.maximum_turns >= 0)) {
+        arg0.length = random(arg1.minimum_turns, arg1.maximum_turns);
+    }
+}
+
+void set_additional_status_attributes(status@ arg0, status_helper@ arg1)
+{
+    trap_damage@ local_3;
+    element_boost@ local_7;
+    element_modifier[]@ local_10;
+    element_modifier[]@ local_9;
+    int local_11;
+    int local_12;
+    element_modifier@ local_13;
+    stat_changer@ local_14;
+    stat_change_helper[]@ local_16;
+    if (arg0.type == 8) {
+        @local_3 = cast<trap_damage@>(arg0);
+        local_3.percent = arg1.trap_damage_percent;
+        local_3.disallow_substitution = arg1.trap_damage_disallow_switching;
+    }
+    if (arg0.type == 9) {
+        @local_7 = cast<element_boost@>(arg0);
+        @local_10 = arg1.element_modifiers;
+        @local_9 = local_10;
+        local_11 = local_9.get_length();
+        for (local_12 = 0; local_12 < local_11; local_12++) {
+            @local_13 = @local_9[local_12];
+            local_7.modifiers.insert_last(local_13);
+        }
+    }
+    if (arg1.status_id == 22) {
+        @local_14 = cast<stat_changer@>(arg0);
+        @local_16 = arg1.stat_changes;
+        @local_14.stat_changes = local_16;
+    }
+}
+
+void give_credits(int arg0)
+{
+    if (arg0 <= 0) {
+        return;
+    }
+    credits += arg0;
+}
+
+void take_gold(int arg0)
+{
+    int64 local_5;
+    total_gold -= arg0;
+    local_5 = int64(arg0);
+    total_gold_spent += local_5;
+}
+
+void take_credits(double arg0)
+{
+    credits = int((double(credits) - arg0));
+}
+
+string get_stadium_count()
+{
+    string local_4;
+    local_4 = number_to_words(7.0, false);
+    return local_4;
+}
+
+item@ get_global_item(int arg0)
+{
+    int local_1;
+    int local_3;
+    item@ local_5;
+    local_1 = global_items.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        if (global_items[local_3].type == arg0) {
+            @local_5 = global_items[local_3];
+            return local_5;
+        }
+    }
+    return null;
+}
+
+encounter_modifier@ get_encounter_modifier()
+{
+    int local_1;
+    int local_3;
+    encounter_modifier@ local_6;
+    local_1 = global_items.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        if (global_items[local_3].is_encounter_modifier()) {
+            @local_6 = cast<encounter_modifier@>(global_items[local_3]);
+            return local_6;
+        }
+    }
+    return null;
+}
+
+void remove_global_item(item@ arg0)
+{
+    int local_1;
+    int local_3;
+    item@ local_5;
+    item@ local_6;
+    local_1 = global_items.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        @local_5 = global_items[local_3];
+        @local_6 = arg0;
+        if (local_5 is local_6) {
+            global_items.remove_at(local_3);
+            return;
+        }
+    }
+}
+
+void check_global_items()
+{
+    int local_1;
+    int local_3;
+    local_1 = global_items.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        if (global_items[local_3].monitor()) {
+            global_items.remove_at(local_3);
+            local_3--;
+            local_1--;
+        }
+    }
+}
+
+void add_new_interacts(interact@[]@ arg0, interact@[]@ arg1)
+{
+    int local_1;
+    int local_3;
+    int local_4;
+    int local_5;
+    int local_6;
+    interact@ local_7;
+    interact@ local_8;
+    interact@ local_9;
+    local_1 = arg1.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        local_4 = 0;
+        local_5 = arg0.get_length();
+        for (local_6 = 0; local_6 < local_5; local_6++) {
+            @local_7 = arg1[local_3];
+            @local_8 = arg0[local_6];
+            if (local_7 is local_8) {
+                local_4 = 1;
+            }
+        }
+        if (local_4 == 0) {
+            @local_9 = arg1[local_3];
+            arg0.insert_last(local_9);
+        }
+    }
+}
+
+void add_global_item(item@ arg0)
+{
+    global_items.insert_last(arg0);
+}
+
+string get_equipment_text(character@ arg0)
+{
+    string[]@ local_5;
+    int local_6;
+    int local_7;
+    string local_10;
+    string[]@ local_11;
+    if (arg0.accessories.is_empty()) {
+        return arg0.display_name + " does not have anything equipped.";
+    }
+    @local_5 = array<string>();
+    local_6 = arg0.accessories.get_length();
+    for (local_7 = 0; local_7 < local_6; local_7++) {
+        local_5.insert_last(((arg0.accessories[local_7].get_quantity_adjective() + " ") + arg0.accessories[local_7].name));
+    }
+    local_10 = "and";
+    @local_11 = local_5;
+    return ((arg0.display_name + " has ") + combine_strings(local_11, local_10)) + " equipped.";
+}
+
+void play_map_music()
+{
+    current_map.play_map_music();
+}
+
+void play_map_ambience()
+{
+    current_map.play_map_ambience(ambience_volume);
+}
+
+double get_average(double[]@ arg0)
+{
+    int local_1;
+    double local_4;
+    int local_7;
+    local_1 = arg0.get_length();
+    local_4 = 0.0;
+    for (local_7 = 0; local_7 < local_1; local_7++) {
+        local_4 += arg0[local_7];
+    }
+    return local_4 / double(local_1);
+}
+
+void write_sapi_log(string arg0)
+{
+    debug_sapi_log += (arg0 + "\r\n");
+}

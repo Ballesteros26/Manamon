@@ -1,0 +1,42 @@
+// includes/classes/hot_blooded.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class hot_blooded : ability {
+
+    hot_blooded() {
+        super();
+    }
+
+    void reset()
+    {
+        string local_7;
+        ability::reset();
+        this.type = 15;
+        this.runs = 12;
+        this.add_status(3, 30, false, -1, -1);
+        this.set_name("Hot Blooded");
+        this.description = "If contact is made with this Manamon, the foe may become scorched.";
+        local_7 = (("%targetname% has been scorched due to the ability " + this.name) + ".");
+        this.add_text(local_7, -1);
+    }
+
+    void act(character@[]@ arg0, character@[]@ arg1, character@ arg2 = null)
+    {
+        skill@ local_1;
+        skill@ local_2;
+        character@ local_5;
+        @local_1 = this.info.move.the_skill;
+        @local_2 = null;
+        if (local_1 is local_2) {
+            return;
+        }
+        if (!local_1.touches_foe) {
+            return;
+        }
+        @local_5 = arg2;
+        this.inflict_statuses(local_5);
+    }
+
+}

@@ -1,0 +1,273 @@
+// includes/classes/field_tamer.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class field_tamer : interact {
+    int creatures_on_field;
+    int class_id;
+    string internal_name;
+    int battle_count;
+    tamer@ the_tamer;
+
+    field_tamer() {
+        internal_name = string();
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        interact::reset();
+        this.sound_file = "person";
+        this.type = 17;
+        pool.destroy_sound(this.slot);
+        this.slot = -1;
+        this.pan_step = 2.25;
+        this.volume_step = 2.0;
+        this.always_act = true;
+        this.set_sight(1, 1, 1, 1);
+        creatures_on_field = 1;
+        @the_tamer = null;
+    }
+
+    void act()
+    {
+        if (!this.can_tamer_act()) {
+            if (this.can_move() && (int(this.mode) == 0)) {
+                if ((get_delta(xpos, this.x) > 20) && (get_delta(ypos, this.y) > 20)) {
+                    return;
+                }
+                this.object_move();
+            }
+            return;
+        }
+        if ((int(this.mode) == 0) && !this.keys_were_down) {
+            rest(250);
+        }
+        this.encounter_behavior();
+    }
+
+    void serialize(dictionary@ arg0, string arg1)
+    {
+        interact::serialize(arg0, arg1);
+        arg0.set((arg1 + "always_act"), this.always_act);
+    }
+
+    void deserialize(dictionary@ arg0, string arg1)
+    {
+        bool __nvgt_out_5_39;
+        interact::deserialize(arg0, arg1);
+        arg0.get((arg1 + "always_act"), __nvgt_out_5_39);
+        this.always_act = __nvgt_out_5_39;
+    }
+
+    bool can_move()
+    {
+        moving_object_container@ local_1;
+        moving_object_container@ local_2;
+        @local_1 = this.movement;
+        @local_2 = null;
+        if ((local_1 !is local_2) && (this.movement.speed >= 0)) {
+            return true;
+        }
+        return false;
+    }
+
+    void encounter_behavior()
+    {
+        this.pause_on_act();
+        if (!this.standard_act()) {
+            this.handle_battle();
+        }
+        this.resume_on_act();
+    }
+
+    void handle_battle()
+    {
+        int local_13;
+        sound@ local_1;
+        sound@ local_10;
+        field_tamer@[]@ local_12;
+        field_tamer@[]@ local_11;
+        int local_14;
+        tamer@ local_16;
+        battle@ local_17;
+        this.set_tamer();
+        @local_1 = music;
+        fade(local_1, music.get_volume(), -100.0, 50.0, false);
+        @local_10 = sound();
+        @local_1 = local_10;
+        @current_sound = local_1;
+        after_battle_bgm = current_bgm;
+        this.introduction();
+        @local_12 = this.get_field_tamers();
+        @local_11 = array<field_tamer@>();
+        @local_11 = local_12;
+        local_13 = local_11.get_length();
+        for (local_14 = 0; local_14 < local_13; local_14++) {
+            local_11[local_14].set_tamer();
+            local_11[local_14].introduction();
+            @local_16 = local_11[local_14].the_tamer;
+            the_tamer.set_partner(local_16, true);
+        }
+        @local_1 = local_10;
+        fade(local_1, local_10.get_volume(), -100.0, 50.0, false);
+        @local_16 = the_tamer;
+        @local_17 = battle_tamer(local_16, creatures_on_field, true);
+        this.victory();
+        local_13 = local_11.get_length();
+        for (local_14 = 0; local_14 < local_13; local_14++) {
+            local_11[local_14].victory();
+            local_11[local_14].clear_tamer();
+        }
+        this.clear_tamer();
+    }
+
+    void introduction()
+    {
+        string local_3;
+        sound@ local_8;
+        string local_7;
+        local_3 = string("");
+        @local_8 = play_se("notice", true, 0.0, 0, local_3, false);
+        local_7 = the_tamer.get_intro_bgm();
+        change_music(local_7, true, double(default_volume), true, true);
+        storyline_scroll(the_tamer.intro_text, true, true, false);
+    }
+
+    void victory()
+    {
+        this.add_mode(1);
+        this.always_act = false;
+        if (the_tamer.field_text == "") {
+            this.set_inactive();
+        }
+    }
+
+    bool can_tamer_act()
+    {
+        int local_1;
+        local_1 = 0;
+        if (this.keys_were_down && this.can_interact()) {
+            local_1 = 1;
+        }
+        if (int(this.mode) < 1) {
+            if (this.is_in_sight(xpos, ypos)) {
+                local_1 = 1;
+            }
+        } else {
+            local_1 = 1;
+        }
+        return local_1 != 0;
+    }
+
+    field_tamer@[]@ get_field_tamers()
+    {
+        field_tamer@[]@ local_1;
+        interact@[]@ local_3;
+        interact@[]@ local_2;
+        int local_4;
+        int local_6;
+        interact@ local_9;
+        field_tamer@ local_8;
+        field_tamer@ local_10;
+        @local_1 = array<field_tamer@>();
+        @local_3 = current_map.interacts;
+        @local_2 = local_3;
+        local_4 = local_2.get_length();
+        local_6 = 0;
+        for (; local_6 < local_4; local_6++) {
+            if (local_2[local_6].type != 17) {
+                continue;
+            }
+            @local_9 = local_2[local_6];
+            @local_8 = this;
+            if (local_9 is local_8) {
+                continue;
+            }
+            @local_10 = cast<field_tamer@>(local_2[local_6]);
+            if (int(local_10.mode) > 0) {
+                continue;
+            }
+            if (!local_10.can_tamer_act()) {
+                continue;
+            }
+            local_1.insert_last(local_10);
+        }
+        return local_1;
+    }
+
+    void get_new_path()
+    {
+        int local_1;
+        int local_4;
+        string local_6;
+        vector[]@ local_9;
+        local_1 = this.get_left_move_range();
+        if (this.x < this.get_right_move_range()) {
+            local_1 = this.get_right_move_range();
+        }
+        local_4 = this.get_forward_move_range();
+        if (this.y > this.get_backward_move_range()) {
+            local_4 = this.get_backward_move_range();
+        }
+        local_6 = string("");
+        @local_9 = locator.find(this.x, this.y, local_1, local_4, local_6);
+        this.set_current_path(local_9);
+    }
+
+    void object_move()
+    {
+        int local_5;
+        int local_6;
+        if (!this.ready_to_move()) {
+            return;
+        }
+        this.movement.move_timer.restart();
+        if (this.movement.current_path.is_empty()) {
+            this.get_new_path();
+        }
+        if (this.movement.current_path.is_empty()) {
+            return;
+        }
+        this.move(int(this.movement.current_path[0].x), int(this.movement.current_path[0].y));
+        this.movement.current_path.remove_at(0);
+        local_5 = pool.volume_step;
+        local_6 = pool.pan_step;
+        pool.volume_step = this.volume_step;
+        pool.pan_step = this.pan_step;
+        play_footstep(this.x, this.y, false);
+        pool.volume_step = local_5;
+        pool.pan_step = local_6;
+    }
+
+    void associate_tamer(tamer@ arg0)
+    {
+        if (arg0 is null) {
+            return;
+        }
+        class_id = arg0.tamer_type.id;
+        internal_name = arg0.internal_name;
+        battle_count = arg0.battle_count;
+        this.set_sight(arg0.left_sight, arg0.right_sight, arg0.front_sight, arg0.behind_sight);
+        this.set_path(arg0.left_walk_range, arg0.right_walk_range, arg0.forward_walk_range, arg0.backward_walk_range);
+        this.set_movement_speed(arg0.walking_speed);
+    }
+
+    void set_tamer()
+    {
+        string local_3;
+        tamer@ local_5;
+        local_3 = internal_name;
+        @local_5 = get_tamer(class_id, local_3, battle_count, false);
+        @the_tamer = local_5;
+    }
+
+    void clear_tamer()
+    {
+        the_tamer.reset(true);
+        @the_tamer = null;
+    }
+
+}

@@ -1,0 +1,78 @@
+// includes/classes/flier.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class flier : item, collect {
+    string flier_text;
+
+    flier() {
+        flier_text = string();
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_2;
+        item::reset();
+        local_2 = "Flier";
+        this.set_name(local_2);
+        this.type = 0;
+        this.cost = 30;
+        flier_text = "";
+        this.description = "A small, blank peace of paper used to advertise something. It can be left on the ground and picked up at any time.";
+    }
+
+    bool use()
+    {
+        tile@ local_9;
+        string local_6;
+        sound@ local_11;
+        field_flier@ local_14;
+        flier@ local_15;
+        field_flier@ local_18;
+        if (is_inside_an_interact(xpos, ypos, true)) {
+            speak("The flier cannot be placed here.", true, true, false);
+            return false;
+        }
+        @local_9 = current_map.world[xpos][ypos];
+        if (local_9 == 27) {
+            local_6 = string("");
+            @local_11 = play_se("flier_melt", true, 0.0, 0, local_6, false);
+            storyline_scroll("Oops, the flier was destroyed by the water.[/]But what did you expect, really?[/]Was it supposed to float or something?", true, true, false);
+            return true;
+        }
+        if (flier_text == "") {
+            flier_text = get_input("What do you want to write on your flier.", true, 256, false);
+        }
+        @local_14 = field_flier();
+        local_14.x = xpos;
+        local_14.y = ypos;
+        @local_15 = create_flier(this.type);
+        local_15.set_quantity(1);
+        @local_14.origin_item = local_15;
+        if (flier_text == "") {
+            local_14.speech = ("This flier was left on the ground by " + player.name);
+        } else {
+            local_14.speech = make_scrolling(flier_text);
+        }
+        @local_18 = local_14;
+        current_map.add_to_all(local_18);
+        local_14.init();
+        flier_text = "";
+        speak("The flier has been placed.", true, true, false);
+        return true;
+    }
+
+    bool battle_use()
+    {
+        return false;
+    }
+
+    string get_obtain_text()
+    {
+        return this.custom_obtain_text;
+    }
+
+}

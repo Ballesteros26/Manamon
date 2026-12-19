@@ -1,0 +1,71 @@
+// includes/classes/moving_trap.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class moving_trap : trap {
+
+    moving_trap() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        trap::reset();
+        this.type = 34;
+        this.solid = false;
+        this.on_approach = true;
+        this.pan_step = 3.950000047683716;
+        this.volume_step = 3.0;
+        this.percent_damage = 20.0;
+        this.flat_damage = 0.0;
+        this.hit_rate = 500.0;
+        this.always_act = true;
+        this.save_local_position = true;
+    }
+
+    void act()
+    {
+        this.object_move();
+        if (this.is_inside(xpos, ypos)) {
+            trap::act();
+        }
+    }
+
+    void get_new_path()
+    {
+        int local_1;
+        int local_4;
+        string local_6;
+        vector[]@ local_9;
+        local_1 = this.get_left_move_range();
+        if (this.x < this.get_right_move_range()) {
+            local_1 = this.get_right_move_range();
+        }
+        local_4 = this.get_forward_move_range();
+        if (this.y > this.get_backward_move_range()) {
+            local_4 = this.get_backward_move_range();
+        }
+        local_6 = string("");
+        @local_9 = locator.find(this.x, this.y, local_1, local_4, local_6);
+        this.set_current_path(local_9);
+    }
+
+    void object_move()
+    {
+        if (!this.ready_to_move()) {
+            return;
+        }
+        this.movement.move_timer.restart();
+        if (this.movement.current_path.is_empty()) {
+            this.get_new_path();
+        }
+        if (this.movement.current_path.is_empty()) {
+            return;
+        }
+        this.move(int(this.movement.current_path[0].x), int(this.movement.current_path[0].y));
+        this.movement.current_path.remove_at(0);
+    }
+
+}

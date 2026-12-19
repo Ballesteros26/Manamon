@@ -1,0 +1,23 @@
+// includes/classes/shadow_apprentice.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class shadow_apprentice : tamer_class {
+
+    shadow_apprentice() {
+        super();
+    }
+
+    void reset()
+    {
+        string local_3;
+        tamer_class::reset();
+        this.id = 12;
+        local_3 = "Shadow Apprentice";
+        this.set_name(local_3);
+        this.intellect = 50;
+        this.bgm = "shadows";
+    }
+
+}

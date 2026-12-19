@@ -1,0 +1,126 @@
+// includes/classes/person.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class person : interact {
+    float moving_pan_step;
+    float moving_volume_step;
+
+    person() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        interact::reset();
+        this.sound_file = "person";
+        this.type = 6;
+        pool.destroy_sound(this.slot);
+        this.slot = -1;
+        this.pan_step = 1.9950000047683716;
+        this.volume_step = 3.5;
+        moving_pan_step = this.pan_step;
+        moving_volume_step = this.volume_step;
+        moving_volume_step = 1.5;
+        moving_pan_step = 1.75;
+    }
+
+    void act()
+    {
+        int local_4;
+        if (!this.always_act) {
+            this.interact_with_player();
+            return;
+        }
+        if (!this.can_person_act()) {
+            if (this.can_move()) {
+                local_4 = get_delta(xpos, this.x);
+                if ((local_4 > 20) && (get_delta(ypos, this.y) > 20)) {
+                    return;
+                }
+                this.object_move();
+            }
+            return;
+        }
+        if ((int(this.mode) == 0) && !this.keys_were_down) {
+            this.interact_with_player();
+        }
+    }
+
+    bool can_person_act()
+    {
+        int local_1;
+        local_1 = 0;
+        if (this.keys_were_down && this.can_interact()) {
+            local_1 = 1;
+        }
+        if (this.is_in_sight(xpos, ypos)) {
+            local_1 = 1;
+        }
+        return local_1 != 0;
+    }
+
+    void make_moving()
+    {
+        this.always_act = true;
+        this.set_sight(0, 0, 0, 0);
+    }
+
+    void get_new_path()
+    {
+        int local_1;
+        int local_4;
+        string local_6;
+        vector[]@ local_9;
+        local_1 = this.get_left_move_range();
+        if (this.x < this.get_right_move_range()) {
+            local_1 = this.get_right_move_range();
+        }
+        local_4 = this.get_forward_move_range();
+        if (this.y > this.get_backward_move_range()) {
+            local_4 = this.get_backward_move_range();
+        }
+        local_6 = string("");
+        @local_9 = locator.find(this.x, this.y, local_1, local_4, local_6);
+        this.set_current_path(local_9);
+    }
+
+    void object_move()
+    {
+        int local_2;
+        int local_4;
+        int local_5;
+        int local_6;
+        if (!this.ready_to_move()) {
+            return;
+        }
+        this.movement.move_timer.restart();
+        if (this.movement.current_path.is_empty()) {
+            this.get_new_path();
+        }
+        if (this.movement.current_path.is_empty()) {
+            return;
+        }
+        local_2 = int(this.movement.current_path[0].x);
+        local_4 = int(this.movement.current_path[0].y);
+        local_5 = pool.volume_step;
+        local_6 = pool.pan_step;
+        pool.volume_step = moving_volume_step;
+        pool.pan_step = moving_pan_step;
+        play_footstep(local_2, local_4, false);
+        pool.volume_step = local_5;
+        pool.pan_step = local_6;
+        this.move(local_2, local_4);
+        this.movement.current_path.remove_at(0);
+    }
+
+    void interact_with_player()
+    {
+        this.pause_on_act();
+        this.standard_act();
+        this.resume_on_act();
+    }
+
+}

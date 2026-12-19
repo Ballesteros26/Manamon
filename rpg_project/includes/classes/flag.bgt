@@ -1,0 +1,130 @@
+// includes/classes/flag.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class flag {
+    int number_of_owner_turns;
+    int number_of_turns;
+    int number_of_rounds;
+    int type;
+    character@ owner;
+    int[] intensities;
+    bool persistent;
+    string place_text;
+    string remove_text;
+
+    flag() {
+        place_text = string();
+        remove_text = string();
+        this.reset();
+    }
+
+    void reset()
+    {
+        int local_3;
+        this.reset_turn_and_round_info();
+        type = 0;
+        @owner = null;
+        intensities.resize(2);
+        for (local_3 = 0; local_3 <= 1; local_3++) {
+            intensities[local_3] = 0;
+        }
+        persistent = false;
+        place_text = "";
+        remove_text = "";
+    }
+
+    void set_intensity(int arg0, int arg1)
+    {
+        if (arg0 >= intensities.get_length()) {
+            intensities.resize((arg0 + 1));
+        }
+        intensities[arg0] = arg1;
+    }
+
+    void serialize(dictionary@ arg0, string arg1)
+    {
+        string local_2;
+        int local_7;
+        string local_1;
+        int local_8;
+        string local_6;
+        local_2 = (arg1 + "number_of_owner_turns");
+        arg0.set(local_2, int64(number_of_owner_turns));
+        local_2 = (arg1 + "number_of_rounds");
+        arg0.set(local_2, int64(number_of_rounds));
+        local_2 = (arg1 + "number_of_turns");
+        arg0.set(local_2, int64(number_of_turns));
+        local_2 = (arg1 + "type");
+        arg0.set(local_2, int64(type));
+        local_2 = (arg1 + "remove_text");
+        arg0.set(local_2, remove_text);
+        local_7 = intensities.get_length();
+        local_1 = (arg1 + "intensity");
+        arg0.set(local_1, int64(local_7));
+        for (local_8 = 0; local_8 < local_7; local_8++) {
+            local_1 = (arg1 + "intensities_");
+            local_6 = (local_1 + local_8);
+            arg0.set(local_6, int64(intensities[local_8]));
+        }
+    }
+
+    void deserialize(dictionary@ arg0, string arg1)
+    {
+        int local_8;
+        string local_2;
+        int64 __nvgt_out_4_21;
+        int64 __nvgt_out_4_52;
+        int64 __nvgt_out_4_83;
+        int64 __nvgt_out_4_114;
+        string local_7;
+        bool __nvgt_ret_150;
+        int64 __nvgt_out_4_196;
+        int local_9;
+        string local_1;
+        int64 __nvgt_out_4_239;
+        local_2 = (arg1 + "number_of_turns");
+        arg0.get(local_2, __nvgt_out_4_21);
+        number_of_turns = int(__nvgt_out_4_21);
+        local_2 = (arg1 + "type");
+        arg0.get(local_2, __nvgt_out_4_52);
+        type = int(__nvgt_out_4_52);
+        local_2 = (arg1 + "number_of_owner_turns");
+        arg0.get(local_2, __nvgt_out_4_83);
+        number_of_owner_turns = int(__nvgt_out_4_83);
+        local_2 = (arg1 + "number_of_rounds");
+        arg0.get(local_2, __nvgt_out_4_114);
+        number_of_rounds = int(__nvgt_out_4_114);
+        local_2 = (arg1 + "remove_text");
+        __nvgt_ret_150 = arg0.get(local_2, local_7);
+        remove_text = local_7;
+        local_2 = (arg1 + "intensity");
+        arg0.get(local_2, __nvgt_out_4_196);
+        local_8 = int(__nvgt_out_4_196);
+        for (local_9 = 0; local_9 < local_8; local_9++) {
+            local_1 = (arg1 + "intensities_");
+            local_2 = (local_1 + local_9);
+            arg0.get(local_2, __nvgt_out_4_239);
+            intensities[local_9] = int(__nvgt_out_4_239);
+        }
+        persistent = true;
+    }
+
+    void reset_turn_and_round_info()
+    {
+        number_of_owner_turns = 0;
+        number_of_rounds = 0;
+        number_of_turns = 0;
+    }
+
+    void remove()
+    {
+        string local_5;
+        if ((remove_text != "") && battle_in_progress()) {
+            local_5 = remove_text;
+            battle_message(local_5, false);
+        }
+    }
+
+}

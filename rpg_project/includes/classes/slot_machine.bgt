@@ -1,0 +1,95 @@
+// includes/classes/slot_machine.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class slot_machine : minigame {
+    bool always_jiminar;
+
+    slot_machine() {
+        super();
+    }
+
+    void reset()
+    {
+        minigame::reset();
+        this.intro = "Welcome to the Slot Machine";
+        this.info = "The slot machines work very simply.[/]When you play a round, three Manamon will be lined up.[/]If they are all of the same species, you win!";
+        this.token_cost = 2;
+        this.silence_ambience = false;
+        always_jiminar = false;
+    }
+
+    uint play()
+    {
+        int[]@ local_1;
+        roulette_wheel_selector@ local_2;
+        string local_6;
+        int local_7;
+        roulette_node@ local_9;
+        double local_11;
+        int local_8;
+        int local_14;
+        @local_1 = array<int>();
+        this.path = "sounds/minigame/slot_machine/";
+        @local_2 = roulette_wheel_selector();
+        if (!always_jiminar) {
+            local_2.add_item(18, 500);
+            local_2.add_item(12, 498);
+            local_2.add_item(10, 496);
+            local_2.add_item(15, 495);
+        }
+        local_2.add_item(28, 490);
+        if (!this.silent) {
+            local_6 = "start";
+            this.play_wait(local_6);
+        }
+        for (local_7 = 1; local_7 <= 3; local_7++) {
+            @local_9 = local_2.spin_wheel();
+            local_8 = local_9.get_item_type();
+            if (!this.silent) {
+                local_11 = 0.0;
+                if (local_7 == 1) {
+                    local_11 = -5.0;
+                }
+                if (local_7 == 3) {
+                    local_11 = 5.0;
+                }
+                play_manamon_sfx(local_9.get_item_type(), true, int(local_11));
+            }
+            local_1.insert_last(local_8);
+        }
+        local_8 = 0;
+        local_7 = local_1[0];
+        for (local_14 = 0; local_14 < local_1.get_length(); local_14++) {
+            if (local_1[local_14] != local_7) {
+                local_8 = 1;
+            }
+        }
+        if (local_8 != 0) {
+            return 0;
+        }
+        if (local_7 <= 28) {
+            if (local_7 >= 10) {
+                switch (local_7) {
+                    case 18:
+                        local_14 = 200;
+                        break;
+                    case 12:
+                        local_14 = 500;
+                        break;
+                    case 10:
+                        local_14 = 1000;
+                        break;
+                    case 15:
+                        local_14 = 2000;
+                        break;
+                    case 28:
+                        local_14 = 5000;
+                }
+            }
+        }
+        return local_14;
+    }
+
+}

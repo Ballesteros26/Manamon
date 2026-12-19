@@ -1,0 +1,23 @@
+// includes/classes/guitarist.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class guitarist : tamer_class {
+
+    guitarist() {
+        super();
+    }
+
+    void reset()
+    {
+        string local_3;
+        tamer_class::reset();
+        this.id = 18;
+        local_3 = "Guitarist";
+        this.set_name(local_3);
+        this.intellect = 70;
+        this.bgm = "encounter_guitarist";
+    }
+
+}

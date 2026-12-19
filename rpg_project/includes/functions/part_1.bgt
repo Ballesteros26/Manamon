@@ -1,0 +1,2160 @@
+// includes/functions/part_1.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+string get_effective_list(int arg0)
+{
+    string[]@ local_1;
+    int local_3;
+    string local_11;
+    string[]@ local_12;
+    @local_1 = array<string>();
+    local_3 = 1;
+    for (; local_3 < 23; local_3++) {
+        if (!is_real_element(local_3)) {
+            continue;
+        }
+        if (type_effectiveness(arg0, local_3) != 2.0) {
+            continue;
+        }
+        local_1.insert_last(get_element_name(local_3));
+    }
+    if (local_1.length() <= 0) {
+        return "nothing";
+    }
+    local_11 = "and";
+    @local_12 = local_1;
+    return combine_strings(local_12, local_11);
+}
+
+string get_ineffective_list(int arg0)
+{
+    string[]@ local_1;
+    int local_3;
+    string local_11;
+    string[]@ local_12;
+    @local_1 = array<string>();
+    local_3 = 1;
+    for (; local_3 < 23; local_3++) {
+        if (!is_real_element(local_3)) {
+            continue;
+        }
+        if (type_effectiveness(arg0, local_3) != 0.5) {
+            continue;
+        }
+        local_1.insert_last(get_element_name(local_3));
+    }
+    if (local_1.length() <= 0) {
+        return "nothing";
+    }
+    local_11 = "and";
+    @local_12 = local_1;
+    return combine_strings(local_12, local_11);
+}
+
+string get_immunity_list(int arg0)
+{
+    string[]@ local_1;
+    int local_3;
+    string local_11;
+    string[]@ local_12;
+    @local_1 = array<string>();
+    local_3 = 1;
+    for (; local_3 < 23; local_3++) {
+        if (!is_real_element(local_3)) {
+            continue;
+        }
+        if (type_effectiveness(arg0, local_3) != -200.0) {
+            continue;
+        }
+        local_1.insert_last(get_element_name(local_3));
+    }
+    if (local_1.length() <= 0) {
+        return "";
+    }
+    local_11 = "and";
+    @local_12 = local_1;
+    return combine_strings(local_12, local_11);
+}
+
+void setup_registry()
+{
+    string local_3;
+    string local_4;
+    string local_6;
+    string local_8;
+    local_3 = game_name;
+    local_4 = "VGStorm";
+    if (!reg.setup(local_4, local_3, false)) {
+        local_6 = get_last_error_text();
+        local_8 = ("Error creating the registry. " + local_6);
+        alert("Error!", local_8);
+        return;
+    }
+}
+
+bool register_software()
+{
+    int local_1;
+    string local_7;
+    string local_10;
+    while (true) {
+        if (false) {
+            break;
+        }
+        local_1 = 0;
+        speak("Please enter the name you registered with.", false, true, true);
+        local_7 = input_box("Name", "Please enter the name you registered with.");
+        if (local_7 == "") {
+            if (get_last_error() == -12) {
+                speak("cancelled.", true, true, false);
+                return false;
+            }
+            speak("This box cannot be left empty.", true, true, true);
+            continue;
+        }
+        while (true) {
+            speak("Please enter the registration key you received after purchasing the game.", false, true, true);
+            local_10 = input_box("Key", "Please enter the registration key given to you when you purchased the game.");
+            if (local_10 == "") {
+                if (get_last_error() == -12) {
+                    speak("cancelled.", true, true, false);
+                    return false;
+                }
+                speak("This box cannot be left empty.", true, true, true);
+                continue;
+            }
+            if ((get_key(local_7) == local_10) && !is_blocked_key(local_7, local_10)) {
+                if (!reg.write_string("registry_username", local_7)) {
+                    speak("Error! Unable to write to registry.", true, true, false);
+                    return false;
+                }
+                if (!reg.write_string("registry_key", local_10)) {
+                    speak("Error! Unable to write to registry.", true, true, false);
+                    return false;
+                }
+                speak("The game was registered successfully!", true, true, false);
+                return true;
+            }
+            speak("Sorry, the name and key you provided appears to be invalid.", true, true, false);
+            local_1 = 0;
+            break;
+        }
+        if (local_1 != 0) {
+            break;
+        }
+    }
+    return false;
+}
+
+bool is_registered(bool arg0 = true)
+{
+    if (arg0 && reg.exists("bl01")) {
+        return false;
+    }
+    if ((registry_username != "") && (registry_key != "")) {
+        if (get_key(registry_username) == registry_key) {
+            if (is_blocked_key(registry_username, registry_key)) {
+                return false;
+            }
+            return true;
+        }
+        return false;
+    }
+    if (!reg.exists("registry_username")) {
+        return false;
+    }
+    if (!reg.exists("registry_key")) {
+        return false;
+    }
+    registry_username = reg.read_string("registry_username");
+    registry_key = reg.read_string("registry_key");
+    if ((registry_username == "") || (registry_key == "")) {
+        return false;
+    }
+    if (get_key(registry_username) == registry_key) {
+        if (is_blocked_key(registry_username, registry_key)) {
+            return false;
+        }
+        return true;
+    }
+    return false;
+}
+
+string get_key(string arg0)
+{
+    string local_2;
+    int local_3;
+    int local_6;
+    string local_9;
+    arg0 += "manamon10";
+    local_2 = arg0;
+    for (local_3 = 0; local_3 < 948; local_3++) {
+        arg0 = string_hash(arg0, 2, true);
+        if ((((local_3 == 400) || (local_3 == 490)) || (local_3 == 750)) || (local_3 == 911)) {
+            arg0 = string_reverse(arg0);
+        }
+        local_6 = arg0.length();
+        if (local_6 > 60) {
+            local_6 = 60;
+        }
+        if (local_3 == 149) {
+            arg0 = remove_character_from_string_regver(arg0, local_6);
+        }
+        if ((local_3 > 679) && (local_3 <= 687)) {
+            arg0 = remove_character_from_string_regver(arg0, (local_6 * 2));
+        }
+        if (local_3 == 479) {
+            arg0 = (((arg0 + local_2) + arg0) + local_2);
+        }
+    }
+    arg0 = string_reverse(arg0);
+    arg0 = remove_character_from_string_regver(arg0, 50);
+    for (local_6 = 0; local_6 < 296; local_6++) {
+        arg0 = string_hash(arg0, 2, false);
+    }
+    local_9 = string_mid(arg0, 120, 3);
+    local_9 += string_mid(arg0, 8, 4);
+    local_9 += string_mid(arg0, 115, 1);
+    local_9 = ((string_left(local_9, 4) + "-") + string_trim_left(local_9, 4));
+    return local_9;
+}
+
+string remove_character_from_string_regver(string arg0, int arg1)
+{
+    arg0 = (string_left(arg0, arg1) + string_trim_left(arg0, (arg1 + 1)));
+    return arg0;
+}
+
+void check_save_file_status()
+{
+    map@ local_7;
+    if (has_item(30) || has_item(33)) {
+        terminate_demo();
+    }
+    if (int(global_interacts[father_torture_slot].mode) > 0) {
+        terminate_demo();
+    }
+    if ((((has_item(39) || has_item(46)) || has_item(51)) || has_item(63)) || has_item(64)) {
+        terminate_demo();
+    }
+    if (initial_map.require_registered) {
+        terminate_demo();
+    }
+    if (beat_game) {
+        terminate_demo();
+    }
+    @local_7 = map_from_name("orianda_city");
+    if (local_7.visited) {
+        terminate_demo();
+    }
+    @local_7 = map_from_name("brightwater_city");
+    if (local_7.visited) {
+        terminate_demo();
+    }
+    @local_7 = map_from_name("sancot_city");
+    if (local_7.visited) {
+        terminate_demo();
+    }
+    @local_7 = map_from_name("snowstar_city");
+    if (local_7.visited) {
+        terminate_demo();
+    }
+}
+
+void kick_if_not_registered()
+{
+    if (is_registered(true)) {
+        return;
+    }
+    terminate_demo();
+}
+
+bool is_blocked_key(string arg0, string arg1)
+{
+    string local_2;
+    string local_1;
+    local_2 = arg0;
+    local_1 = bl(local_2);
+    if (local_1 == "3268542E8D4AB64C0B13E4D8A94937B570B9ABC0D1E409B164DE6CCC892D1CA752E7B8705D662B47C33C2BBC559063BAD7F2B85CF840F47A0C5009F606E5FB9E") {
+        return true;
+    }
+    if (((local_1 == "B5342E75074328AFA5CEB112D8F514917692B3B6F923DCF5272B8A80C944578FD9209C83869F86198510A5F22823B7F78F667E591C68BD5BACA0063982208A2B") || (local_1 == "5BF2E9C594CDEEBC6BB9ADE67B25C478A7CB89C064384132795FD6D19A54AC9AE9E0B0B54F74F13AD1763211807A5F1B3338A7450E90606827FB6A02BFA2A8EA")) || (local_1 == "B4B95ABC42787A2F5D2AB4B31BE18AADA95A035DD93E25F51E49F8752C28ACAAA2B48430097F8CF0C2FEF79E384E02632E4A691EC44A6DA9B478130FEDA98633")) {
+        return true;
+    }
+    if (local_1 == "5BF2E9C594CDEEBC6BB9ADE67B25C478A7CB89C064384132795FD6D19A54AC9AE9E0B0B54F74F13AD1763211807A5F1B3338A7450E90606827FB6A02BFA2A8EA") {
+        return true;
+    }
+    if (local_1 == "B4B95ABC42787A2F5D2AB4B31BE18AADA95A035DD93E25F51E49F8752C28ACAAA2B48430097F8CF0C2FEF79E384E02632E4A691EC44A6DA9B478130FEDA98633") {
+        return true;
+    }
+    if (local_1 == "A2F3DF301C2EE92060F0F345A4C6533E5195A744941C6D0E76A24DEB01F99AB5C0F40715404E6BA744260DF089B21DD8B57EFE55620119D2FD8D995F04D39717") {
+        return true;
+    }
+    return false;
+}
+
+string bl(string arg0)
+{
+    arg0 = string_encrypt(arg0, "al\x00ba");
+    arg0 = string_base64_encode(arg0);
+    arg0 = string_hash(arg0, 2, false);
+    return arg0;
+}
+
+void create_victory_container()
+{
+    victory_container@ local_1;
+    @local_1 = victory_container();
+    local_1.set_victory_party(your_party);
+    local_1.victory_date.reset();
+    local_1.defeat_gametime = gametime;
+    local_1.victory_count = stadium_victory_count;
+    victory_containers.insert_last(local_1);
+    if (victory_containers.get_length() > 100) {
+        victory_containers.remove_at(0);
+    }
+}
+
+void view_master_records()
+{
+    int local_3;
+    calendar@ local_6;
+    calendar@ local_4;
+    string local_13;
+    string local_14;
+    victory_container_item[]@ local_23;
+    victory_container_item[]@ local_22;
+    int local_24;
+    int local_25;
+    string local_26;
+    while (true) {
+        if (false) {
+            break;
+        }
+        menu_reset(false);
+        for (local_3 = (victory_containers.get_length() - 1); local_3 >= 0; local_3--) {
+            @local_6 = victory_containers[local_3].victory_date;
+            @local_4 = local_6;
+            local_13 = string(local_3);
+            local_14 = ((((((((("Victory " + victory_containers[local_3].victory_count) + " on ") + local_4.get_month_name()) + " ") + local_4.get_day()) + ", ") + local_4.get_year()) + ", total gametime was ") + calculate_gametime(victory_containers[local_3].defeat_gametime, true));
+            menu_add_item(local_14, local_13, false);
+        }
+        local_3 = menu_run_extended("Select a victory you wish to examine.", true, 1, true, false, true);
+        if (local_3 == 0) {
+            return;
+        }
+        menu_reset(false);
+        @local_23 = victory_containers[int(string_to_number(menu_get_item_name(local_3)))].victory_party;
+        @local_22 = local_23;
+        local_24 = local_22.get_length();
+        for (local_25 = 0; local_25 < local_24; local_25++) {
+            local_26 = get_species_name(local_22[local_25].type);
+            if (local_22[local_25].nickname != "") {
+                local_26 += (", nicknamed " + local_22[local_25].nickname);
+            }
+            local_26 += (", level " + local_22[local_25].level);
+            local_14 = string("");
+            menu_add_item(local_26, local_14, false);
+        }
+        menu.menu_type = 1;
+        menu_run_extended("Viewing team", true, 1, true, false, true);
+    }
+}
+
+void save_recording_screen()
+{
+    string local_2;
+    string local_7;
+    string local_6;
+    string local_12;
+    string local_13;
+    while (true) {
+        local_2 = get_input("Please enter your recording's name.", false, -1, true);
+        local_7 = "recordings/";
+        if (!directory_exists("recordings")) {
+            directory_create("recordings");
+            if (!directory_exists("recordings")) {
+                speak("Unable to locate recordings directory. The recording will instead be saved in the main Manamon folder, but it cannot be played until a recordings folder can be created and the file is moved to the recordings folder.", true, true, false);
+                local_7 = "";
+            }
+        }
+        local_6 = ((local_7 + local_2) + ".rec");
+        if (!save_recording(local_6)) {
+            speak("The file could not be created.", true, true, false);
+            local_12 = "Yes[nc]No";
+            local_13 = "Try again?";
+            if (multiple_choice(local_13, local_12, "question", false, true, true) == 1) {
+                continue;
+            }
+            return;
+        }
+        return;
+    }
+}
+
+void view_recordings()
+{
+    battle_recorder@ local_18;
+    int local_1;
+    string[]@ local_8;
+    string[]@ local_7;
+    int local_9;
+    int local_10;
+    string local_6;
+    string local_15;
+    local_1 = 1;
+    while (true) {
+        if (false) {
+            break;
+        }
+        if (!directory_exists("recordings")) {
+            speak("Could not find recordings directory", true, true, false);
+            return;
+        }
+        @local_8 = find_files("recordings/*.rec");
+        @local_7 = array<string>();
+        @local_7 = local_8;
+        if (local_7.is_empty()) {
+            speak("There are no recordings saved yet.", true, true, false);
+            return;
+        }
+        local_9 = local_7.get_length();
+        if (local_9 > 100) {
+            speak("You have more than 100 recordings. We recommend that for the best experience you delete some recordings you no longer want. You may press delete on a recording to delete it.", true, true, true);
+        }
+        menu_reset(false);
+        menu_viewing_recordings = true;
+        for (local_10 = 0; local_10 < local_9; local_10++) {
+            local_6 = local_7[local_10];
+            local_15 = string_replace(local_7[local_10], ".rec", "", true);
+            menu_add_item(local_15, local_6, false);
+        }
+        if (local_1 < 1) {
+            local_1 = 1;
+        }
+        local_10 = menu_run_extended("Please select a recording. Press delete to remove an unwanted recording.", true, local_1, true, true, true);
+        if (local_10 == 0) {
+            return;
+        }
+        local_1 = local_10;
+        if (menu_deleted_recording) {
+            speak("File deleted", true, true, false);
+            local_1--;
+            continue;
+        }
+        local_15 = ("recordings/" + menu_get_item_name(local_10));
+        load_recording(local_15);
+        recorder.play();
+        @recorder = local_18;
+        rest(1000);
+    }
+}
+
+void reset_game()
+{
+    int local_3;
+    int local_4;
+    int local_8;
+    int local_11;
+    tamer@[]@ local_14;
+    int local_15;
+    int local_18;
+    map@ local_19;
+    map@ local_20;
+    int local_21;
+    sound@ local_25;
+    sound@ local_26;
+    battle@ local_27;
+    battle@ local_28;
+    tamer@ local_16;
+    tamer@ local_29;
+    int local_31;
+    int local_35;
+    character@[]@ local_38;
+    character@[]@ local_36;
+    int local_39;
+    int local_40;
+    dictionary@ local_43;
+    dictionary@ local_44;
+    wireless_manager@ local_45;
+    wireless_manager@ local_46;
+    event_timer@ local_47;
+    event_timer@ local_48;
+    battle_recorder@ local_51;
+    battle_recorder@ local_52;
+    sound_pool@ local_53;
+    sound_pool@ local_54;
+    minigame@ local_55;
+    minigame@ local_56;
+    telephone@ local_57;
+    telephone@ local_58;
+    string local_60;
+    pool.destroy_all();
+    walking_timer.restart();
+    current_walking_speed = 250;
+    display_area_names = true;
+    xpos = 0;
+    local_3 = world.get_length();
+    for (local_4 = 0; local_4 < local_3; local_4++) {
+        world[local_4].reset();
+    }
+    world.resize(0);
+    audio.reset();
+    step_counter = 1;
+    ypos = 0;
+    local_4 = global_interacts.get_length();
+    for (local_8 = 0; local_8 < local_4; local_8++) {
+        global_interacts[local_8].reset();
+    }
+    global_interacts.resize(0);
+    facing = 2;
+    menu.running = false;
+    menu_reset(false);
+    local_8 = your_party.get_length();
+    for (local_11 = 0; local_11 < local_8; local_11++) {
+        your_party[local_11].destroy();
+    }
+    your_party.resize(0);
+    @local_14 = array<tamer@>();
+    local_11 = local_14.get_length();
+    for (local_15 = 0; local_15 < local_11; local_15++) {
+        local_14[local_15].reset(true);
+    }
+    voice.stop();
+    current_bgm = "";
+    current_bgs = "";
+    local_15 = enemy_party.get_length();
+    for (local_18 = 0; local_18 < local_15; local_18++) {
+        enemy_party[local_18].destroy();
+    }
+    enemy_party.resize(0);
+    me.stop();
+    me.close();
+    @local_19 = current_map;
+    @local_20 = null;
+    if (local_19 !is local_20) {
+        current_map.reset();
+        @current_map = local_20;
+    }
+    music.stop();
+    music.close();
+    main_ambience.stop();
+    main_ambience.close();
+    prevx = 0;
+    prevy = 0;
+    play_wall_sound = true;
+    game_loaded = false;
+    local_18 = bag.get_length();
+    for (local_21 = 0; local_21 < local_18; local_21++) {
+        bag[local_21].reset();
+    }
+    bag.resize(0);
+    pocket_cursor = 0;
+    se.reset();
+    @local_25 = current_sound;
+    @local_26 = null;
+    if (local_25 !is local_26) {
+        current_sound.stop();
+        current_sound.close();
+    }
+    @local_25 = music;
+    @current_sound = local_25;
+    @current = null;
+    @initial_map = local_19;
+    pause_new_interacts = false;
+    total_gold = 0;
+    @local_27 = fight;
+    @local_28 = null;
+    if (local_27 !is local_28) {
+        fight.reset();
+    }
+    @fight = local_28;
+    @local_16 = player;
+    @local_29 = null;
+    if (local_16 !is local_29) {
+        player.reset(true);
+    }
+    @player = local_29;
+    all_menus_cancel = false;
+    manamon_storage.reset();
+    sec.restart();
+    local_21 = transformation_tree.get_length();
+    for (local_31 = 0; local_31 < local_21; local_31++) {
+        transformation_tree[local_31].reset();
+    }
+    transformation_tree.resize(0);
+    death_point.reset();
+    no_dungeon.reset();
+    after_battle_bgm = "";
+    gametime = 0;
+    manamon_table.resize(0);
+    skill_table.resize(0);
+    local_31 = backup_parties.get_length();
+    for (local_35 = 0; local_35 < local_31; local_35++) {
+        @local_38 = backup_parties[local_35];
+        @local_36 = local_38;
+        local_39 = local_36.get_length();
+        for (local_40 = 0; local_40 < local_39; local_40++) {
+            local_36[local_40].destroy();
+        }
+    }
+    backup_parties.resize(0);
+    send_out_queue.resize(0);
+    locator.destroy_map();
+    used_newspaper_entries.resize(0);
+    credits = 0;
+    tokens = 0;
+    local_35 = global_items.get_length();
+    for (local_40 = 0; local_40 < local_35; local_40++) {
+        global_items[local_40].reset();
+    }
+    global_items.resize(0);
+    tamer_class_list.resize(0);
+    fly_points.resize(0);
+    @last_item = null;
+    quick_items.resize(0);
+    allow_inventory_access = true;
+    @local_43 = tamer_data;
+    @local_44 = null;
+    if (local_43 !is local_44) {
+    }
+    @local_43 = save_data;
+    @local_44 = null;
+    if (local_43 !is local_44) {
+        save_data.delete_all();
+        @save_data = local_43;
+    }
+    has_saved = true;
+    full_transportal = false;
+    @local_45 = online;
+    @local_46 = null;
+    if (local_45 !is local_46) {
+        online.shutdown();
+    }
+    @online = local_46;
+    start_adventure.reset();
+    current_voice_name = "";
+    @local_47 = current_timer;
+    @local_48 = null;
+    if (local_47 !is local_48) {
+        current_timer.reset();
+    }
+    @current_timer = local_48;
+    received_gifts.resize(0);
+    menu_last_result = 0;
+    total_steps = 0;
+    total_gold_earned = 0;
+    total_gold_spent = 0;
+    total_wins = 0;
+    total_losses = 0;
+    total_fleas = 0;
+    total_damage_dealt = 0.0;
+    total_damage_received = 0.0;
+    stadium_victory_count = 0;
+    victory_containers.resize(0);
+    trade_ids.resize(0);
+    @local_51 = recorder;
+    @local_52 = null;
+    if (local_51 !is local_52) {
+        @recorder = local_51;
+    }
+    manamon_intro.stop();
+    manamon_intro.close();
+    @local_53 = minigame_pool;
+    @local_54 = null;
+    if (local_53 !is local_54) {
+        minigame_pool.destroy_all();
+    }
+    allow_reset_game = false;
+    reset_game_variables();
+    chtr = false;
+    @local_55 = current_minigame;
+    @local_56 = null;
+    if (local_55 !is local_56) {
+        current_minigame.reset();
+    }
+    @local_57 = telephone_handle;
+    @local_58 = null;
+    if (local_57 !is local_58) {
+        telephone_handle.reset();
+        @telephone_handle = local_58;
+    }
+    load_options();
+    garbage_collect(0);
+    local_60 = "V1.1";
+    play_game(true, local_60);
+}
+
+void reset_game_variables()
+{
+    applied_landscape_patch = true;
+    has_manapedia = false;
+    diled_1800_manamon = false;
+    dialed_genius_number = false;
+    bred_ghost = false;
+    your_starter = -1;
+    sold_engagement_ring = false;
+    seen_deviant = false;
+    unlocked_online_play = false;
+    killed_father = false;
+    beat_game = false;
+    postgame_counter = 0;
+    online_text_messaging = true;
+    master_stadium_mode = 0;
+}
+
+void unknown_gift_menu()
+{
+    string local_1;
+    string local_8;
+    int local_16;
+    string local_18;
+    local_1 = current_bgm;
+    change_music("unknown_gifts", true, double(default_volume), true, true);
+    storyline_scroll("In order to progress, your game must be saved.", true, true, false);
+    if (multiple_choice("Is it OK to save now?", "Yes[nc]No", "question", false, true, true) == 1) {
+        if (!save_screen()) {
+            change_music(local_1, true, double(default_volume), true, true);
+            return;
+        }
+    } else {
+        change_music(local_1, true, double(default_volume), true, true);
+        return;
+    }
+    speak("Initializing Connection", false, true, true);
+    local_8 = string("");
+    wait_for_voice(false);
+    if (!common_validator(10, false, local_8, false, false)) {
+        change_music(local_1, true, double(default_volume), true, true);
+        return;
+    }
+    while (true) {
+        if (false) {
+            break;
+        }
+        menu_reset(false);
+        menu_add_item("Check for a gift", "checkgift", false);
+        menu_add_item("More Info", "moreinfo", false);
+        local_16 = menu_run_extended("Welcome to Unknown Gifts. What do you want to do?", true, 1, true, true, true);
+        if (local_16 == 0) {
+            break;
+        }
+        local_18 = menu_get_item_name(local_16);
+        if (local_18 == "checkgift") {
+            download_gift();
+            break;
+        }
+        if (local_18 == "moreinfo") {
+            storyline_scroll("The unknown Gifts feature allows you to check the VGStorm.com server to find out if there are any special giveaways.[/]Giveaways can include items, equipment, gold, or even Manamon!", true, true, false);
+        }
+    }
+    speak("Saving game", false, true, true);
+    if (!save(save_filename)) {
+        speak("An error occurred during the saving process and your file has not been saved successfully, and the game will now exit.", true, true, false);
+        exit_game();
+    }
+    speak("Disconnecting.", true, true, false);
+    change_music(local_1, true, double(default_volume), true, true);
+}
+
+void download_gift()
+{
+    unknown_gift@ local_8;
+    string local_5;
+    string local_9;
+    speak("Searching for gift.", false, true, true);
+    wait_for_voice(false);
+    @local_8 = unknown_gift();
+    local_5 = url_get("http://www.vgstorm.com/manamon/gifts/current.mgft");
+    local_9 = local_8.read_gift_from_memory(local_5);
+    if (local_9 == "nogift") {
+        speak("There currently are no gifts available for download.", true, true, false);
+    } else {
+        if (local_9 != "") {
+            speak(local_9, true, true, false);
+        } else {
+            local_8.give();
+        }
+    }
+}
+
+bool can_access_unknown_gifts()
+{
+    if (!can_save()) {
+        return false;
+    }
+    if (current_map.dungeon) {
+        return false;
+    }
+    return true;
+}
+
+bool preload_add(string arg0)
+{
+    sound@ local_2;
+    sound@ local_7;
+    if (preloads.exists(arg0)) {
+        return false;
+    }
+    @local_2 = sound();
+    local_2.load(arg0);
+    if (!local_2.get_active()) {
+        alert("error!", ((("Unable to load " + arg0) + ". last error is ") + get_last_error_text()));
+        return false;
+    }
+    @local_7 = local_2;
+    preloads.set(arg0, @local_7);
+    return true;
+}
+
+void reset_preloads()
+{
+    preloads.delete_all();
+    garbage_collect(0);
+}
+
+bool remove_preload(string arg0)
+{
+    sound@ __nvgt_out_3_26;
+    bool __nvgt_ret_26;
+    sound@ local_4;
+    sound@ local_2;
+    if (!preloads.exists(arg0)) {
+        return false;
+    }
+    __nvgt_ret_26 = preloads.get(arg0, @__nvgt_out_3_26);
+    @local_4 = __nvgt_out_3_26;
+    @local_2 = local_4;
+    preloads.delete(arg0);
+    local_2.close();
+    return true;
+}
+
+void load_resources()
+{
+    preload_add("sounds/dynamic_ambience/arcade/1.wav");
+    preload_add("sounds/dynamic_ambience/arcade/10.wav");
+    preload_add("sounds/dynamic_ambience/arcade/11.wav");
+    preload_add("sounds/dynamic_ambience/arcade/12.wav");
+    preload_add("sounds/dynamic_ambience/arcade/13.wav");
+    preload_add("sounds/dynamic_ambience/arcade/14.wav");
+    preload_add("sounds/dynamic_ambience/arcade/15.wav");
+    preload_add("sounds/dynamic_ambience/arcade/16.wav");
+    preload_add("sounds/dynamic_ambience/arcade/17.wav");
+    preload_add("sounds/dynamic_ambience/arcade/18.wav");
+    preload_add("sounds/dynamic_ambience/arcade/19.wav");
+    preload_add("sounds/dynamic_ambience/arcade/2.wav");
+    preload_add("sounds/dynamic_ambience/arcade/20.wav");
+    preload_add("sounds/dynamic_ambience/arcade/3.wav");
+    preload_add("sounds/dynamic_ambience/arcade/4.wav");
+    preload_add("sounds/dynamic_ambience/arcade/5.wav");
+    preload_add("sounds/dynamic_ambience/arcade/6.wav");
+    preload_add("sounds/dynamic_ambience/arcade/7.wav");
+    preload_add("sounds/dynamic_ambience/arcade/8.wav");
+    preload_add("sounds/dynamic_ambience/arcade/9.wav");
+    preload_add("sounds/dynamic_ambience/birds/bluejay/1.wav");
+    preload_add("sounds/dynamic_ambience/birds/bluejay/2.wav");
+    preload_add("sounds/dynamic_ambience/birds/common/1.wav");
+    preload_add("sounds/dynamic_ambience/birds/common/2.wav");
+    preload_add("sounds/dynamic_ambience/birds/common/3.wav");
+    preload_add("sounds/dynamic_ambience/birds/common/4.wav");
+    preload_add("sounds/dynamic_ambience/birds/common/5.wav");
+    preload_add("sounds/dynamic_ambience/birds/common/6.wav");
+    preload_add("sounds/dynamic_ambience/birds/owl/1.wav");
+    preload_add("sounds/dynamic_ambience/birds/rare/1.wav");
+    preload_add("sounds/dynamic_ambience/birds/rare/10.wav");
+    preload_add("sounds/dynamic_ambience/birds/rare/2.wav");
+    preload_add("sounds/dynamic_ambience/birds/rare/3.wav");
+    preload_add("sounds/dynamic_ambience/birds/rare/4.wav");
+    preload_add("sounds/dynamic_ambience/birds/rare/5.wav");
+    preload_add("sounds/dynamic_ambience/birds/rare/6.wav");
+    preload_add("sounds/dynamic_ambience/birds/rare/7.wav");
+    preload_add("sounds/dynamic_ambience/birds/rare/8.wav");
+    preload_add("sounds/dynamic_ambience/birds/rare/9.wav");
+    preload_add("sounds/dynamic_ambience/birds/uncommon/1.wav");
+    preload_add("sounds/dynamic_ambience/birds/uncommon/2.wav");
+    preload_add("sounds/dynamic_ambience/birds/uncommon/3.wav");
+    preload_add("sounds/interacts/ambience/cave_drips.wav");
+    preload_add("sounds/interacts/ambience/drips2.wav");
+    preload_add("sounds/interacts/ambience/drips3.wav");
+    preload_add("sounds/interacts/ambience/drips4.wav");
+    preload_add("sounds/interacts/ambience/toilet_flush.wav");
+    preload_add("sounds/interacts/bed.wav");
+    preload_add("sounds/interacts/bench.wav");
+    preload_add("sounds/interacts/bolder.wav");
+    preload_add("sounds/interacts/bolder_move.wav");
+    preload_add("sounds/interacts/bookshelf.wav");
+    preload_add("sounds/interacts/box.wav");
+    preload_add("sounds/interacts/box_move.wav");
+    preload_add("sounds/interacts/bump_interact.wav");
+    preload_add("sounds/interacts/bump_stone.wav");
+    preload_add("sounds/interacts/chest.wav");
+    preload_add("sounds/interacts/chime.wav");
+    preload_add("sounds/interacts/cliff.wav");
+    preload_add("sounds/interacts/climbing_ladder.wav");
+    preload_add("sounds/interacts/climbing_rocky_stairs.wav");
+    preload_add("sounds/interacts/climbing_wooden_stairs.wav");
+    preload_add("sounds/interacts/climb_tree.wav");
+    preload_add("sounds/interacts/clock.wav");
+    preload_add("sounds/interacts/connection.wav");
+    preload_add("sounds/interacts/desk.wav");
+    preload_add("sounds/interacts/dishwasher.wav");
+    preload_add("sounds/interacts/door.wav");
+    preload_add("sounds/interacts/drier.wav");
+    preload_add("sounds/interacts/dungeon_door.wav");
+    preload_add("sounds/interacts/electric_trap.wav");
+    preload_add("sounds/interacts/electric_trap_hit.wav");
+    preload_add("sounds/interacts/empty_chest.wav");
+    preload_add("sounds/interacts/entering_church.wav");
+    preload_add("sounds/interacts/entering_door.wav");
+    preload_add("sounds/interacts/entering_dungeon_door.wav");
+    preload_add("sounds/interacts/entering_factory.wav");
+    preload_add("sounds/interacts/entering_gate.wav");
+    preload_add("sounds/interacts/entering_glass1.wav");
+    preload_add("sounds/interacts/entering_house1.wav");
+    preload_add("sounds/interacts/entering_house2.wav");
+    preload_add("sounds/interacts/entering_house3.wav");
+    preload_add("sounds/interacts/entering_house4.wav");
+    preload_add("sounds/interacts/entering_house5.wav");
+    preload_add("sounds/interacts/entering_jail.wav");
+    preload_add("sounds/interacts/entering_manhole.wav");
+    preload_add("sounds/interacts/entering_room1.wav");
+    preload_add("sounds/interacts/entering_room2.wav");
+    preload_add("sounds/interacts/entering_room3.wav");
+    preload_add("sounds/interacts/entering_room4.wav");
+    preload_add("sounds/interacts/entering_room5.wav");
+    preload_add("sounds/interacts/entering_room6.wav");
+    preload_add("sounds/interacts/entering_sliding_door.wav");
+    preload_add("sounds/interacts/entering_stadium_door.wav");
+    preload_add("sounds/interacts/entering_stone_door.wav");
+    preload_add("sounds/interacts/exiting_church.wav");
+    preload_add("sounds/interacts/exiting_door.wav");
+    preload_add("sounds/interacts/exiting_dungeon_door.wav");
+    preload_add("sounds/interacts/exiting_factory.wav");
+    preload_add("sounds/interacts/exiting_glass1.wav");
+    preload_add("sounds/interacts/exiting_house1.wav");
+    preload_add("sounds/interacts/exiting_house2.wav");
+    preload_add("sounds/interacts/exiting_house3.wav");
+    preload_add("sounds/interacts/exiting_house4.wav");
+    preload_add("sounds/interacts/exiting_house5.wav");
+    preload_add("sounds/interacts/exiting_jail.wav");
+    preload_add("sounds/interacts/exiting_manhole.wav");
+    preload_add("sounds/interacts/exiting_room1.wav");
+    preload_add("sounds/interacts/exiting_room2.wav");
+    preload_add("sounds/interacts/exiting_room3.wav");
+    preload_add("sounds/interacts/exiting_room4.wav");
+    preload_add("sounds/interacts/exiting_room5.wav");
+    preload_add("sounds/interacts/exiting_room6.wav");
+    preload_add("sounds/interacts/exiting_sliding_door.wav");
+    preload_add("sounds/interacts/exiting_stone_door.wav");
+    preload_add("sounds/interacts/fan.wav");
+    preload_add("sounds/interacts/fire.wav");
+    preload_add("sounds/interacts/fire_trap.wav");
+    preload_add("sounds/interacts/fire_trap_hit.wav");
+    preload_add("sounds/interacts/flier.wav");
+    preload_add("sounds/interacts/fountain.wav");
+    preload_add("sounds/interacts/fridge.wav");
+    preload_add("sounds/interacts/gate.wav");
+    preload_add("sounds/interacts/healing_machine.wav");
+    preload_add("sounds/interacts/hole.wav");
+    preload_add("sounds/interacts/house_connection.wav");
+    preload_add("sounds/interacts/item.wav");
+    preload_add("sounds/interacts/kitchen_sink.wav");
+    preload_add("sounds/interacts/ladder.wav");
+    preload_add("sounds/interacts/large_clock.wav");
+    preload_add("sounds/interacts/letter_tablet.wav");
+    preload_add("sounds/interacts/machine1.wav");
+    preload_add("sounds/interacts/machine2.wav");
+    preload_add("sounds/interacts/machine_pump_1.wav");
+    preload_add("sounds/interacts/magic_panel.wav");
+    preload_add("sounds/interacts/manhole.wav");
+    preload_add("sounds/interacts/metal_sign.wav");
+    preload_add("sounds/interacts/move_error.wav");
+    preload_add("sounds/interacts/moving_electric_trap.wav");
+    preload_add("sounds/interacts/moving_electric_trap_hit.wav");
+    preload_add("sounds/interacts/moving_fire_trap.wav");
+    preload_add("sounds/interacts/moving_fire_trap_hit.wav");
+    preload_add("sounds/interacts/newspaper.wav");
+    preload_add("sounds/interacts/ocean.wav");
+    preload_add("sounds/interacts/odd_generator.wav");
+    preload_add("sounds/interacts/oven.wav");
+    preload_add("sounds/interacts/person.wav");
+    preload_add("sounds/interacts/post.wav");
+    preload_add("sounds/interacts/rage_fire.wav");
+    preload_add("sounds/interacts/rocky_stairs.wav");
+    preload_add("sounds/interacts/sewer_drain.wav");
+    preload_add("sounds/interacts/sewer_stream.wav");
+    preload_add("sounds/interacts/slow_down.wav");
+    preload_add("sounds/interacts/sofa.wav");
+    preload_add("sounds/interacts/speed_booster.wav");
+    preload_add("sounds/interacts/speed_booster_disappear.wav");
+    preload_add("sounds/interacts/speed_booster_get.wav");
+    preload_add("sounds/interacts/statue.wav");
+    preload_add("sounds/interacts/stone_door.wav");
+    preload_add("sounds/interacts/stone_move.wav");
+    preload_add("sounds/interacts/stream1.wav");
+    preload_add("sounds/interacts/switch.wav");
+    preload_add("sounds/interacts/table.wav");
+    preload_add("sounds/interacts/telephone.wav");
+    preload_add("sounds/interacts/teleporter.wav");
+    preload_add("sounds/interacts/timed_laser.wav");
+    preload_add("sounds/interacts/timed_laser_hit.wav");
+    preload_add("sounds/interacts/toilet.wav");
+    preload_add("sounds/interacts/tombstone.wav");
+    preload_add("sounds/interacts/transportal.wav");
+    preload_add("sounds/interacts/trashcan.wav");
+    preload_add("sounds/interacts/tree.wav");
+    preload_add("sounds/interacts/unlock.wav");
+    preload_add("sounds/interacts/unlock_jail.wav");
+    preload_add("sounds/interacts/vanish.wav");
+    preload_add("sounds/interacts/vent.wav");
+    preload_add("sounds/interacts/warp.wav");
+    preload_add("sounds/interacts/washing_machine.wav");
+    preload_add("sounds/interacts/wooden_stairs.wav");
+    preload_add("sounds/old_sonar/wall_east.wav");
+    preload_add("sounds/old_sonar/wall_north.wav");
+    preload_add("sounds/old_sonar/wall_south.wav");
+    preload_add("sounds/old_sonar/wall_west.wav");
+    preload_add("sounds/old_walls/walleast.wav");
+    preload_add("sounds/old_walls/wallnorth.wav");
+    preload_add("sounds/old_walls/wallsouth.wav");
+    preload_add("sounds/old_walls/wallwest.wav");
+    preload_add("sounds/piano/piano1/a#4.wav");
+    preload_add("sounds/piano/piano1/a4.wav");
+    preload_add("sounds/piano/piano1/b4.wav");
+    preload_add("sounds/piano/piano1/c#4.wav");
+    preload_add("sounds/piano/piano1/c4.wav");
+    preload_add("sounds/piano/piano1/c5.wav");
+    preload_add("sounds/piano/piano1/d#4.wav");
+    preload_add("sounds/piano/piano1/d4.wav");
+    preload_add("sounds/piano/piano1/e4.wav");
+    preload_add("sounds/piano/piano1/f#4.wav");
+    preload_add("sounds/piano/piano1/f4.wav");
+    preload_add("sounds/piano/piano1/g#4.wav");
+    preload_add("sounds/piano/piano1/g4.wav");
+    preload_add("sounds/sfx/manapedia/more_info.wav");
+    preload_add("sounds/sfx/manapedia/scroll.wav");
+    preload_add("sounds/sfx/manapedia/start.wav");
+    preload_add("sounds/sfx/manapedia/view_entry.wav");
+    preload_add("sounds/sfx/stadium_cheer/death.wav");
+    preload_add("sounds/sfx/stadium_cheer/effect.wav");
+    preload_add("sounds/sfx/stadium_cheer/fail1.wav");
+    preload_add("sounds/sfx/stadium_cheer/fail2.wav");
+    preload_add("sounds/sfx/stadium_cheer/miss.wav");
+    preload_add("sounds/sfx/stadium_cheer/react1.wav");
+    preload_add("sounds/sfx/stadium_cheer/react10.wav");
+    preload_add("sounds/sfx/stadium_cheer/react20.wav");
+    preload_add("sounds/sfx/stadium_cheer/react5.wav");
+    preload_add("sounds/sfx/stadium_cheer/react50.wav");
+    preload_add("sounds/sfx/access_storage.wav");
+    preload_add("sounds/sfx/alarm.wav");
+    preload_add("sounds/sfx/backup.wav");
+    preload_add("sounds/sfx/bagmove.wav");
+    preload_add("sounds/sfx/battlemenu.wav");
+    preload_add("sounds/sfx/battlestart.wav");
+    preload_add("sounds/sfx/berserk.wav");
+    preload_add("sounds/sfx/boot_storage.wav");
+    preload_add("sounds/sfx/camera.wav");
+    preload_add("sounds/sfx/confusion.wav");
+    preload_add("sounds/sfx/critical.wav");
+    preload_add("sounds/sfx/curse.wav");
+    preload_add("sounds/sfx/death_plague.wav");
+    preload_add("sounds/sfx/defend.wav");
+    preload_add("sounds/sfx/delete_skill.wav");
+    preload_add("sounds/sfx/deviant.wav");
+    preload_add("sounds/sfx/die.wav");
+    preload_add("sounds/sfx/disabled.wav");
+    preload_add("sounds/sfx/end.wav");
+    preload_add("sounds/sfx/exp_bar.wav");
+    preload_add("sounds/sfx/fail.wav");
+    preload_add("sounds/sfx/fall.wav");
+    preload_add("sounds/sfx/falling.wav");
+    preload_add("sounds/sfx/flier_close.wav");
+    preload_add("sounds/sfx/flier_melt.wav");
+    preload_add("sounds/sfx/flier_open.wav");
+    preload_add("sounds/sfx/frozen.wav");
+    preload_add("sounds/sfx/get_item.wav");
+    preload_add("sounds/sfx/gold1.wav");
+    preload_add("sounds/sfx/gold1000.wav");
+    preload_add("sounds/sfx/gold10000.wav");
+    preload_add("sounds/sfx/gold100000.wav");
+    preload_add("sounds/sfx/gold50.wav");
+    preload_add("sounds/sfx/gold50000.wav");
+    preload_add("sounds/sfx/heal.wav");
+    preload_add("sounds/sfx/home.wav");
+    preload_add("sounds/sfx/impact_switch.wav");
+    preload_add("sounds/sfx/insert_storage.wav");
+    preload_add("sounds/sfx/learn_move.wav");
+    preload_add("sounds/sfx/levelup.wav");
+    preload_add("sounds/sfx/lock_crack.wav");
+    preload_add("sounds/sfx/magic_heal.wav");
+    preload_add("sounds/sfx/mananet.wav");
+    preload_add("sounds/sfx/mananet_1.wav");
+    preload_add("sounds/sfx/mananet_2.wav");
+    preload_add("sounds/sfx/mananet_3.wav");
+    preload_add("sounds/sfx/mananet_4.wav");
+    preload_add("sounds/sfx/mananet_caught.wav");
+    preload_add("sounds/sfx/menu.wav");
+    preload_add("sounds/sfx/menuconfirm.wav");
+    preload_add("sounds/sfx/menumove.wav");
+    preload_add("sounds/sfx/menu_switch.wav");
+    preload_add("sounds/sfx/menu_wrap.wav");
+    preload_add("sounds/sfx/miss.wav");
+    preload_add("sounds/sfx/night_terror.wav");
+    preload_add("sounds/sfx/normaldamage.wav");
+    preload_add("sounds/sfx/notice.wav");
+    preload_add("sounds/sfx/notverydamage.wav");
+    preload_add("sounds/sfx/open_chest.wav");
+    preload_add("sounds/sfx/paralyze.wav");
+    preload_add("sounds/sfx/poison.wav");
+    preload_add("sounds/sfx/question.wav");
+    preload_add("sounds/sfx/retrieve_storage.wav");
+    preload_add("sounds/sfx/save.wav");
+    preload_add("sounds/sfx/scorch.wav");
+    preload_add("sounds/sfx/sleep.wav");
+    preload_add("sounds/sfx/statdown.wav");
+    preload_add("sounds/sfx/statup.wav");
+    preload_add("sounds/sfx/stat_heal.wav");
+    preload_add("sounds/sfx/story.wav");
+    preload_add("sounds/sfx/summon.wav");
+    preload_add("sounds/sfx/superdamage.wav");
+    preload_add("sounds/sfx/swap.wav");
+    preload_add("sounds/sfx/switch_partition.wav");
+    preload_add("sounds/sfx/trade.wav");
+    preload_add("sounds/sfx/transformation.wav");
+    preload_add("sounds/sonar/land.wav");
+    preload_add("sounds/sonar/wall_east.wav");
+    preload_add("sounds/sonar/wall_north.wav");
+    preload_add("sounds/sonar/wall_south.wav");
+    preload_add("sounds/sonar/wall_west.wav");
+    preload_add("sounds/sonar/water.wav");
+    preload_add("sounds/steps/ash/1.wav");
+    preload_add("sounds/steps/ash/2.wav");
+    preload_add("sounds/steps/ash/3.wav");
+    preload_add("sounds/steps/ash/4.wav");
+    preload_add("sounds/steps/ash/5.wav");
+    preload_add("sounds/steps/ash/6.wav");
+    preload_add("sounds/steps/ash/7.wav");
+    preload_add("sounds/steps/ash/8.wav");
+    preload_add("sounds/steps/building_wall/hit.wav");
+    preload_add("sounds/steps/carpet/1.wav");
+    preload_add("sounds/steps/carpet/2.wav");
+    preload_add("sounds/steps/carpet/3.wav");
+    preload_add("sounds/steps/carpet/4.wav");
+    preload_add("sounds/steps/carpet/5.wav");
+    preload_add("sounds/steps/carpet/6.wav");
+    preload_add("sounds/steps/carpet/7.wav");
+    preload_add("sounds/steps/carpet/8.wav");
+    preload_add("sounds/steps/concrete/1.wav");
+    preload_add("sounds/steps/concrete/10.wav");
+    preload_add("sounds/steps/concrete/11.wav");
+    preload_add("sounds/steps/concrete/12.wav");
+    preload_add("sounds/steps/concrete/13.wav");
+    preload_add("sounds/steps/concrete/14.wav");
+    preload_add("sounds/steps/concrete/2.wav");
+    preload_add("sounds/steps/concrete/3.wav");
+    preload_add("sounds/steps/concrete/4.wav");
+    preload_add("sounds/steps/concrete/5.wav");
+    preload_add("sounds/steps/concrete/6.wav");
+    preload_add("sounds/steps/concrete/7.wav");
+    preload_add("sounds/steps/concrete/8.wav");
+    preload_add("sounds/steps/concrete/9.wav");
+    preload_add("sounds/steps/concrete1reverb1/1.wav");
+    preload_add("sounds/steps/concrete1reverb1/10.wav");
+    preload_add("sounds/steps/concrete1reverb1/11.wav");
+    preload_add("sounds/steps/concrete1reverb1/12.wav");
+    preload_add("sounds/steps/concrete1reverb1/13.wav");
+    preload_add("sounds/steps/concrete1reverb1/14.wav");
+    preload_add("sounds/steps/concrete1reverb1/2.wav");
+    preload_add("sounds/steps/concrete1reverb1/3.wav");
+    preload_add("sounds/steps/concrete1reverb1/4.wav");
+    preload_add("sounds/steps/concrete1reverb1/5.wav");
+    preload_add("sounds/steps/concrete1reverb1/6.wav");
+    preload_add("sounds/steps/concrete1reverb1/7.wav");
+    preload_add("sounds/steps/concrete1reverb1/8.wav");
+    preload_add("sounds/steps/concrete1reverb1/9.wav");
+    preload_add("sounds/steps/concrete2/1.wav");
+    preload_add("sounds/steps/concrete2/10.wav");
+    preload_add("sounds/steps/concrete2/11.wav");
+    preload_add("sounds/steps/concrete2/12.wav");
+    preload_add("sounds/steps/concrete2/13.wav");
+    preload_add("sounds/steps/concrete2/14.wav");
+    preload_add("sounds/steps/concrete2/15.wav");
+    preload_add("sounds/steps/concrete2/16.wav");
+    preload_add("sounds/steps/concrete2/17.wav");
+    preload_add("sounds/steps/concrete2/18.wav");
+    preload_add("sounds/steps/concrete2/19.wav");
+    preload_add("sounds/steps/concrete2/2.wav");
+    preload_add("sounds/steps/concrete2/20.wav");
+    preload_add("sounds/steps/concrete2/21.wav");
+    preload_add("sounds/steps/concrete2/22.wav");
+    preload_add("sounds/steps/concrete2/23.wav");
+    preload_add("sounds/steps/concrete2/24.wav");
+    preload_add("sounds/steps/concrete2/25.wav");
+    preload_add("sounds/steps/concrete2/26.wav");
+    preload_add("sounds/steps/concrete2/27.wav");
+    preload_add("sounds/steps/concrete2/28.wav");
+    preload_add("sounds/steps/concrete2/29.wav");
+    preload_add("sounds/steps/concrete2/3.wav");
+    preload_add("sounds/steps/concrete2/30.wav");
+    preload_add("sounds/steps/concrete2/31.wav");
+    preload_add("sounds/steps/concrete2/32.wav");
+    preload_add("sounds/steps/concrete2/33.wav");
+    preload_add("sounds/steps/concrete2/34.wav");
+    preload_add("sounds/steps/concrete2/35.wav");
+    preload_add("sounds/steps/concrete2/36.wav");
+    preload_add("sounds/steps/concrete2/37.wav");
+    preload_add("sounds/steps/concrete2/38.wav");
+    preload_add("sounds/steps/concrete2/39.wav");
+    preload_add("sounds/steps/concrete2/4.wav");
+    preload_add("sounds/steps/concrete2/40.wav");
+    preload_add("sounds/steps/concrete2/5.wav");
+    preload_add("sounds/steps/concrete2/6.wav");
+    preload_add("sounds/steps/concrete2/7.wav");
+    preload_add("sounds/steps/concrete2/8.wav");
+    preload_add("sounds/steps/concrete2/9.wav");
+    preload_add("sounds/steps/deep_water/1.wav");
+    preload_add("sounds/steps/deep_water/2.wav");
+    preload_add("sounds/steps/deep_water/3.wav");
+    preload_add("sounds/steps/deep_water/4.wav");
+    preload_add("sounds/steps/deep_water/5.wav");
+    preload_add("sounds/steps/deep_water/6.wav");
+    preload_add("sounds/steps/deep_water/7.wav");
+    preload_add("sounds/steps/deep_water/8.wav");
+    preload_add("sounds/steps/dirt/1.wav");
+    preload_add("sounds/steps/dirt/10.wav");
+    preload_add("sounds/steps/dirt/11.wav");
+    preload_add("sounds/steps/dirt/12.wav");
+    preload_add("sounds/steps/dirt/2.wav");
+    preload_add("sounds/steps/dirt/3.wav");
+    preload_add("sounds/steps/dirt/4.wav");
+    preload_add("sounds/steps/dirt/5.wav");
+    preload_add("sounds/steps/dirt/6.wav");
+    preload_add("sounds/steps/dirt/7.wav");
+    preload_add("sounds/steps/dirt/8.wav");
+    preload_add("sounds/steps/dirt/9.wav");
+    preload_add("sounds/steps/foliage/1.wav");
+    preload_add("sounds/steps/foliage/10.wav");
+    preload_add("sounds/steps/foliage/11.wav");
+    preload_add("sounds/steps/foliage/12.wav");
+    preload_add("sounds/steps/foliage/13.wav");
+    preload_add("sounds/steps/foliage/14.wav");
+    preload_add("sounds/steps/foliage/15.wav");
+    preload_add("sounds/steps/foliage/16.wav");
+    preload_add("sounds/steps/foliage/17.wav");
+    preload_add("sounds/steps/foliage/18.wav");
+    preload_add("sounds/steps/foliage/19.wav");
+    preload_add("sounds/steps/foliage/2.wav");
+    preload_add("sounds/steps/foliage/20.wav");
+    preload_add("sounds/steps/foliage/21.wav");
+    preload_add("sounds/steps/foliage/22.wav");
+    preload_add("sounds/steps/foliage/23.wav");
+    preload_add("sounds/steps/foliage/24.wav");
+    preload_add("sounds/steps/foliage/25.wav");
+    preload_add("sounds/steps/foliage/26.wav");
+    preload_add("sounds/steps/foliage/27.wav");
+    preload_add("sounds/steps/foliage/28.wav");
+    preload_add("sounds/steps/foliage/29.wav");
+    preload_add("sounds/steps/foliage/3.wav");
+    preload_add("sounds/steps/foliage/30.wav");
+    preload_add("sounds/steps/foliage/31.wav");
+    preload_add("sounds/steps/foliage/32.wav");
+    preload_add("sounds/steps/foliage/33.wav");
+    preload_add("sounds/steps/foliage/34.wav");
+    preload_add("sounds/steps/foliage/35.wav");
+    preload_add("sounds/steps/foliage/36.wav");
+    preload_add("sounds/steps/foliage/37.wav");
+    preload_add("sounds/steps/foliage/38.wav");
+    preload_add("sounds/steps/foliage/39.wav");
+    preload_add("sounds/steps/foliage/4.wav");
+    preload_add("sounds/steps/foliage/40.wav");
+    preload_add("sounds/steps/foliage/5.wav");
+    preload_add("sounds/steps/foliage/6.wav");
+    preload_add("sounds/steps/foliage/7.wav");
+    preload_add("sounds/steps/foliage/8.wav");
+    preload_add("sounds/steps/foliage/9.wav");
+    preload_add("sounds/steps/glass/1.wav");
+    preload_add("sounds/steps/glass/10.wav");
+    preload_add("sounds/steps/glass/11.wav");
+    preload_add("sounds/steps/glass/12.wav");
+    preload_add("sounds/steps/glass/13.wav");
+    preload_add("sounds/steps/glass/14.wav");
+    preload_add("sounds/steps/glass/15.wav");
+    preload_add("sounds/steps/glass/16.wav");
+    preload_add("sounds/steps/glass/17.wav");
+    preload_add("sounds/steps/glass/18.wav");
+    preload_add("sounds/steps/glass/19.wav");
+    preload_add("sounds/steps/glass/2.wav");
+    preload_add("sounds/steps/glass/20.wav");
+    preload_add("sounds/steps/glass/3.wav");
+    preload_add("sounds/steps/glass/4.wav");
+    preload_add("sounds/steps/glass/5.wav");
+    preload_add("sounds/steps/glass/6.wav");
+    preload_add("sounds/steps/glass/7.wav");
+    preload_add("sounds/steps/glass/8.wav");
+    preload_add("sounds/steps/glass/9.wav");
+    preload_add("sounds/steps/grass/1.wav");
+    preload_add("sounds/steps/grass/2.wav");
+    preload_add("sounds/steps/grass/3.wav");
+    preload_add("sounds/steps/grass/4.wav");
+    preload_add("sounds/steps/grass/5.wav");
+    preload_add("sounds/steps/grass/6.wav");
+    preload_add("sounds/steps/gravel/1.wav");
+    preload_add("sounds/steps/gravel/10.wav");
+    preload_add("sounds/steps/gravel/11.wav");
+    preload_add("sounds/steps/gravel/12.wav");
+    preload_add("sounds/steps/gravel/13.wav");
+    preload_add("sounds/steps/gravel/14.wav");
+    preload_add("sounds/steps/gravel/15.wav");
+    preload_add("sounds/steps/gravel/16.wav");
+    preload_add("sounds/steps/gravel/2.wav");
+    preload_add("sounds/steps/gravel/3.wav");
+    preload_add("sounds/steps/gravel/4.wav");
+    preload_add("sounds/steps/gravel/5.wav");
+    preload_add("sounds/steps/gravel/6.wav");
+    preload_add("sounds/steps/gravel/7.wav");
+    preload_add("sounds/steps/gravel/8.wav");
+    preload_add("sounds/steps/gravel/9.wav");
+    preload_add("sounds/steps/marble/1.wav");
+    preload_add("sounds/steps/marble/2.wav");
+    preload_add("sounds/steps/marble/3.wav");
+    preload_add("sounds/steps/marble/4.wav");
+    preload_add("sounds/steps/marble/5.wav");
+    preload_add("sounds/steps/marble/6.wav");
+    preload_add("sounds/steps/marble/7.wav");
+    preload_add("sounds/steps/marble/8.wav");
+    preload_add("sounds/steps/marble1reverb1/1.wav");
+    preload_add("sounds/steps/marble1reverb1/2.wav");
+    preload_add("sounds/steps/marble1reverb1/3.wav");
+    preload_add("sounds/steps/marble1reverb1/4.wav");
+    preload_add("sounds/steps/marble1reverb1/5.wav");
+    preload_add("sounds/steps/marble1reverb1/6.wav");
+    preload_add("sounds/steps/marble1reverb1/7.wav");
+    preload_add("sounds/steps/marble1reverb1/8.wav");
+    preload_add("sounds/steps/metal/1.wav");
+    preload_add("sounds/steps/metal/10.wav");
+    preload_add("sounds/steps/metal/11.wav");
+    preload_add("sounds/steps/metal/12.wav");
+    preload_add("sounds/steps/metal/13.wav");
+    preload_add("sounds/steps/metal/14.wav");
+    preload_add("sounds/steps/metal/2.wav");
+    preload_add("sounds/steps/metal/3.wav");
+    preload_add("sounds/steps/metal/4.wav");
+    preload_add("sounds/steps/metal/5.wav");
+    preload_add("sounds/steps/metal/6.wav");
+    preload_add("sounds/steps/metal/7.wav");
+    preload_add("sounds/steps/metal/8.wav");
+    preload_add("sounds/steps/metal/9.wav");
+    preload_add("sounds/steps/rubble/1.wav");
+    preload_add("sounds/steps/rubble/10.wav");
+    preload_add("sounds/steps/rubble/11.wav");
+    preload_add("sounds/steps/rubble/12.wav");
+    preload_add("sounds/steps/rubble/13.wav");
+    preload_add("sounds/steps/rubble/2.wav");
+    preload_add("sounds/steps/rubble/3.wav");
+    preload_add("sounds/steps/rubble/4.wav");
+    preload_add("sounds/steps/rubble/5.wav");
+    preload_add("sounds/steps/rubble/6.wav");
+    preload_add("sounds/steps/rubble/7.wav");
+    preload_add("sounds/steps/rubble/8.wav");
+    preload_add("sounds/steps/rubble/9.wav");
+    preload_add("sounds/steps/sand/1.wav");
+    preload_add("sounds/steps/sand/10.wav");
+    preload_add("sounds/steps/sand/11.wav");
+    preload_add("sounds/steps/sand/12.wav");
+    preload_add("sounds/steps/sand/13.wav");
+    preload_add("sounds/steps/sand/14.wav");
+    preload_add("sounds/steps/sand/15.wav");
+    preload_add("sounds/steps/sand/16.wav");
+    preload_add("sounds/steps/sand/17.wav");
+    preload_add("sounds/steps/sand/18.wav");
+    preload_add("sounds/steps/sand/19.wav");
+    preload_add("sounds/steps/sand/2.wav");
+    preload_add("sounds/steps/sand/20.wav");
+    preload_add("sounds/steps/sand/21.wav");
+    preload_add("sounds/steps/sand/22.wav");
+    preload_add("sounds/steps/sand/23.wav");
+    preload_add("sounds/steps/sand/24.wav");
+    preload_add("sounds/steps/sand/25.wav");
+    preload_add("sounds/steps/sand/26.wav");
+    preload_add("sounds/steps/sand/27.wav");
+    preload_add("sounds/steps/sand/28.wav");
+    preload_add("sounds/steps/sand/29.wav");
+    preload_add("sounds/steps/sand/3.wav");
+    preload_add("sounds/steps/sand/30.wav");
+    preload_add("sounds/steps/sand/31.wav");
+    preload_add("sounds/steps/sand/32.wav");
+    preload_add("sounds/steps/sand/33.wav");
+    preload_add("sounds/steps/sand/34.wav");
+    preload_add("sounds/steps/sand/35.wav");
+    preload_add("sounds/steps/sand/36.wav");
+    preload_add("sounds/steps/sand/37.wav");
+    preload_add("sounds/steps/sand/38.wav");
+    preload_add("sounds/steps/sand/39.wav");
+    preload_add("sounds/steps/sand/4.wav");
+    preload_add("sounds/steps/sand/40.wav");
+    preload_add("sounds/steps/sand/41.wav");
+    preload_add("sounds/steps/sand/42.wav");
+    preload_add("sounds/steps/sand/43.wav");
+    preload_add("sounds/steps/sand/44.wav");
+    preload_add("sounds/steps/sand/45.wav");
+    preload_add("sounds/steps/sand/46.wav");
+    preload_add("sounds/steps/sand/5.wav");
+    preload_add("sounds/steps/sand/6.wav");
+    preload_add("sounds/steps/sand/7.wav");
+    preload_add("sounds/steps/sand/8.wav");
+    preload_add("sounds/steps/sand/9.wav");
+    preload_add("sounds/steps/shallow_water/1.wav");
+    preload_add("sounds/steps/shallow_water/10.wav");
+    preload_add("sounds/steps/shallow_water/11.wav");
+    preload_add("sounds/steps/shallow_water/12.wav");
+    preload_add("sounds/steps/shallow_water/13.wav");
+    preload_add("sounds/steps/shallow_water/14.wav");
+    preload_add("sounds/steps/shallow_water/15.wav");
+    preload_add("sounds/steps/shallow_water/16.wav");
+    preload_add("sounds/steps/shallow_water/17.wav");
+    preload_add("sounds/steps/shallow_water/18.wav");
+    preload_add("sounds/steps/shallow_water/19.wav");
+    preload_add("sounds/steps/shallow_water/2.wav");
+    preload_add("sounds/steps/shallow_water/20.wav");
+    preload_add("sounds/steps/shallow_water/21.wav");
+    preload_add("sounds/steps/shallow_water/22.wav");
+    preload_add("sounds/steps/shallow_water/23.wav");
+    preload_add("sounds/steps/shallow_water/24.wav");
+    preload_add("sounds/steps/shallow_water/25.wav");
+    preload_add("sounds/steps/shallow_water/26.wav");
+    preload_add("sounds/steps/shallow_water/27.wav");
+    preload_add("sounds/steps/shallow_water/28.wav");
+    preload_add("sounds/steps/shallow_water/29.wav");
+    preload_add("sounds/steps/shallow_water/3.wav");
+    preload_add("sounds/steps/shallow_water/30.wav");
+    preload_add("sounds/steps/shallow_water/31.wav");
+    preload_add("sounds/steps/shallow_water/32.wav");
+    preload_add("sounds/steps/shallow_water/33.wav");
+    preload_add("sounds/steps/shallow_water/34.wav");
+    preload_add("sounds/steps/shallow_water/35.wav");
+    preload_add("sounds/steps/shallow_water/36.wav");
+    preload_add("sounds/steps/shallow_water/4.wav");
+    preload_add("sounds/steps/shallow_water/5.wav");
+    preload_add("sounds/steps/shallow_water/6.wav");
+    preload_add("sounds/steps/shallow_water/7.wav");
+    preload_add("sounds/steps/shallow_water/8.wav");
+    preload_add("sounds/steps/shallow_water/9.wav");
+    preload_add("sounds/steps/short_grass/1.wav");
+    preload_add("sounds/steps/short_grass/10.wav");
+    preload_add("sounds/steps/short_grass/11.wav");
+    preload_add("sounds/steps/short_grass/12.wav");
+    preload_add("sounds/steps/short_grass/13.wav");
+    preload_add("sounds/steps/short_grass/14.wav");
+    preload_add("sounds/steps/short_grass/2.wav");
+    preload_add("sounds/steps/short_grass/3.wav");
+    preload_add("sounds/steps/short_grass/4.wav");
+    preload_add("sounds/steps/short_grass/5.wav");
+    preload_add("sounds/steps/short_grass/6.wav");
+    preload_add("sounds/steps/short_grass/7.wav");
+    preload_add("sounds/steps/short_grass/8.wav");
+    preload_add("sounds/steps/short_grass/9.wav");
+    preload_add("sounds/steps/snow1/1.wav");
+    preload_add("sounds/steps/snow1/10.wav");
+    preload_add("sounds/steps/snow1/11.wav");
+    preload_add("sounds/steps/snow1/12.wav");
+    preload_add("sounds/steps/snow1/13.wav");
+    preload_add("sounds/steps/snow1/14.wav");
+    preload_add("sounds/steps/snow1/15.wav");
+    preload_add("sounds/steps/snow1/16.wav");
+    preload_add("sounds/steps/snow1/2.wav");
+    preload_add("sounds/steps/snow1/3.wav");
+    preload_add("sounds/steps/snow1/4.wav");
+    preload_add("sounds/steps/snow1/5.wav");
+    preload_add("sounds/steps/snow1/6.wav");
+    preload_add("sounds/steps/snow1/7.wav");
+    preload_add("sounds/steps/snow1/8.wav");
+    preload_add("sounds/steps/snow1/9.wav");
+    preload_add("sounds/steps/snow2/1.wav");
+    preload_add("sounds/steps/snow2/2.wav");
+    preload_add("sounds/steps/snow2/3.wav");
+    preload_add("sounds/steps/snow2/4.wav");
+    preload_add("sounds/steps/snow2/5.wav");
+    preload_add("sounds/steps/snow2/6.wav");
+    preload_add("sounds/steps/vent/1.wav");
+    preload_add("sounds/steps/vent/2.wav");
+    preload_add("sounds/steps/vent/3.wav");
+    preload_add("sounds/steps/vent/4.wav");
+    preload_add("sounds/steps/vent/5.wav");
+    preload_add("sounds/steps/vent/6.wav");
+    preload_add("sounds/steps/wall/hit.wav");
+    preload_add("sounds/steps/wood1/1.wav");
+    preload_add("sounds/steps/wood1/10.wav");
+    preload_add("sounds/steps/wood1/2.wav");
+    preload_add("sounds/steps/wood1/3.wav");
+    preload_add("sounds/steps/wood1/4.wav");
+    preload_add("sounds/steps/wood1/5.wav");
+    preload_add("sounds/steps/wood1/6.wav");
+    preload_add("sounds/steps/wood1/7.wav");
+    preload_add("sounds/steps/wood1/8.wav");
+    preload_add("sounds/steps/wood1/9.wav");
+    preload_add("sounds/steps/wood1reverb1/1.wav");
+    preload_add("sounds/steps/wood1reverb1/10.wav");
+    preload_add("sounds/steps/wood1reverb1/2.wav");
+    preload_add("sounds/steps/wood1reverb1/3.wav");
+    preload_add("sounds/steps/wood1reverb1/4.wav");
+    preload_add("sounds/steps/wood1reverb1/5.wav");
+    preload_add("sounds/steps/wood1reverb1/6.wav");
+    preload_add("sounds/steps/wood1reverb1/7.wav");
+    preload_add("sounds/steps/wood1reverb1/8.wav");
+    preload_add("sounds/steps/wood1reverb1/9.wav");
+    preload_add("sounds/steps/wood2/1.wav");
+    preload_add("sounds/steps/wood2/2.wav");
+    preload_add("sounds/steps/wood2/3.wav");
+    preload_add("sounds/steps/wood2/4.wav");
+    preload_add("sounds/steps/wood2/5.wav");
+    preload_add("sounds/steps/wood2/6.wav");
+    preload_add("sounds/steps/wood2/7.wav");
+    preload_add("sounds/steps/wood2/8.wav");
+    preload_add("sounds/steps/wood2reverb1/1.wav");
+    preload_add("sounds/steps/wood2reverb1/2.wav");
+    preload_add("sounds/steps/wood2reverb1/3.wav");
+    preload_add("sounds/steps/wood2reverb1/4.wav");
+    preload_add("sounds/steps/wood2reverb1/5.wav");
+    preload_add("sounds/steps/wood2reverb1/6.wav");
+    preload_add("sounds/steps/wood2reverb1/7.wav");
+    preload_add("sounds/steps/wood2reverb1/8.wav");
+    preload_add("sounds/steps/wood3/1.wav");
+    preload_add("sounds/steps/wood3/10.wav");
+    preload_add("sounds/steps/wood3/2.wav");
+    preload_add("sounds/steps/wood3/3.wav");
+    preload_add("sounds/steps/wood3/4.wav");
+    preload_add("sounds/steps/wood3/5.wav");
+    preload_add("sounds/steps/wood3/6.wav");
+    preload_add("sounds/steps/wood3/7.wav");
+    preload_add("sounds/steps/wood3/8.wav");
+    preload_add("sounds/steps/wood3/9.wav");
+    preload_add("sounds/steps/wood3reverb1/1.wav");
+    preload_add("sounds/steps/wood3reverb1/10.wav");
+    preload_add("sounds/steps/wood3reverb1/2.wav");
+    preload_add("sounds/steps/wood3reverb1/3.wav");
+    preload_add("sounds/steps/wood3reverb1/4.wav");
+    preload_add("sounds/steps/wood3reverb1/5.wav");
+    preload_add("sounds/steps/wood3reverb1/6.wav");
+    preload_add("sounds/steps/wood3reverb1/7.wav");
+    preload_add("sounds/steps/wood3reverb1/8.wav");
+    preload_add("sounds/steps/wood3reverb1/9.wav");
+}
+
+void initialize_connections(wireless_manager@ arg0)
+{
+    wireless_manager@ local_2;
+    if (arg0.is_server) {
+        arg0.listen();
+        return;
+    }
+    @local_2 = arg0;
+    connect_to(local_2);
+}
+
+void connect_to(wireless_manager@ arg0)
+{
+    string local_1;
+    local_1 = get_input("Please enter the IP address or hostname you want to connect to.", true, -1, false);
+    if (local_1 == "") {
+        speak("Cancelled", true, true, false);
+        arg0.shutdown();
+        return;
+    }
+    arg0.connect_client(local_1);
+    arg0.wait_for_handshakes();
+    if (!arg0.active) {
+        return;
+    }
+}
+
+string get_message_type(string arg0)
+{
+    string local_3;
+    string local_4;
+    local_3 = ":";
+    local_4 = arg0;
+    return read_until(local_4, local_3);
+}
+
+string get_message_contents(string arg0)
+{
+    int local_1;
+    string local_3;
+    local_1 = string_contains(arg0, ":", 1);
+    if (local_1 < 0) {
+        return arg0;
+    }
+    local_3 = string_trim_left(arg0, (local_1 + 1));
+    return local_3;
+}
+
+void learn_game_sounds()
+{
+    int local_1;
+    string local_3;
+    int local_4;
+    string local_8;
+    int local_12;
+    string local_15;
+    int local_16;
+    string local_9;
+    int local_17;
+    local_1 = 1;
+    local_3 = "This menu allows you to listen to a small selection of common sounds used in the game. You can interact with most objects on the map to find out what they are, so this only lists a few.";
+    local_4 = 1;
+    while (true) {
+        if (false) {
+            break;
+        }
+        menu_reset(false);
+        local_8 = (("l,sounds/" + get_wall_sonar_path()) + "/wall_north");
+        menu_add_item("There's a wall ahead of you", local_8, false);
+        local_8 = (("l,sounds/" + get_wall_sonar_path()) + "/wall_west");
+        menu_add_item("There's a wall to your left", local_8, false);
+        local_8 = (("l,sounds/" + get_wall_sonar_path()) + "/wall_east");
+        menu_add_item("There's a wall to your right", local_8, false);
+        local_8 = (("l,sounds/" + get_wall_sonar_path()) + "/wall_south");
+        menu_add_item("There's a wall behind you", local_8, false);
+        menu_add_item("Person", "l,sounds/interacts/person", false);
+        menu_add_item("Bed", "l,sounds/interacts/bed", false);
+        menu_add_item("Door", "l,sounds/interacts/door", false);
+        menu_add_item("Gate", "l,sounds/interacts/gate", false);
+        menu_add_item("Connection between areas", "l,sounds/interacts/connection", false);
+        menu_add_item("You bump into a wall", "sounds/steps/wall/hit", false);
+        menu_add_item("You bump into a building", "sounds/steps/building_wall/hit", false);
+        menu_add_item("You bump into an object", "sounds/interacts/bump_interact", false);
+        menu_add_item("You bump into an object made of stone", "sounds/interacts/bump_stone", false);
+        menu_add_item("You hit an enemy with an attack", "sounds/sfx/normaldamage", false);
+        menu_add_item("You hit an enemy with an attack with a type advantage", "sounds/sfx/superdamage", false);
+        menu_add_item("You hit an enemy with an attack with a type disadvantage", "sounds/sfx/notverydamage", false);
+        menu_confirm_noise = "";
+        if (local_1 < 1) {
+            local_1 = menu.get_item_count();
+        } else {
+            if (local_1 > menu.get_item_count()) {
+                local_1 = 1;
+            }
+        }
+        local_12 = menu_run_extended(local_3, true, local_1, (local_4 != 0), false, true);
+        local_3 = "";
+        if (local_12 == 0) {
+            return;
+        }
+        local_1 = local_12;
+        local_4 = 0;
+        local_15 = menu_get_item_name(local_12);
+        local_16 = 0;
+        if (string_left(local_15, 2) == "l,") {
+            local_16 = 1;
+            local_15 = string_trim_left(local_15, 2);
+        }
+        local_9 = (local_15 + ".wav");
+        local_17 = pool.play_stationary(local_9, (local_16 != 0), true);
+        while (true) {
+            if (false) {
+                break;
+            }
+            if (interact_keys()) {
+                pool.destroy_sound(local_17);
+                local_9 = (local_15 + ".wav");
+                local_17 = pool.play_stationary(local_9, (local_16 != 0), true);
+            }
+            if (!pool.sound_is_playing(local_17)) {
+                pool.destroy_sound(local_17);
+                break;
+            }
+            if (backup_keys()) {
+                pool.destroy_sound(local_17);
+                play_cancel_noise();
+                return;
+            }
+            if (key_pressed(KEY_UP)) {
+                local_1--;
+                pool.destroy_sound(local_17);
+                local_4 = 1;
+                break;
+            }
+            if (key_pressed(KEY_DOWN)) {
+                local_1++;
+                pool.destroy_sound(local_17);
+                local_4 = 1;
+                break;
+            }
+        }
+    }
+}
+
+void options_menu()
+{
+    string local_3;
+    string local_4;
+    string local_9;
+    int local_10;
+    string local_15;
+    string local_20;
+    string local_18;
+    while (true) {
+        if (false) {
+            break;
+        }
+        save_options();
+        menu_reset(false);
+        menu_add_item("Text to Speech Settings", "tts", false);
+        local_3 = ("Allow Manamon substitution when a tamer Manamon is defeated, currently " + on_or_off(allow_switch_after_kill));
+        menu_add_item(local_3, "switchbetween", false);
+        local_4 = ("Play attack sound effects, currently " + on_or_off(display_attack_animations));
+        menu_add_item(local_4, "attackanime", false);
+        local_9 = "Switch to classic wall tones";
+        if (using_classic_wall_tones) {
+            local_9 = "Switch to improved wall tones";
+        }
+        menu_add_item(local_9, "walltones", false);
+        local_4 = ("Storyline text auto-scrolls, currently " + on_or_off(continuous_story));
+        menu_add_item(local_4, "continuestory", false);
+        local_4 = ("Automatically check for updates when Manamon starts, currently " + on_or_off(check_updates_at_startup));
+        menu_add_item(local_4, "autoupdate", false);
+        menu_add_item("Check for updates now", "updatenow", false);
+        local_9 = "Switch to screen reader, not recommended";
+        if (screen_reader) {
+            local_9 = "switch to SAPI five, recommended";
+        }
+        menu_add_item(local_9, "speechmode", false);
+        local_10 = menu_run_extended("Options menu. Select an option to modify.", true, 1, true, true, true);
+        if (local_10 == 0) {
+            save_options();
+            return;
+        }
+        local_15 = menu_get_item_name(local_10);
+        if (local_15 == "tts") {
+            tts_configuration_menu();
+            if (screen_reader) {
+                storyline_scroll("You are currently running a screen reader.", true, true, false);
+                if (multiple_choice("Want to switch to SAPI 5?", "Yes[nc]No", "question", false, true, true) == 2) {
+                    continue;
+                }
+                set_screen_reader(false);
+                speak("Done! Your using SAPI now.", true, true, false);
+            }
+        }
+        if (local_15 == "speechmode") {
+            if (!screen_reader) {
+                storyline_scroll("Warning![/]Screen readers are not designed for gaming, and as such, you may have a less than optimal experience playing Manamon using them.[/]Some behavior may even seem buggy, when in fact it is a direct limitation of the screen readers such as inopportune interruption of speech and the necessity to press enter more than what may be desired.[/]Please consider carefully before switching.[/]Note that all screen readers barring NVDA and System Access have known issues regarding use with games, so you should only use this feature with those screen readers.", true, true, false);
+                if (multiple_choice("Are you sure you want to continue to screen reader mode?", "Yes[nc]No", "question", false, true, true) == 2) {
+                    speak("Cancelled", true, true, false);
+                    continue;
+                }
+            }
+            if (!set_screen_reader(!screen_reader)) {
+                speak("No supported screen reader is running, or there is a problem using the running screen reader. SAPI 5 is being used.", true, true, false);
+                continue;
+            }
+            if (screen_reader) {
+                speak("You are now using a Screen reader for text output.", true, true, false);
+            } else {
+                if (multiple_choice("Open the TTS Configuration menu?", "Yes[nc]No", "question", false, true, true) == 1) {
+                    tts_configuration_menu();
+                }
+                speak("You are now using SAPI for text output.", true, true, false);
+            }
+        }
+        if (local_15 == "switchbetween") {
+            allow_switch_after_kill = !allow_switch_after_kill;
+            local_4 = ("This feature has been turned " + on_or_off(allow_switch_after_kill));
+            speak(local_4, true, true, false);
+        }
+        if (local_15 == "attackanime") {
+            display_attack_animations = !display_attack_animations;
+            local_4 = ("This feature has been turned " + on_or_off(display_attack_animations));
+            speak(local_4, true, true, false);
+        }
+        if (local_15 == "updatenow") {
+            check_for_updates(true);
+        }
+        if (local_15 == "autoupdate") {
+            check_updates_at_startup = !check_updates_at_startup;
+            local_4 = ("This feature has been turned " + on_or_off(check_updates_at_startup));
+            speak(local_4, true, true, false);
+        }
+        if (local_15 == "walltones") {
+            local_20 = "classic wall tones";
+            if (using_classic_wall_tones) {
+                local_20 = "improved wall tones";
+            }
+            using_classic_wall_tones = !using_classic_wall_tones;
+            local_4 = (("You are now using " + local_20) + ".");
+            speak(local_4, true, true, true);
+            reset_sonar_slots();
+        }
+        if (local_15 == "continuestory") {
+            if (screen_reader) {
+                speak("This feature is not available whilst using a screen reader.", true, true, true);
+                continue;
+            }
+            continuous_story = !continuous_story;
+            local_18 = ("This feature has been turned " + on_or_off(continuous_story));
+            speak(local_18, true, true, false);
+        }
+    }
+}
+
+void tts_configuration_menu()
+{
+    int local_16;
+    int local_1;
+    string[]@ local_6;
+    string[]@ local_4;
+    int local_10;
+    int local_11;
+    int local_13;
+    int local_14;
+    int local_15;
+    string local_9;
+    string local_17;
+    string local_8;
+    local_1 = get_voice_id(current_voice_name);
+    @local_6 = voice.get_voice_names();
+    @local_4 = array<string>();
+    @local_4 = local_6;
+    if (local_4.get_length() <= 0) {
+        alert("error!", "No SAPI 5 compatible voices could be found on your system. Manamon is self-voiced by SAPI 5 voices. Please download and install some SAPI 5 compatible voices and try running Manamon again.");
+        return;
+    }
+    local_10 = -1;
+    local_11 = local_10;
+    speak("Text to speech selection menu. Press up and down to change the currently used voice, press left and right to ajust the current rate, press v and shift v to increase and decrease the volume and press left bracket and right bracket to ajust pitch.", false, true, true);
+    local_13 = voice.rate;
+    local_14 = voice.volume;
+    local_15 = voice.pitch;
+    while (true) {
+        if (false) {
+            break;
+        }
+        waiting(false, true);
+        if (control_keys_down() && key_pressed(KEY_F)) {
+            local_16 = find_voice();
+            if (local_16 > -1) {
+                local_10 = local_16;
+                speak_voice_name(local_10, local_1);
+            }
+        }
+        if (key_pressed(KEY_UP)) {
+            local_10--;
+            if (local_10 < 0) {
+                local_10 = (local_4.get_length() - 1);
+            }
+            speak_voice_name(local_10, local_1);
+        }
+        if (key_pressed(KEY_DOWN)) {
+            local_10++;
+            if (local_10 >= local_4.get_length()) {
+                local_10 = 0;
+            }
+            speak_voice_name(local_10, local_1);
+        }
+        if ((local_10 != local_11) && (local_10 > -1)) {
+            voice.set_current_voice(local_10);
+            local_11 = local_10;
+        }
+        if (key_pressed(KEY_RIGHT)) {
+            local_16 = voice.rate;
+            voice.rate++;
+            if (local_16 == voice.rate) {
+                play_error_sound();
+            } else {
+                local_9 = ("Rate, " + voice.rate);
+                local_17 = (local_9 + ".");
+                speak(local_17, false, true, true);
+            }
+        }
+        if (key_pressed(KEY_LEFT)) {
+            local_16 = voice.rate;
+            voice.rate--;
+            if (local_16 == voice.rate) {
+                play_error_sound();
+            } else {
+                local_9 = ("Rate, " + voice.rate);
+                local_8 = (local_9 + ".");
+                speak(local_8, false, true, true);
+            }
+        }
+        if (key_pressed(KEY_RBRACKET)) {
+            local_16 = voice.pitch;
+            voice.pitch++;
+            if (local_16 == voice.pitch) {
+                play_error_sound();
+            } else {
+                local_9 = ("Pitch, " + voice.pitch);
+                local_17 = (local_9 + ".");
+                speak(local_17, false, true, true);
+            }
+        }
+        if (key_pressed(KEY_LBRACKET)) {
+            local_16 = voice.pitch;
+            voice.pitch--;
+            if (local_16 == voice.pitch) {
+                play_error_sound();
+            } else {
+                local_9 = ("Pitch, " + voice.pitch);
+                local_8 = (local_9 + ".");
+                speak(local_8, false, true, true);
+            }
+        }
+        if (shift_keys_down() && key_pressed(KEY_V)) {
+            local_16 = voice.volume;
+            voice.volume--;
+            if (local_16 == voice.volume) {
+                play_error_sound();
+            } else {
+                local_9 = ("Volume, " + voice.volume);
+                local_17 = (local_9 + ".");
+                speak(local_17, false, true, true);
+            }
+        }
+        if (!shift_keys_down() && key_pressed(KEY_V)) {
+            local_16 = voice.volume;
+            voice.volume++;
+            if (local_16 == voice.volume) {
+                play_error_sound();
+            } else {
+                local_9 = ("Volume, " + voice.volume);
+                local_8 = (local_9 + ".");
+                speak(local_8, false, true, true);
+            }
+        }
+        if (key_pressed(KEY_RETURN)) {
+            if ((local_10 >= 0) && (local_10 < local_4.get_length())) {
+                voice.set_current_voice(local_10);
+                if (!voice.speak_interrupt("Success!")) {
+                    local_9 = local_4[local_10];
+                    local_8 = ("The TTS voice " + local_9);
+                    local_9 = (local_8 + " cannot be selected.");
+                    alert("Sorry", local_9);
+                    voice.set_current_voice(get_voice_id(current_voice_name));
+                    continue;
+                }
+                local_17 = get_voice_name(local_10);
+                current_voice_name = local_17;
+                while (true) {
+                    if (!voice.speaking()) {
+                        break;
+                    }
+                    waiting(false, true);
+                }
+            } else {
+                speak("Success!", true, true, false);
+            }
+            return;
+        }
+        if (key_pressed(KEY_ESCAPE)) {
+            voice.set_current_voice(get_voice_id(current_voice_name));
+            voice.rate = local_13;
+            voice.volume = local_14;
+            voice.pitch = local_15;
+            return;
+        }
+    }
+}
+
+void speak_voice_name(int arg0, int arg1)
+{
+    string[]@ local_4;
+    string[]@ local_3;
+    string local_6;
+    string local_8;
+    string local_9;
+    voice.set_current_voice(arg0);
+    @local_4 = voice.get_voice_names();
+    @local_3 = array<string>();
+    @local_3 = local_4;
+    local_6 = local_3[arg0];
+    if (!voice.speak_interrupt(local_6)) {
+        local_8 = local_3[arg0];
+        local_9 = ("the text to speech voice " + local_8);
+        local_8 = (local_9 + " is not functioning correctly. It cannot be selected.");
+        alert("tts unavailable", local_8);
+    }
+}
+
+void save_options()
+{
+    file@ local_1;
+    @local_1 = file();
+    local_1.open((save_directory + "settings.dat"), "wb");
+    local_1.write(serialize_options());
+    local_1.close();
+}
+
+void load_options()
+{
+    file@ local_1;
+    dictionary@ local_11;
+    dictionary@ local_12;
+    @local_1 = file();
+    local_1.open((save_directory + "settings.dat"), "rb");
+    if (!file_exists((save_directory + "settings.dat"))) {
+        return;
+    }
+    @local_11 = deserialize(local_1.read(0.0));
+    @local_12 = local_11;
+    deserialize_options(local_12);
+    local_1.close();
+}
+
+string serialize_options()
+{
+    dictionary@ local_1;
+    dictionary@ local_7;
+    @local_1 = dictionary();
+    local_1.set("voice.volume", int64(voice.volume));
+    local_1.set("voice.pitch", int64(voice.pitch));
+    local_1.set("voice.rate", int64(voice.rate));
+    local_1.set("voice.voice", current_voice_name);
+    local_1.set("default_volume", int64(default_volume));
+    local_1.set("master_volume", get_sound_master_volume());
+    local_1.set("allow_switch_after_kill", allow_switch_after_kill);
+    local_1.set("display_attack_animations", display_attack_animations);
+    local_1.set("using_classic_wall_tones", using_classic_wall_tones);
+    local_1.set("continuous_story", continuous_story);
+    local_1.set("check_updates_at_startup", check_updates_at_startup);
+    local_1.set("screen_reader", screen_reader);
+    @local_7 = local_1;
+    return serialize(local_7);
+}
+
+void deserialize_options(dictionary@ arg0)
+{
+    dictionary@ local_1;
+    bool __nvgt_ret_39;
+    int local_6;
+    bool __nvgt_ret_81;
+    double local_5;
+    bool __nvgt_out_6_130;
+    bool __nvgt_out_3_178;
+    bool __nvgt_out_6_226;
+    bool __nvgt_out_3_274;
+    bool __nvgt_out_6_322;
+    bool __nvgt_out_3_370;
+    @local_1 = arg0;
+    deserialize_voice_parameters(local_1);
+    if (arg0.exists("default_volume")) {
+        __nvgt_ret_39 = arg0.get("default_volume", local_5);
+        local_6 = int(local_5);
+        default_volume = local_6;
+    }
+    if (arg0.exists("master_volume")) {
+        __nvgt_ret_81 = arg0.get("master_volume", local_5);
+        local_6 = int(local_5);
+        local_5 = double(local_6);
+        set_sound_master_volume(local_5);
+    }
+    if (arg0.exists("allow_switch_after_kill")) {
+        arg0.get("allow_switch_after_kill", __nvgt_out_6_130);
+        allow_switch_after_kill = __nvgt_out_6_130;
+    } else {
+        allow_switch_after_kill = true;
+    }
+    if (arg0.exists("display_attack_animations")) {
+        arg0.get("display_attack_animations", __nvgt_out_3_178);
+        display_attack_animations = __nvgt_out_3_178;
+    } else {
+        display_attack_animations = true;
+    }
+    if (arg0.exists("using_classic_wall_tones")) {
+        arg0.get("using_classic_wall_tones", __nvgt_out_6_226);
+        using_classic_wall_tones = __nvgt_out_6_226;
+    } else {
+        using_classic_wall_tones = false;
+    }
+    if (arg0.exists("continuous_story")) {
+        arg0.get("continuous_story", __nvgt_out_3_274);
+        continuous_story = __nvgt_out_3_274;
+    } else {
+        continuous_story = false;
+    }
+    if (arg0.exists("check_updates_at_startup")) {
+        arg0.get("check_updates_at_startup", __nvgt_out_6_322);
+        check_updates_at_startup = __nvgt_out_6_322;
+    } else {
+        check_updates_at_startup = false;
+    }
+    if (arg0.exists("screen_reader")) {
+        arg0.get("screen_reader", __nvgt_out_3_370);
+        screen_reader = __nvgt_out_3_370;
+    } else {
+        screen_reader = false;
+    }
+    set_screen_reader(screen_reader);
+}
+
+void deserialize_voice_parameters(dictionary@ arg0)
+{
+    int64 __nvgt_out_5_38;
+    int64 __nvgt_out_5_63;
+    int64 __nvgt_out_5_88;
+    string __nvgt_out_1_118;
+    bool __nvgt_ret_118;
+    int local_7;
+    if (!arg0.exists("voice.pitch")) {
+        return;
+    }
+    arg0.get("voice.volume", __nvgt_out_5_38);
+    voice.volume = int(__nvgt_out_5_38);
+    arg0.get("voice.pitch", __nvgt_out_5_63);
+    voice.pitch = int(__nvgt_out_5_63);
+    arg0.get("voice.rate", __nvgt_out_5_88);
+    voice.rate = int(__nvgt_out_5_88);
+    __nvgt_ret_118 = arg0.get("voice.voice", __nvgt_out_1_118);
+    current_voice_name = __nvgt_out_1_118;
+    if (current_voice_name != "") {
+        local_7 = get_voice_id(current_voice_name);
+        if (local_7 >= 0) {
+            voice.set_current_voice(local_7);
+        }
+        if (local_7 == -1) {
+            voice.set_current_voice(0);
+            if (!voice.speak_interrupt("The voice last used is no longer available, so Manamon has reverted to your computer's default voice.")) {
+                tts_configuration_menu();
+                return;
+            }
+            wait_for_voice(false);
+        }
+    }
+}
+
+string get_voice_name(int arg0)
+{
+    string[]@ local_3;
+    string[]@ local_1;
+    @local_3 = voice.get_voice_names();
+    @local_1 = array<string>();
+    @local_1 = local_3;
+    if ((arg0 < 0) || (arg0 >= local_1.get_length())) {
+        return "";
+    }
+    return local_1[arg0];
+}
+
+int get_voice_id(string arg0)
+{
+    string[]@ local_3;
+    string[]@ local_1;
+    int local_4;
+    int local_6;
+    string local_7;
+    @local_3 = voice.get_voice_names();
+    @local_1 = array<string>();
+    @local_1 = local_3;
+    local_4 = local_1.get_length();
+    local_6 = 0;
+    for (; local_6 < local_4; local_6++) {
+        local_7 = local_1[local_6];
+        if (local_7 != arg0) {
+            continue;
+        }
+        return local_6;
+    }
+    return -1;
+}

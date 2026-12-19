@@ -1,0 +1,47 @@
+// includes/classes/sculpton.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class sculpton : character {
+
+    sculpton() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_4;
+        string local_5;
+        transformation_entry@ local_24;
+        character::reset();
+        this.set_type(132);
+        local_3 = string("");
+        local_4 = string("");
+        this.set_name("Sculpton", false, local_4, local_3);
+        this.set_initial_stats(67.0, 34.0, 82.0, 23.0, 76.0, 28.0, 0.0);
+        this.base_experience = 147.0;
+        this.base_gold = 26.0;
+        this.set_rareness(100);
+        this.set_height(2.0);
+        this.set_weight(205.0);
+        this.add_elements(19, -1);
+        local_5 = (((this.name + " is a bipedal creature made entirely of solid stone. It has no tail. It has a large stomach which does not shrink or expand to occommidate fat. It has a thin spike in the middle of each of its fists. Its eyes show an expression of fear, regardless of ") + get_possessive(this.name)) + " mood or feelings.");
+        this.set_description(local_5);
+        local_5 = (("Now more fit for the caves than its prior form, " + this.name) + " can climb walls and even walk across the ceiling  of a cave by embedding its knuckle spikes into the stone. It will drop unexpectedly from the roof, instantly killing any creature below.");
+        this.set_manapedia_entry(local_5);
+        this.add_skill(126, 1);
+        this.add_skill(6, 1);
+        this.add_skill(121, 9);
+        this.add_skill(15, 14);
+        this.add_skill(189, 18);
+        this.add_skill(199, 25);
+        this.add_skill(157, 30);
+        this.add_skill(40, 35);
+        this.add_skill(24, 38);
+        @local_24 = this.add_transformation(133, 0, 45);
+    }
+
+}

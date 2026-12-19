@@ -1,0 +1,23 @@
+// includes/classes/field_event.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class field_event : interact {
+
+    field_event() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        interact::reset();
+        this.type = 0;
+        this.on_approach = true;
+        this.hidden = true;
+        this.importance = 10;
+        this.set_pause_on_act(1, 0, 5.0);
+    }
+
+}

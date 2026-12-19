@@ -1,0 +1,52 @@
+// includes/classes/trap.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class trap : interact {
+    double percent_damage;
+    double flat_damage;
+    double hit_rate;
+
+    trap() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        interact::reset();
+        this.type = 26;
+        this.solid = false;
+        this.on_approach = true;
+        this.pan_step = 4.949999809265137;
+        this.volume_step = 4.0;
+        percent_damage = 10.0;
+        flat_damage = 0.0;
+        hit_rate = 500.0;
+    }
+
+    void act()
+    {
+        int local_6;
+        if (this.action_timer.get_elapsed() >= hit_rate) {
+            this.play_hit_sound();
+            this.action_timer.restart();
+            local_6 = int(flat_damage);
+            damage_first_in_party(local_6, percent_damage, false);
+        }
+    }
+
+    string get_hit_sound()
+    {
+        return ("sounds/interacts/" + this.sound_file) + "_hit.wav";
+    }
+
+    void play_hit_sound()
+    {
+        string local_4;
+        local_4 = this.get_hit_sound();
+        pool.play_stationary(local_4, false, false);
+    }
+
+}

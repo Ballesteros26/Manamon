@@ -1,0 +1,44 @@
+// includes/classes/walking_speed_booster.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class walking_speed_booster : action_item, collect {
+    int modifier;
+
+    walking_speed_booster() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        item::reset();
+        this.type = 52;
+        modifier = 0;
+        this.action_file = "speed_booster";
+        this.duration = 5000;
+    }
+
+    void start_effect()
+    {
+        current_walking_speed += modifier;
+    }
+
+    void end_effect(bool arg0 = false)
+    {
+        current_walking_speed -= modifier;
+    }
+
+    void set_modifier(int arg0)
+    {
+        arg0 *= -1;
+        modifier = arg0;
+        if (modifier > 0) {
+            this.sound_file = "slow_down";
+            return;
+        }
+        this.sound_file = "speed_booster";
+    }
+
+}

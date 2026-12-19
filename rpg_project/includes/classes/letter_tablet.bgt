@@ -1,0 +1,123 @@
+// includes/classes/letter_tablet.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class letter_tablet : movable_interact {
+    string letter;
+    string desired_word;
+    bool currently_forming_word;
+    int root_slot;
+
+    letter_tablet() {
+        letter = string();
+        desired_word = string();
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        movable_interact::reset();
+        this.type = 33;
+        this.sound_file = "letter_tablet";
+        this.bump_sound = "bump_stone";
+        this.pan_step = 6.0;
+        this.volume_step = 5.0;
+        this.move_sound = "stone_move";
+        letter = "";
+        desired_word = "";
+        currently_forming_word = false;
+        root_slot = -1;
+    }
+
+    void act()
+    {
+        letter_tablet@ local_3;
+        string local_11;
+        if (!this.control_keys_were_down) {
+            this.push_act();
+            if (root_slot > -1) {
+                @local_3 = cast<letter_tablet@>(global_interacts[root_slot]);
+                local_3.handle_forming_word();
+            } else {
+                this.handle_forming_word();
+            }
+            return;
+        }
+        this.pause_on_act();
+        local_11 = (("The tablet is engraved with the letter " + letter) + ".");
+        storyline_scroll(local_11, true, true, false);
+        this.resume_on_act();
+    }
+
+    void exit_area()
+    {
+        interact::exit_area();
+        currently_forming_word = false;
+    }
+
+    bool forms_word()
+    {
+        letter_tablet@ local_2;
+        interact@ local_1;
+        int local_3;
+        letter_tablet@ local_5;
+        string local_7;
+        interact@ local_8;
+        @local_2 = this;
+        @local_1 = local_2;
+        local_3 = 1;
+        while (true) {
+            if (false) {
+                break;
+            }
+            @local_5 = cast<letter_tablet@>(local_1);
+            local_7 = desired_word[local_3];
+            @local_8 = local_5.is_touching_letter(local_7);
+            @local_1 = local_8;
+            @local_8 = null;
+            if (local_1 is local_8) {
+                return false;
+            }
+            local_3++;
+            if (local_3 >= desired_word.length()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    interact@ is_touching_letter(string arg0)
+    {
+        interact@ local_10;
+        interact@[]@ local_1;
+        int local_3;
+        int local_5;
+        letter_tablet@ local_7;
+        @local_1 = this.get_touching_interacts();
+        local_3 = local_1.get_length();
+        local_5 = 0;
+        for (; local_5 < local_3; local_5++) {
+            if (local_1[local_5].type != 33) {
+                continue;
+            }
+            @local_7 = cast<letter_tablet@>(local_1[local_5]);
+            if (local_7.letter == arg0) {
+                return local_7;
+            }
+        }
+        return local_10;
+    }
+
+    void handle_forming_word()
+    {
+        if ((desired_word != "") && this.forms_word()) {
+            currently_forming_word = true;
+            this.check_events();
+            return;
+        }
+        currently_forming_word = false;
+    }
+
+}

@@ -1,0 +1,44 @@
+// includes/classes/skirial.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class skirial : character {
+
+    skirial() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_4;
+        string local_5;
+        character::reset();
+        this.set_type(20);
+        local_3 = string("");
+        local_4 = string("");
+        this.set_name("Skirial", false, local_4, local_3);
+        this.set_initial_stats(65.0, 70.0, 60.0, 60.0, 60.0, 80.0, 0.0);
+        this.base_experience = 130.0;
+        this.base_gold = 18.0;
+        this.set_rareness(115);
+        this.set_height(1.4);
+        this.set_weight(20.75);
+        this.add_elements(8, -1);
+        this.add_elements(16, -1);
+        this.add_elements(7, -1);
+        local_5 = (this.name + " is an enormous butterfly. Its back has an arrow pattern on it. The wings spread out to either side of it. It has four very small legs supporting four sets of razor sharp claws.");
+        this.set_description(local_5);
+        local_5 = (((this.name + " is feared by many travelers due to the poison in its body. It is fast, and can be upon you in seconds, releasing a poisonous attack. ") + this.name) + " have been known to capture prey significantly larger than itself, and is widely regarded as the king or queen of all insects.");
+        this.set_manapedia_entry(local_5);
+        this.add_skill(30, 1);
+        this.add_skill(30, 15);
+        this.add_skill(51, 21);
+        this.add_skill(67, 26);
+        this.add_skill(69, 38);
+        this.add_skill(70, 46);
+    }
+
+}

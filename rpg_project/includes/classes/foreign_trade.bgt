@@ -1,0 +1,516 @@
+// includes/classes/foreign_trade.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class foreign_trade {
+    wireless_manager wireless;
+    character@ offering;
+    character@ foreign_offering;
+    int foreign_peer;
+    character@[]@ offering_party;
+    int offering_slot;
+    int party_slot;
+    bool hack_terminate;
+
+    foreign_trade() {
+        party_slot = -2;
+        hack_terminate = false;
+    }
+
+    void start()
+    {
+        wireless_manager@ local_2;
+        dictionary@ local_4;
+        string local_10;
+        network_port = trade_port;
+        wireless.set_allowed_peers(1);
+        @local_2 = @wireless;
+        @online = local_2;
+        if (wireless.setup()) {
+            @local_4 = save_data;
+            load_transportal_data(local_4);
+            this.setup_connections();
+            wireless.trading = true;
+            wireless.started = true;
+        }
+        if (!wireless.peers.is_empty()) {
+            local_10 = "hotel";
+            change_music(local_10, true, double(default_volume), true, true);
+            this.wireless_trade_offerings();
+            @local_4 = save_data;
+            save_transportal_data(local_4);
+            reset_transportal_data();
+        }
+        wireless.shutdown();
+        current_map.play_map_music();
+    }
+
+    void setup_connections()
+    {
+        initialize_connections(@wireless);
+    }
+
+    void wireless_trade_offerings()
+    {
+        int local_7;
+        string local_14;
+        character@[]@ local_13;
+        character@ local_12;
+        character@ local_15;
+        while (true) {
+            if (false) {
+                break;
+            }
+            if (online.communication_terminated()) {
+                return;
+            }
+            menu_reset(false);
+            menu_add_item("From party", "party", false);
+            menu_add_item("From transportal", "transportal", false);
+            local_7 = menu_run_extended("Where do you want to select a Manamon from?", true, 1, true, false, true);
+            if (local_7 == -10) {
+                return;
+            }
+            if (local_7 == 0) {
+                if (this.confirm_disconnect()) {
+                    online.terminate_communication(-1);
+                    return;
+                }
+                continue;
+            }
+            @offering = local_12;
+            @offering_party = local_13;
+            offering_slot = -1;
+            local_14 = menu_get_item_name(local_7);
+            if (local_14 == "party") {
+                @local_13 = your_party;
+                @local_12 = this.select_online_trade_offering(local_13);
+                @offering = local_12;
+                @local_12 = offering;
+                @local_15 = null;
+                if (local_12 is local_15) {
+                    continue;
+                }
+            }
+            if (local_14 == "transportal") {
+                @local_15 = this.select_online_trade_offering(local_13);
+                @offering = local_15;
+                @local_12 = offering;
+                @local_15 = null;
+                if (local_12 is local_15) {
+                    continue;
+                }
+            }
+            @local_12 = offering;
+            @local_15 = null;
+            if (local_12 !is local_15) {
+                @local_12 = offering;
+                @local_13 = offering_party;
+                offering_slot = get_party_member_index(local_13, local_12);
+                if (offering_slot < 0) {
+                    error("Party index accessor bug.");
+                }
+                online.clear_queued_events_of_type("yestrade");
+                online.clear_queued_events_of_type("notrade");
+                @local_15 = offering;
+                this.send_online_manamon(local_15);
+                this.handle_actual_trade();
+            }
+        }
+    }
+
+    bool confirm_disconnect()
+    {
+        string local_6;
+        string local_7;
+        string local_8;
+        local_6 = "question";
+        local_7 = "No[nc]Yes";
+        local_8 = "Do you really want to disconnect?";
+        if (multiple_choice(local_8, local_7, local_6, false, true, true) == 1) {
+            return false;
+        }
+        return true;
+    }
+
+    character@ select_online_trade_offering(character@[]@ arg0)
+    {
+        character@[]@ local_2;
+        character@[]@ local_3;
+        character@ local_5;
+        character@ local_1;
+        int __nvgt_out_4_46;
+        character@[]@ __nvgt_ret_46;
+        string local_9;
+        @local_2 = arg0;
+        @local_3 = null;
+        if (local_2 is local_3) {
+            @local_5 = retrieve_manamon(true);
+            @local_1 = local_5;
+            @local_5 = null;
+            if (local_1 !is local_5) {
+                @local_5 = local_1;
+                @__nvgt_ret_46 = get_transportal_party(local_5, __nvgt_out_4_46);
+                @local_2 = __nvgt_ret_46;
+                party_slot = __nvgt_out_4_46;
+                @offering_party = local_2;
+            }
+        } else {
+            local_9 = "%defaulttext%";
+            @local_3 = arg0;
+            @local_5 = select_party_member(local_3, true, local_9, 1, true);
+            @local_1 = local_5;
+            party_slot = -1;
+            @local_2 = your_party;
+            @offering_party = local_2;
+        }
+        if (online.communication_terminated()) {
+            return local_5;
+        }
+        return local_1;
+    }
+
+    void handle_actual_trade()
+    {
+        network_event@ local_3;
+        string local_6;
+        character@ local_7;
+        character@ local_8;
+        while (true) {
+            if (false) {
+                break;
+            }
+            online.text_messaging();
+            online.request_event(false);
+            @local_3 = network_event();
+            local_3 = online.event;
+            online.handle_disconnect_event(local_3, true);
+            if (online.communication_terminated()) {
+                return;
+            }
+            @local_3 = network_event();
+            local_3 = online.event;
+            this.handle_trade_events(local_3);
+            waiting(true, true);
+            online.handle_queued_disconnect_events();
+            this.handle_queued_trade_events();
+            if (backup_keys() || hack_terminate) {
+                local_6 = "removetrade:0";
+                online.send_event(0, local_6);
+                hack_terminate = false;
+                return;
+            }
+            @local_7 = foreign_offering;
+            @local_8 = null;
+            if (local_7 !is local_8) {
+                if (this.view_foreign_offering()) {
+                    this.perform_peer_trade();
+                    return;
+                }
+                return;
+            }
+        }
+    }
+
+    void handle_queued_trade_events()
+    {
+        int local_1;
+        int local_3;
+        network_event@ local_6;
+        local_1 = online.queue.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_6 = network_event();
+            local_6 = online.queue[local_3];
+            if (this.handle_trade_events(local_6)) {
+                online.remove_queued_item(local_3);
+                local_1--;
+                local_3--;
+            }
+        }
+    }
+
+    bool handle_trade_events(network_event arg0)
+    {
+        int local_11;
+        string local_3;
+        string local_5;
+        dictionary@ local_9;
+        dictionary@ local_10;
+        int64 __nvgt_out_13_192;
+        character@ local_15;
+        string local_6;
+        if (arg0.get_type() == event_receive) {
+            local_3 = arg0.get_message();
+            local_5 = get_message_type(local_3);
+            if (local_5 == "removetrade") {
+                @foreign_offering = null;
+                return true;
+            }
+            if (local_5 == "proptrade") {
+                @local_9 = deserialize(get_message_contents(local_3));
+                @local_10 = null;
+                if ((local_9 is local_10) || local_9.is_empty()) {
+                    error("Empty dictionary");
+                    return true;
+                }
+                local_9.get("type", __nvgt_out_13_192);
+                local_11 = int(__nvgt_out_13_192);
+                if ((local_11 <= 0) || (local_11 >= 159)) {
+                    alert("data", ("invalid species " + local_11));
+                    return true;
+                }
+                @local_15 = create_manamon(local_11);
+                local_6 = string("");
+                @local_10 = local_9;
+                local_15.deserialize(local_10, local_6);
+                if (trade_id_exists(local_15.unique_id)) {
+                    local_6 = (((online.get_peer_name(arg0.get_peer_id()) + " tried to offer you a ") + local_15.name) + " but it was detected as hacked so the trade was canceled on your behalf.");
+                    speak(local_6, true, true, false);
+                    this.cancel_trade();
+                    hack_terminate = true;
+                    return true;
+                }
+                @foreign_offering = local_15;
+                foreign_peer = arg0.get_peer_id();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void send_online_manamon(character@ arg0)
+    {
+        dictionary@ local_1;
+        string local_4;
+        dictionary@ local_2;
+        @local_1 = dictionary();
+        local_4 = string("");
+        @local_2 = local_1;
+        arg0.serialize(local_2, local_4);
+        @local_2 = local_1;
+        local_4 = ("proptrade:" + serialize(local_2));
+        online.send_event(0, local_4);
+    }
+
+    bool view_foreign_offering()
+    {
+        network_event@ local_3;
+        character@ local_5;
+        string local_9;
+        string local_8;
+        int local_10;
+        string local_18;
+        while (true) {
+            if (false) {
+                break;
+            }
+            online.request_event(false);
+            @local_3 = network_event();
+            local_3 = online.event;
+            online.handle_disconnect_event(local_3, true);
+            if (online.communication_terminated()) {
+                return false;
+            }
+            menu_reset(false);
+            @local_5 = foreign_offering;
+            @menu_focus_character = local_5;
+            menu_add_item("Accept", "accept", false);
+            menu_add_item("Overview", "overview", false);
+            local_9 = "";
+            if (offering.deviant) {
+                local_9 = "Deviant";
+            }
+            local_9 += offering.name;
+            local_8 = (((((online.get_peer_name(foreign_peer) + " is offering you a level ") + foreign_offering.level) + " ") + foreign_offering.name) + ".");
+            local_10 = menu_run_extended(local_8, true, 1, true, true, true);
+            if (local_10 == -10) {
+                return false;
+            }
+            if (local_10 == 0) {
+                this.cancel_trade();
+                return false;
+            }
+            local_18 = menu_get_item_name(local_10);
+            if (local_18 == "accept") {
+                online.send_event(0, "yestrade");
+                return true;
+            }
+            if (local_18 == "overview") {
+                @local_5 = foreign_offering;
+                overview_menu(local_5, true);
+            }
+        }
+        return false;
+    }
+
+    void perform_peer_trade()
+    {
+        int local_4;
+        int local_5;
+        int local_6;
+        int local_7;
+        network_event@ local_8;
+        network_event@ local_10;
+        string local_14;
+        string local_13;
+        character@[]@ local_20;
+        character@ local_19;
+        character@ local_21;
+        dictionary@ local_22;
+        while (true) {
+            if (false) {
+                break;
+            }
+            waiting(true, true);
+            online.text_messaging();
+            online.handle_queued_disconnect_events();
+            if (online.communication_terminated()) {
+                return;
+            }
+            local_4 = online.queue.get_length();
+            local_5 = 0;
+            local_6 = 0;
+            for (local_7 = 0; local_7 < local_4; local_7++) {
+                @local_8 = network_event();
+                local_8 = online.queue[local_7];
+                @local_10 = network_event();
+                local_10 = local_8;
+                online.handle_disconnect_event(local_10, true);
+                if (online.communication_terminated()) {
+                    return;
+                }
+                if (local_8.get_type() == event_receive) {
+                    local_14 = local_8.get_message();
+                    local_13 = get_message_type(local_14);
+                    if (local_13 == "notrade") {
+                        local_14 = (online.get_peer_name(online.queue[local_7].get_peer_id()) + " cancelled the trade.");
+                        speak(local_14, true, true, false);
+                        online.remove_queued_item(local_7);
+                        @offering = null;
+                        @foreign_offering = null;
+                        local_6 = 1;
+                        break;
+                    }
+                    if (local_13 == "yestrade") {
+                        local_5 = 1;
+                        online.remove_queued_item(local_7);
+                        break;
+                    }
+                }
+            }
+            if (local_6 != 0) {
+                return;
+            }
+            if (local_5 != 0) {
+                break;
+            }
+        }
+        @local_20 = offering_party;
+        @local_19 = foreign_offering;
+        @local_21 = offering;
+        perform_trade(local_21, local_19, local_20);
+        this.verify_save();
+        @local_22 = save_data;
+        load_transportal_data(local_22);
+        @offering = local_21;
+        @foreign_offering = local_19;
+    }
+
+    bool verify_save()
+    {
+        int local_5;
+        int local_7;
+        int local_8;
+        int local_9;
+        network_event@ local_10;
+        string local_2;
+        string local_12;
+        dictionary@ local_13;
+        dictionary@ local_14;
+        online.send_event(0, "readysave:0");
+        local_5 = 0;
+        while (true) {
+            if (false) {
+                break;
+            }
+            waiting(true, true);
+            online.handle_queued_disconnect_events();
+            if (online.communication_terminated()) {
+                this.reset_trade();
+                save(save_filename);
+                return false;
+            }
+            local_7 = 0;
+            local_8 = online.queue.get_length();
+            for (local_9 = 0; local_9 < local_8; local_9++) {
+                @local_10 = network_event();
+                local_10 = online.queue[local_9];
+                if (local_10.get_type() == event_receive) {
+                    local_2 = local_10.get_message();
+                    local_12 = get_message_type(local_2);
+                    if ((local_5 == 0) && (local_12 == "readysave")) {
+                        online.send_event(0, "confirmsave:0");
+                        @local_13 = serialize_all();
+                        @local_14 = local_13;
+                        this.set_fallback_info(local_14);
+                        @local_14 = save_data;
+                        save_transportal_data(local_14);
+                        @local_14 = local_13;
+                        if (!save_save_file(local_14, save_filename)) {
+                            exit_game();
+                        }
+                        local_5 = 1;
+                    }
+                    if (((local_5 != 0) && (local_12 == "confirmsave")) && !online.future_queued_disconnect_event(local_9)) {
+                        online.remove_queued_item(local_9);
+                        save(save_filename);
+                        local_7 = 1;
+                        break;
+                    }
+                }
+            }
+            if (local_7 != 0) {
+                break;
+            }
+        }
+        add_trade_id(foreign_offering.unique_id);
+        if (trade_id_exists(offering.unique_id)) {
+            remove_trade_id(offering.unique_id);
+        }
+        speak("Successfully traded.", true, true, false);
+        return true;
+    }
+
+    void reset_trade()
+    {
+        character@ local_3;
+        string local_7;
+        @local_3 = offering;
+        @offering_party[offering_slot] = local_3;
+        local_7 = "The trade failed.";
+        speak(local_7, true, true, false);
+    }
+
+    void set_fallback_info(dictionary@ arg0)
+    {
+        string local_7;
+        dictionary@ local_8;
+        arg0.set("fallback_manamon_info", 0);
+        arg0.set(("fallback_manamon_info" + "party_slot"), int64(party_slot));
+        arg0.set(("fallback_manamon_info" + "offering_slot"), int64(offering_slot));
+        local_7 = ("fallback_manamon_info" + "offering");
+        @local_8 = arg0;
+        offering.serialize(local_8, local_7);
+    }
+
+    void cancel_trade()
+    {
+        string local_2;
+        local_2 = "notrade";
+        online.send_event(0, local_2);
+        @offering = null;
+        @foreign_offering = null;
+    }
+
+}

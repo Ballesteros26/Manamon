@@ -1,0 +1,742 @@
+// includes/functions/part_13.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+void sierra_in_brightwater_trail(interact@ arg0)
+{
+    string local_7;
+    sound@ local_10;
+    string local_9;
+    character@[]@ local_14;
+    battle@ local_15;
+    change_music("rival", true, double(default_volume), true, true);
+    local_7 = string("");
+    @local_10 = play_se("notice", true, 0.0, 0, local_7, false);
+    local_9 = (("Hey " + player.name) + ", I haven't seen you in ages! Sierra said, approaching me.");
+    storyline_scroll(local_9, false, true, false);
+    local_7 = string("");
+    @local_10 = play_se("notice", true, 0.0, 0, local_7, false);
+    local_7 = (("I'll bet your Manamon are much stronger than last time, mine certainly are! She said, glowing with excitement.[/]Three stadium keys under our belts, its so amazing![/]I'm sure if we were to have a rematch that it would be much different than our last two battles.[/]In fact, let's do it, come on " + player.name) + "![/]Oh, wait.[/]I just had the opportunity to heal, so allowing you to heal would probably be a good idea.[/]Here.");
+    storyline_scroll(local_7, true, true, false);
+    @local_14 = your_party;
+    heal_all(local_14);
+    local_9 = string("");
+    @local_10 = play_se("heal", true, 0.0, 0, local_9, false);
+    storyline_scroll("Now come on!", true, true, false);
+    @local_15 = battle_tamer(1, "sierra", (your_starter + 6), 1, false);
+    local_15.bgm = "battle_rival";
+    local_15.set_tamer_victory_music();
+    local_15.start();
+    local_9 = (("Oh crap! Sierra said.[/]I really felt like I had a chance that time.[/]Still, there's always next time.[/]I'll train and tame even harder for our next meeting![/]Well " + player.name) + ", gotta dash, I'm heading toward the Dimbranch Jungle now.");
+    storyline_scroll(local_9, true, true, false);
+    change_music("world06", true, double(default_volume), true, true);
+    arg0.add_mode(1);
+}
+
+void unlock_online(interact@ arg0)
+{
+    string local_8;
+    item@ local_9;
+    local_8 = (("Oh hello " + player.name) + "! A man said.[/]I was in the audience watching your amazing stadium battle.[/]I'm terribly excited to talk to you after such a performance.[/]I was just here helping out with some repairs to the wireless communication center.[/]Some sort of system's failure, I dunno.[/]We got it fixed though, so if your interested, you can go over to the man in the upper righthand area of the hotel to use the wireless communication system.[/]You can trade and battle with other Manamon players all around the world.[/]Let me also give you this.");
+    storyline_scroll(local_8, true, true, false);
+    local_8 = string("");
+    @local_9 = generate_item(72, 1);
+    get_item(local_9, local_8, false, true);
+    storyline_scroll("This device will allow you to record online battles and replay them at your leasure.[/]Another feature you can now use is Unknown Gifts.[/]Unknown Gifts are promotional gifts you can receive for free from the VGStorm website.[/]These gifts can include Manamon, items, equipment, or even money.[/]To access it, simply select Unknown Gifts from the menu.", true, true, false);
+    unlocked_online_play = true;
+    arg0.add_mode(1);
+}
+
+void tangeria_stone_tablet_1(interact@ arg0)
+{
+    string local_3;
+    sound@ local_8;
+    string local_7;
+    local_3 = string("");
+    @local_8 = play_se("lock_crack", true, 0.0, 0, local_3, false);
+    local_7 = string("");
+    set_connection_lock(tangeria_tower_door_1_slot, false, local_7, -1, false);
+    arg0.add_mode(1);
+}
+
+void meeting_up_with_dustin(interact@ arg0)
+{
+    string local_8;
+    local_8 = (("I knew you'd show up " + player.name) + "! Dustin said cheerfully.[/]I'm not sure what's causing the loud noises the citizens were complaining about, but I'm sure we'll find out.[/]Come on then.[/]Oh blast, I just realized, the door onward is locked.[/]If I remember correctly, you have to move the stones into a certain configuration in order for the door to open.[/]The stones must be touching each other, too.[/]I'm sure you can figure it out.");
+    storyline_scroll(local_8, true, true, false);
+    arg0.add_mode(1);
+}
+
+void the_6_apprentices(interact@ arg0)
+{
+    tamer@ local_9;
+    int local_11;
+    string local_7;
+    tamer@ local_10;
+    battle@ local_13;
+    change_music("shadows", true, double(default_volume), true, true);
+    storyline_scroll("Suddenly, six shadow apprentices jumped out at me from the shadows.[/]Going somewhere? They all asked together.[/]Well not any more! They shouted.", true, true, false);
+    @local_9 = get_tamer(12, "rmt1", 0, false);
+    for (local_11 = 2; local_11 <= 6; local_11++) {
+        local_7 = ("rmt" + local_11);
+        local_9.set_partner(12, local_7, 0);
+    }
+    @local_10 = local_9;
+    @local_13 = battle_tamer(local_10, -1, true);
+    change_music("tangeria_tower", true, double(default_volume), true, true);
+    arg0.add_mode(1);
+}
+
+void dustin_on_f2(interact@ arg0)
+{
+    string local_8;
+    string local_10;
+    sound@ local_11;
+    character@[]@ local_12;
+    local_8 = (("Hold on a second " + player.name) + ". Dustin said.[/]Let me heal up your Manamon.");
+    storyline_scroll(local_8, true, true, false);
+    local_8 = string("");
+    local_10 = "heal";
+    @local_11 = play_se(local_10, true, 0.0, 0, local_8, false);
+    @local_12 = your_party;
+    heal_all(local_12);
+    arg0.add_mode(1);
+}
+
+void tangeria_stone_tablet_2(interact@ arg0)
+{
+    string local_3;
+    sound@ local_8;
+    string local_7;
+    local_3 = string("");
+    @local_8 = play_se("lock_crack", true, 0.0, 0, local_3, false);
+    local_7 = string("");
+    set_connection_lock(tangeria_tower_door_2_slot, false, local_7, -1, false);
+    arg0.add_mode(1);
+}
+
+void dustin_on_f2_2(interact@ arg0)
+{
+    character@[]@ local_7;
+    string local_6;
+    sound@ local_10;
+    void_callback@ local_12;
+    void_callback@ local_13;
+    event_timer@ local_11;
+    storyline_scroll("Oh no, I forgot about this. Dustin said.[/]What is it? I asked.[/]Well, if I recall from last time I ventured through this tower, you have to complete this next room in a certain time limit.[/]To check your remaining time, press shift T.[/]Time won't be running when your in a battle.", true, true, false);
+    @local_7 = your_party;
+    if (has_injured_manamon(local_7)) {
+        storyline_scroll("Before you go, I'll heal you up.", true, true, false);
+        local_6 = string("");
+        @local_10 = play_se("heal", true, 0.0, 0, local_6, false);
+        @local_7 = your_party;
+        heal_all(local_7);
+    }
+    arg0.add_mode(1);
+    @local_12 = @cleanup_tangeria_tower_f2_2;
+    @local_13 = @failed_tangeria_tower_f2_2;
+    @local_11 = start_event_timer(120, local_13, local_12, true);
+    local_11.set_allowed_maps("tangeria_tower_f3");
+}
+
+void failed_tangeria_tower_f2_2()
+{
+    string local_10;
+    map@ local_7;
+    pause_game(true);
+    storyline_scroll("Time's up, sorry.", true, true, false);
+    resume_game(true);
+    local_10 = string("");
+    @local_7 = map_from_name("tangeria_tower_f2_1");
+    teleport(20, 24, local_7, local_10, true, 0);
+}
+
+void cleanup_tangeria_tower_f2_2()
+{
+    global_interacts[dustin_on_f2_2_slot].set_mode(0);
+}
+
+void dustin_on_f3(interact@ arg0)
+{
+    string local_11;
+    sound@ local_13;
+    character@[]@ local_14;
+    local_11 = (((("Aha! Dustin said.[/]With " + calculate_gametime(current_timer.get_time_remaining(), false)) + " to spare![/]Well done ") + player.name) + ".[/]I'll heal you up again.");
+    storyline_scroll(local_11, true, true, false);
+    local_11 = string("");
+    @local_13 = play_se("heal", true, 0.0, 0, local_11, false);
+    @local_14 = your_party;
+    heal_all(local_14);
+    storyline_scroll("I think the worst is behind us, so pat yourself on the back.[/]From here on out, I think we ought to stick together though.", true, true, false);
+    register_partner(11, "dustin", 0, false);
+    arg0.add_mode(1);
+    current_timer.success();
+    arg0.add_mode(1);
+}
+
+void tangeria_stone_tablet_3(interact@ arg0)
+{
+    string local_3;
+    sound@ local_8;
+    string local_7;
+    local_3 = string("");
+    @local_8 = play_se("lock_crack", true, 0.0, 0, local_3, false);
+    local_7 = string("");
+    set_connection_lock(tangeria_tower_door_3_slot, false, local_7, -1, false);
+    arg0.add_mode(1);
+}
+
+void dustin_on_f4(interact@ arg0)
+{
+    string local_6;
+    sound@ local_9;
+    character@[]@ local_10;
+    storyline_scroll("Oh know! Dustin exclaimed.[/]I forgot about this room as well.[/]This is the room where you have to form the word antidisestablishmentarianism with the stones.[/]antidisestablishmentarianism is a big word, so this might take you some time.[/]What, stop looking at me like that, I was only joking.[/]You don't have to write the word antidisestablishmentarianism, that word didn't exist when this tower was built.[/]In truth, I think the word you have to form is Shadow.[/]Let me heal you up.", true, true, false);
+    local_6 = string("");
+    @local_9 = play_se("heal", true, 0.0, 0, local_6, false);
+    @local_10 = your_party;
+    heal_all(local_10);
+    storyline_scroll("I think its time for us to split up again for a bit.", true, true, false);
+    deregister_partner(11, "dustin", 0, false);
+    arg0.add_mode(1);
+}
+
+void tangeria_stone_tablet_4(interact@ arg0)
+{
+    string local_3;
+    sound@ local_8;
+    string local_7;
+    local_3 = string("");
+    @local_8 = play_se("lock_crack", true, 0.0, 0, local_3, false);
+    local_7 = string("");
+    set_connection_lock(tangeria_tower_ladder_1_slot, false, local_7, -1, false);
+    global_interacts[the_second_admin_slot].set_mode(1);
+    arg0.add_mode(1);
+}
+
+void the_second_admin(interact@ arg0)
+{
+    string local_8;
+    battle@ local_9;
+    local_8 = (("Young, " + player.name) + " was it? A dark haired woman said.[/]Hello, my name is Shadow Warrior Administrator Kuro.[/]My master is busy at the moment, so you'll have to deal with me instead!");
+    storyline_scroll(local_8, true, true, false);
+    @local_9 = battle_tamer(21, "kuro", 0, 1, false);
+    local_9.bgm = "shadow_admin_battle";
+    local_9.set_tamer_victory_music();
+    local_9.start();
+    storyline_scroll("Octoross. The woman gasped.[/]Please say I held him long enough, I pray with all my heart I bought you enough time my master.", true, true, false);
+    arg0.add_mode(1);
+}
+
+void the_legend_awakens(interact@ arg0)
+{
+    sound@ local_1;
+    string local_13;
+    int local_18;
+    string local_17;
+    map@ local_20;
+    map@ local_21;
+    @local_1 = music;
+    fade(local_1, music.get_volume(), -60.0, 1500.0, true);
+    storyline_scroll("Octoross was bent over, intently examining some ancient looking book.[/]He slowly turned around as we entered.[/]He grinned at us and laughed softly.", true, true, false);
+    change_music("octoross", true, double(default_volume), true, true);
+    storyline_scroll("Welcome gentleman. Octoross sneered, absently closing the book he had been reading and tossing it aside.[/]You're just a bit too late though, I'm afraid.[/]You are just in time to see my master plan begin to execute.[/]Lights please![/]Well, I suppose that would be too much to hope for in this ancient tower.[/]A large Manamon called Ninjarkin lifted something from the corner.", true, true, false);
+    change_music("the_bells_purpose", true, double(default_volume), true, true);
+    local_13 = (("I've been planning this grand event since long before you started your journey " + player.name) + ". Octoross said.[/]But the day you started your journey was the day I began enacting it.[/]First I needed the Sacred Bell of Tangeria.[/]And I got it, and you wouldn't imagine how easy it was to obtain this sacred artifact.[/]The bell which Ninjarkin had lifted was ringing and ringing, filling the air with dissonant tones.[/]You see. Octoross continued.[/]I've read the forbidden texts.[/]The texts which told me exactly how to awaken the God of all Manamon, Irroadium![/]The bell was just the first of the artifacts I needed to collect.[/]Next I needed to recover large chunks of Moonstone.[/]And where best to find Moon stone?[/]The Mineruff tunnel.[/]There are two large statues near the Hansha Village exit, you may remember them.[/]We cut out several chunks from each of them and took them back to the Shadow Warrior headquarters.[/]He produced them from a bag which lay beside him.[/]They started to glow and he layed them on the vibrating bell.[/]There were yet two things I needed.[/]Blood from a pure Manamon and an artifact known as the Irod Pendent.[/]Your father, willingly, told me his little boy, his only son, had the Irod Pendent, so I tracked you down to the volcano.[/]Shortly thereafter, I downed a sacred Manamon known as Peggisen.[/]The ritual is best performed with Zeognioss' blood, but I could not track him down.[/]I instead found another pure Manamon, that Manamon being Peggisen of course.[/]And now I will take Peggisen's blood!");
+    storyline_scroll(local_13, true, true, false);
+    play_move(119, false);
+    rest(50);
+    local_13 = string("");
+    @local_1 = play_se("scene/peggisen", true, 0.0, 0, local_13, false);
+    local_13 = (("And now I must place the Pendent in the pool of blood.[/]No! I shouted.[/]Your too late " + player.name) + " your too damned late! Octoross screeched.[/]He was right, I knew he was right, and soon there was no question about it.");
+    storyline_scroll(local_13, true, true, false);
+    @local_1 = music;
+    fade(local_1, music.get_volume(), -60.0, 250.0, true);
+    @local_1 = play_scene("irroadiums_awakening", false, true);
+    change_music("bad_situation", true, double(default_volume), true, true);
+    rest(1000);
+    storyline_scroll("A true monster emerged from a giant hole in the ground.[/]It looked like a black dragon.[/]Not a single spot of the creature looked safe.[/]It had spikes everywhere, sharp teeth that oozed a strange liquid, sharp red claws which left burn marks in the stone where it stood, and large wings which appeared as if they could crush you in an instant.[/]Am I brilliant or what! Octoross jeered as the creature arose.[/]Many before have tried to raise the Manamon King but I alone have been successful, I alone have risen God![/]And now God, you shall be my slave!", true, true, false);
+    local_13 = string("");
+    @local_1 = play_se("mananet", true, 0.0, 0, local_13, false);
+    for (local_18 = 1; local_18 <= 4; local_18++) {
+        local_13 = string("");
+        local_17 = ("mananet_" + local_18);
+        @local_1 = play_se(local_17, true, 0.0, 0, local_13, false);
+        rest(1000);
+    }
+    local_13 = string("");
+    @local_1 = play_se("mananet_caught", false, 0.0, 0, local_13, false);
+    rest(1000);
+    storyline_scroll("Wahahahahahahahahaaaaa! Octoross laughed maniacally.[/]Like any Manamon, unable to escape from the prison of the strongest Mananet known to mankind.[/]Come on out my precious God and show me your power.", true, true, false);
+    local_17 = string("");
+    @local_1 = play_se("summon", true, 0.0, 0, local_17, false);
+    storyline_scroll("I'm outa here you failure tamers, but I don't think you'll be so lucky.[/]Goodbye forever, send my love to Satan![/]Irroadium, destroy this tower!", true, true, false);
+    change_music("chaos", true, double(default_volume), true, true);
+    local_13 = (((("Listen " + player.name) + ", my Terruffalo is fast enough, he can get you out. Dustin said quickly.[/]There's no chance for me, I'm too old and...[/]Well you've got your whole life ahead of you.[/]I won't leave you. I said.[/]Terruffalo, grab ") + player.name) + " and take him to safety!");
+    storyline_scroll(local_13, true, true, false);
+    local_17 = string("");
+    @local_1 = play_se("summon", true, 0.0, 0, local_17, false);
+    play_manamon_sfx(100, true, 0);
+    storyline_scroll("No Terruffalo, d-- I protested.", true, true, false);
+    @local_1 = music;
+    audio.fade(local_1, int(music.get_volume()), -80, 7000);
+    play_move("takedown", false);
+    rest(2000);
+    local_13 = string("");
+    @local_1 = play_se("scene/terruffalo_run", false, 0.0, 0, local_13, false);
+    rest(7000);
+    local_13 = (("Goodbye " + player.name) + ". Dustin said.");
+    speak(local_13, true, true, false);
+    local_17 = string("");
+    @local_1 = play_se("scene/massive_explosion", true, 0.0, 0, local_17, false);
+    change_music("defining_moment", true, double(default_volume), true, true);
+    @local_1 = main_ambience;
+    play_ambience("windy_dusk", ambience_volume, local_1);
+    storyline_scroll("The explosion was heard by every single person with in thirty miles of the tower.[/]Children clutched at their mother's necks, Pet Boibul howled at the moon.[/]Lovers clutched their partners close to themselves as the noise shook their houses.[/]The story of the tower's explosion lived on for many years after the event.[/]I barely made it out alive.[/]Terruffalo unfortunately was killed, along with his owner Dustin.[/]But when the falling brick collided with Terruffalo, he threw me off and I flew ten feet to my left.[/]Thus, two lost their lives in order that my single life would continue.[/]I sat on the ground of the Tangeria Tower Front and thought.[/]I gazed at the moon.[/]I hated Octoross.[/]I wanted to get him back for the suffering he had caused me since the beginning of my journey.[/]I wanted to confront my father and ask him why he helped this wicked man.[/]I wanted answers, I wanted vengence.[/]I wanted so many things I could not have.[/]After some time, I decided to go back into the city, and try to do something, anything.", true, true, false);
+    destroy_maps(1);
+    @local_20 = map_from_name("tangeria_tower_front");
+    local_20.set_new_filename("tangeria_tower_front_altered.dat");
+    global_interacts[tangeria_tower_entrance_slot].set_inactive();
+    deactivate_dustin_stadium_objects();
+    local_13 = string("");
+    @local_21 = local_20;
+    teleport(13, 15, local_21, local_13, true, 0);
+    arg0.add_mode(1);
+    global_interacts[police_in_brightwater_slot].set_mode(1);
+    global_interacts[privacy_tower_guy_slot].set_mode(1);
+}
+
+void renamer(interact@ arg0)
+{
+    int local_7;
+    character@[]@ local_12;
+    character@ local_11;
+    character@ local_14;
+    string local_8;
+    storyline_scroll("Haa haa, hello hello![/]My name is Alexander, the Manamon renamer![/]Free of charge, I can help you change the nickname of one of your Manamon!", true, true, false);
+    if (multiple_choice("So, whacha say, interested or no?", "I'm interested[nc]No, not right now", "question", false, true, true) == 2) {
+        storyline_scroll("Alright, but I'm here when ya need me!", true, true, false);
+        return;
+    }
+    @local_12 = your_party;
+    @local_11 = select_party_member(local_12, true, "Please select the creature who's nickname you wish to change.", 1, true);
+    @local_14 = null;
+    if (local_11 is local_14) {
+        storyline_scroll("Alright, I'll be here when your ready.", true, true, false);
+        return;
+    }
+    @local_14 = local_11;
+    if (!give_nickname(local_14)) {
+        local_7 = multiple_choice("I'm confused, what do you want me to do?", "Keep the old nickname[nc]I don't want it to have a nickname", "question", false, true, true);
+        if (local_7 == 1) {
+            storyline_scroll("Then why'd you bother me in the first place?", true, true, false);
+            return;
+        }
+        if (local_7 == 2) {
+            local_11.nickname = "";
+        }
+    }
+    storyline_scroll("Alright, its done![/]Make sure to come and see me again some time.", true, true, false);
+    local_8 = string("");
+    local_11.set_display_name(local_8);
+}
+
+void stone_reset_guy(interact@ arg0)
+{
+    string local_8;
+    storyline_scroll("If you like, I'll reset the stone positions for you.", true, true, false);
+    local_8 = "Yes[nc]No";
+    if (multiple_choice("Do you want me to reset the stone positions now?", local_8, "question", false, true, true) == 2) {
+        return;
+    }
+    current_map.reset_positions(33);
+    storyline_scroll("There ya go.", true, true, false);
+}
+
+void police_in_brightwater(interact@ arg0)
+{
+    sound@ local_1;
+    string local_9;
+    @local_1 = music;
+    audio.fade(local_1, int(music.get_volume()), -60, 1000);
+    while (true) {
+        if (audio.all_concluded()) {
+            break;
+        }
+        waiting(true, true);
+    }
+    change_music("defining_moment", true, double(default_volume), true, true);
+    storyline_scroll("For the first time in my journey, I had no idea what to do.[/]A lot of bad things had happened to me since my journey began.[/]But nobody had died.[/]Suddenly the whole adventure thing seemed much less appealing.[/]Sure, I was betrayed by my father and sure I had seen a girl nearly commit suicide, but everything, everything always, I dunno, seemed to work out in the end.[/]Even when I fell from the top of a fiery mountain everything turned out well in the end.[/]But this was my second near death experience in a relatively short period of time.[/]And before, there was no penalty for my survival.[/]But this time, another human being had to sacrifice decades of life so that I, I what?[/]So that I could just be killed by Octoross a few days later?[/]So that I could follow some foolish dream of becoming the very best Manamon tamer in the world?[/]And Dustin must have had dreams, hopes, prospects.[/]Did he have a wife who would miss him?[/]Did he perhaps have a son or daughter who planned to go on a Manamon journey?[/]Yeah, I know, a stereotypical case of survivers guilt I guess, but damn.", true, true, false);
+    change_music("brightwater_city", true, double(default_volume), true, true);
+    rest(1500);
+    storyline_scroll("The police wanted to speak to me, naturally, and I told them all I knew.[/]They sent out a group of officers to try and apprehend Yavon on the off chance the boy knew more than what he had confided to me.[/]What surprises me is the fact we have not been able to locate their base, if you will, the center of operations. The officer said.[/]Haha, really the only reasonable lead we have is a kid in Hazeldale city who claims he saw some shadey guys around the manhole, ya know, the sewer.[/]Well I sent some officers to investigate, and none of them found anything.[/]Hazeldale Sewers? I asked.[/]Yeah. The officer said.[/]I figure what happened is some tamers were going down there to try and capture some rare Manamon.[/]Also, since the earthquake a few months ago, its the only way to get to Orianda city, well, apart from flying I mean.[/]Heh, never had to go through a sewer back when I was a tamer, and I don't envy the opportunity either.[/]Oh boy, looks like that's where I'll be going then. I grumbled.[/]I had another reason for wanting to visit Orianda though.[/]At this point I wasn't especially interested in collecting more stadium keys, but Orianda city is where my Grandmother and Melony were.[/]I really wanted to see them, more than anything in the world.", true, true, false);
+    local_9 = string("");
+    set_connection_lock(hazeldale_sewer_entrance_slot, false, local_9, -1, false);
+    arg0.add_mode(1);
+}
+
+void the_end_of_amica(interact@ arg0)
+{
+    string local_4;
+    sound@ local_1;
+    sound@ local_9;
+    map@ local_18;
+    map@ local_20;
+    map@ local_19;
+    local_4 = string("");
+    @local_1 = play_se("scene/amica_explosion", false, 0.0, 0, local_4, false);
+    rest(100);
+    change_music("chaos", true, double(default_volume), true, true);
+    rest(500);
+    if (local_1.get_playing()) {
+        @local_9 = local_1;
+        fade(local_9, local_1.get_volume(), -20.0, 500.0, true);
+    }
+    speak("No, not again!", true, true, false);
+    if (local_1.get_playing()) {
+        @local_9 = local_1;
+        fade(local_9, local_1.get_volume(), 0.0, 500.0, true);
+    }
+    wait_for_fx();
+    storyline_scroll("Another explosion.[/]I had been knocked on to my side by the tremor of the explosion, but the sewer seemed largely unaffected, and I was not injured.[/]At least, I wasn't physically injured.[/]Mentally, I was screaming with pain.[/]Another explosion.[/]More dead people.[/]What the hell.[/]I clambered my way up through the manhole, made more difficult by some rubble which had been piled on to the cover.", true, true, false);
+    @local_9 = music;
+    audio.fade(local_9, int(music.get_volume()), -60, 3000);
+    @local_9 = main_ambience;
+    fade(local_9, double(ambience_volume), -60.0, 1500.0, true);
+    @local_9 = main_ambience;
+    play_ambience("wind", ambience_volume, local_9);
+    @local_9 = main_ambience;
+    audio.fade(local_9, -60, ambience_volume, 5000);
+    rest(1000);
+    while (true) {
+        if (audio.all_concluded()) {
+            break;
+        }
+        waiting(true, true);
+    }
+    change_music("ruined_city", true, double(default_volume), true, true);
+    storyline_scroll("There it was.[/]It lay in front of me.[/]All of Amica Town, the first city I traveled to on my journey, nothing but rubble.[/]Help me! A woman shouted.[/]Help me, please![/]Please help me![/]What happened! I asked the woman.[/]Octoross. She said, simply.[/]He wanted to illustrate his power.[/]We begged and begged for him to change his mind, but he just. The woman collapsed.[/]She wasn't dead, just fainted.[/]I just, I couldn't believe it.[/]The tower was one thing, but this was a whole town.[/]Lives, plural, were taken.[/]This was getting out of control.[/]This wasn't how things worked.[/]I felt so helpless to stop what I was beginning to feel was the beginning, of the end.", true, true, false);
+    local_4 = string("");
+    set_connection_lock(amica_inner_manhole_slot, false, local_4, -1, false);
+    @local_18 = map_from_name("amica_town");
+    @local_20 = local_18.set_alternate_map("amica_ruins", true);
+    arg0.add_mode(1);
+    global_interacts[ventosa_helper_slot].set_mode(1);
+    local_4 = string("");
+    @local_19 = local_20;
+    teleport(8, 11, local_19, local_4, true, 0);
+}
+
+void yavon_talks_to_daddy(interact@ arg0)
+{
+    sound@ local_2;
+    string local_14;
+    current_map.silence_interact_ambiences();
+    @local_2 = main_ambience;
+    audio.fade(local_2, int(main_ambience.get_volume()), -60, 1500);
+    @local_2 = music;
+    fade(local_2, music.get_volume(), -60.0, 1000.0, true);
+    speak("Meanwhile", true, true, false);
+    rest(1000);
+    change_music("father_and_son", true, double(default_volume), true, true);
+    local_14 = (((("You know, you really scare me father. Yavon said to Octoross as he reclined in an armchair next to the fire, the Mananet containing Irroadium lying on the hearth.[/]Why? Octoross said gently.[/]So much death, and for what purpose. Yavon asked.[/]A great purpose. Octoross said, smiling kindly.[/]I'm just scared of you, that's all. Yavon said.[/]Why dearest son. Octoross asked, with a concerned tone.[/]I'd never hurt you Yavon.[/]You compromized my next generation Shadow Warriors, and I didn't so much as touch you aggressively.[/]I was put off when you helped out " + player.name) + " in the Mineruff tunnels, but did I even so much as smack you?[/]No Yavon, because I love you.[/]And nothing you can do can stop me from caring for you.[/]If you really care for me so much, will you do something for me? Yavon asked.[/]What is your request dear child? Octoross asked.[/]Stop all of this. Yavon sobbed.[/]Stop destroying cities, stop killing people![/]My dear son, I knew you didn't necessarily approve of my actions, but do not let them trouble you so. Octoross pleaded.[/]They do bother me father, they do, they do! Yavon cried.[/]What about what you did to ") + get_possessive(player.name)) + " father?[/]Yavon, Yavon. Octoross said.[/]I'm only doing what is best for us.[/]We only get one life, one chance to live our lives.[/]We need to make the most of this opportunity.[/]When all of Tangeria is our property and the entire population our servents, we shall live with such comfort, and such power, oh son you can only imagine the dream I have for us![/]I don't want it. Yavon said.[/]I'd rather have friends than power.[/]Am I not your friend? Octoross asked, sounding genuinely hurt.[/]Why can you not have both power, and friendship?[/]I don't think you are my friend Father. Yavon wept.[/]I used to think I knew you, knew who you were and what you stood for, but I don't know you at all![/]What genes of insanity did you pass on to me when I was born father?[/]Will I one day become just as crazy as you?[/]I am not mad Yavon, just intelligent. Octoross said gently.");
+    storyline_scroll(local_14, true, true, false);
+    current_map.play_map_ambience(-60);
+    @local_2 = main_ambience;
+    audio.fade(local_2, int(main_ambience.get_volume()), ambience_volume, 1500);
+    @local_2 = music;
+    fade(local_2, music.get_volume(), -60.0, 1000.0, true);
+    while (true) {
+        if (audio.all_concluded()) {
+            break;
+        }
+        waiting(true, true);
+    }
+    current_map.play_interact_ambiences();
+    change_music("cave", true, double(default_volume), true, true);
+    arg0.add_mode(1);
+}
+
+void rope_giver(interact@ arg0)
+{
+    string local_6;
+    item@ local_7;
+    storyline_scroll("There are a few trees in Tangeria which are different than all the others.[/]Its difficult to say exactly what's different about them, but that's irrelevant.[/]If you have a rope, you can climb the tree and reach a new area.[/]Here, take mine.", true, true, false);
+    local_6 = string("");
+    @local_7 = generate_item(50, 1);
+    get_item(local_7, local_6, false, true);
+    storyline_scroll("There are some trees back toward the Manhole.[/]You can test out your rope on one of them.[/]You'll end up in my treehouse.", true, true, false);
+    arg0.set_inactive();
+}
+
+void climb_rope(int arg0, int arg1, map@ arg2, bool arg3 = true, string arg4 = "", string arg5 = "")
+{
+    string local_8;
+    map@ local_12;
+    if (arg4 == "") {
+        arg4 = "Something seems unusual about this tree.";
+    }
+    if (arg3) {
+        storyline_scroll(arg4, true, true, false);
+    }
+    if (!has_rope()) {
+        return;
+    }
+    if (arg5 == "") {
+        arg5 = "Do you want to climb it?";
+    }
+    local_8 = "Yes[nc]No";
+    if (multiple_choice(arg5, local_8, "question", false, true, true) == 2) {
+        return;
+    }
+    @local_12 = arg2;
+    teleport(arg0, arg1, local_12, "interacts/climb_tree", true, 500);
+}
+
+void climb_to_treehouse(interact@ arg0)
+{
+    string local_5;
+    string local_6;
+    string local_2;
+    map@ local_3;
+    local_5 = string("");
+    local_6 = string("");
+    local_2 = "gilberts_treehouse";
+    @local_3 = map_from_name(local_2);
+    climb_rope(1, 2, local_3, true, local_6, local_5);
+}
+
+void climb_down_from_treehouse(interact@ arg0)
+{
+    string local_5;
+    string local_6;
+    string local_2;
+    map@ local_3;
+    local_5 = "Ready to come down?";
+    local_6 = string("");
+    local_2 = "orianda_fields";
+    @local_3 = map_from_name(local_2);
+    climb_rope(37, 51, local_3, false, local_6, local_5);
+}
+
+void climb_to_sky_planes(interact@ arg0)
+{
+    string local_5;
+    string local_6;
+    string local_2;
+    map@ local_3;
+    local_5 = string("");
+    local_6 = string("");
+    local_2 = "sky_planes";
+    @local_3 = map_from_name(local_2);
+    climb_rope(58, 36, local_3, true, local_6, local_5);
+}
+
+void climb_down_from_sky_planes(interact@ arg0)
+{
+    string local_5;
+    string local_6;
+    string local_2;
+    map@ local_3;
+    local_5 = "Ready to climb down?";
+    local_6 = string("");
+    local_2 = "dimbranch_jungle";
+    @local_3 = map_from_name(local_2);
+    climb_rope(132, 18, local_3, false, local_6, local_5);
+}
+
+void battle_domestress(interact@ arg0)
+{
+    string local_6;
+    battle@ local_7;
+    local_6 = "I suddenly felt a nice, cooling breeze rub against my skin, and I sighed in contentment.[/]I suddenly felt like lying down in the grass and--[/]But then,";
+    storyline_scroll(local_6, true, true, false);
+    create_enemy(62, 30, 1);
+    @local_7 = normal_battle(true);
+    arg0.set_inactive();
+}
+
+void rip_down_sisters_drawing(interact@ arg0)
+{
+    string local_9;
+    sound@ local_11;
+    storyline_scroll("Its a flier hanging from the wall.[/]Your face is drawn in crayon.[/]Your holding the Amplify and Classic keys.[/]There's also a smily face and heart underneath your likeness.", true, true, false);
+    if (multiple_choice("What do you want to do with it?", "Rip down the flier[nc]Leave it alone", "question", false, true, true) == 2) {
+        return;
+    }
+    local_9 = string("");
+    @local_11 = play_se("scene/tear_paper", true, 0.0, 0, local_9, false);
+    storyline_scroll("Wow, that was kind of a jerk move.", true, true, false);
+    arg0.set_inactive();
+}
+
+void reunited_with_sister(interact@ arg0)
+{
+    string local_8;
+    local_8 = (("Big brother! My sister yelled with excitement.[/]She bounded toward me and rapped her arms unforgivingly around my chest.[/]I knew you'd come and see me![/]Her voice was high pitched with excitement, the timbre and intensity, but not the tone, sounding winy.[/]Calming down after a few seconds, she let go of me and stepped back a step.[/]I can't believe I'm seeing you in the flesh big brother! Melony said cheerfully.[/]I've really missed you too, Melony.[/]My grandmother walked into the room.[/]" + player.name) + "! She said happily.[/]What a pleasant surprise![/]I needed to come see you guys, I've had a rough couple of days. I said, sinking down to the ground and curling my hands in my lap.[/]I know. My grandmother said, walking toward me.");
+    storyline_scroll(local_8, true, true, false);
+    rest(1500);
+    local_8 = (("I told my grandmother most of the highlights of my journey, detailing vividly the tower and the sacred Manamon Octoross had awakened.[/]Poor " + player.name) + ". She said.[/]Back when I was a little girl, Manamon journeys weren't, well, weren't quite so dangerous.[/]Your welcome to stay here until the police are able to get Octoross under control. She offered.[/]I was astonished.[/]Sorry, do you not realize what my story meant? I asked.[/]Octoross awoke a powerful, god-like Manamon from a deep slumber![/]This isn't just some serial killer taking out random victems or some petty Manamon thief, he has the power to take over all of Tangeria, probably the world![/]And I don't want to sit here idle while the whole world comes crashing down around my ears.[/]Realizing my tone had been a bit uncalled for, I apologized softly.[/]Its just, I think I could stop Octoross, if only I could get more powerful! I exclaimed.[/]I've been meeting Octoross all through my journey, I feel there's like, some reason for it.[/]I think I could be the only person in all the world who can stop Octoross, except for maybe his own son Yavon.[/]So, while there's even so much as a fighting chance, I want to take it.[/]It was only an offer. My grandmother said, smiling.[/]To be honest, I would have been disappointed if you had taken it.[/]The fire in your eyes while you were telling me the story showed me that you wouldn't have it any other way.[/]I just wanted to give you an alternative option.[/]And if you want to get more powerful, and seeing how your here anyway, I think you should take on the Orianda stadium.");
+    storyline_scroll(local_8, true, true, false);
+    if (has_item(51)) {
+        storyline_scroll("I've already been, actually. I said.[/]I won![/]Well I wish you had come by here first. My grandmother said, her face falling.[/]I would have liked to have watched you battle live.", true, true, false);
+    } else {
+        storyline_scroll("I think I will. I said.[/]What else is there to do?", true, true, false);
+    }
+    storyline_scroll("I stood up to stretch and decided to walk around a bit.", true, true, false);
+    arg0.add_mode(1);
+}
+
+void orianda_stadium_race_1(interact@ arg0)
+{
+    void_callback@ local_7;
+    void_callback@ local_8;
+    event_timer@ local_9;
+    storyline_scroll("When I say go, you need to start running![/]Your goal is the upper left-hand corner.", true, true, false);
+    speak("3, 2, 1, ", true, true, false);
+    rest(200);
+    speak("Go!", false, true, true);
+    arg0.add_mode(1);
+    move_player(5, ypos);
+    @local_7 = @cleanup_orianda_race_1;
+    @local_8 = @failed_orianda_race_1;
+    @local_9 = start_event_timer(12, local_8, local_7, true);
+}
+
+void failed_orianda_race_1()
+{
+    string local_10;
+    map@ local_7;
+    pause_game(true);
+    storyline_scroll("Time's up, sorry.", true, true, false);
+    resume_game(true);
+    local_10 = string("");
+    @local_7 = map_from_name("orianda_stadium");
+    teleport(5, 6, local_7, local_10, true, 0);
+}
+
+void cleanup_orianda_race_1()
+{
+    string local_3;
+    map@ local_1;
+    local_3 = "orianda_stadium";
+    @local_1 = map_from_name(local_3);
+    local_1.reactivate_interacts_in_group(0);
+    global_interacts[orianda_stadium_race_1_slot].set_mode(0);
+    remove_global_items_of_type(52);
+}
+
+void succeed_orianda_race_1(interact@ arg0)
+{
+    map@ local_7;
+    storyline_scroll("Congrats, you made it!", true, true, false);
+    remove_global_items_of_type(52);
+    @local_7 = map_from_name("orianda_stadium");
+    local_7.deactivate_interacts_in_group(0);
+    current_timer.success();
+    arg0.add_mode(1);
+}
+
+void orianda_stadium_race_2(interact@ arg0)
+{
+    void_callback@ local_7;
+    void_callback@ local_8;
+    event_timer@ local_9;
+    storyline_scroll("When I say go, you need to start running!", true, true, false);
+    speak("3, 2, 1, ", true, true, false);
+    rest(200);
+    speak("Go!", false, true, true);
+    arg0.add_mode(1);
+    @local_7 = @cleanup_orianda_race_2;
+    @local_8 = @failed_orianda_race_2;
+    @local_9 = start_event_timer(18, local_8, local_7, true);
+}
+
+void failed_orianda_race_2()
+{
+    string local_10;
+    map@ local_7;
+    pause_game(true);
+    storyline_scroll("Time's up, sorry.", true, true, false);
+    resume_game(true);
+    local_10 = string("");
+    @local_7 = map_from_name("orianda_stadium");
+    teleport(12, 74, local_7, local_10, true, 0);
+}
+
+void cleanup_orianda_race_2()
+{
+    current_map.reactivate_interacts_in_group(1);
+    global_interacts[orianda_stadium_race_2_slot].set_mode(0);
+    remove_global_items_of_type(52);
+}
+
+void succeed_orianda_race_2(interact@ arg0)
+{
+    string local_6;
+    local_6 = "Congrats, you made it!";
+    storyline_scroll(local_6, true, true, false);
+    remove_global_items_of_type(52);
+    current_map.deactivate_interacts_in_group(1);
+    current_timer.success();
+    arg0.add_mode(1);
+}
+
+void orianda_stadium_leader(interact@ arg0)
+{
+    tamer@ local_7;
+    tamer@ local_8;
+    battle@ local_10;
+    string local_6;
+    item@ local_12;
+    equipment@ local_13;
+    kick_if_not_registered();
+    storyline_scroll("A teenage boy and girl stood in front of me.[/]Hello challenger. The girl said.[/]We are the Orianda stadium leaders.[/]Both of you? I asked.[/]Both of us. The boy afirmed.[/]My name is Hans. The boy said.[/]And I'm Greta. The girl said.[/]Lets battle! They said in unison.", true, true, false);
+    @local_7 = get_tamer(11, "hans", 0, false);
+    @local_8 = get_tamer(11, "greta", 0, false);
+    local_7.set_partner(local_8, true);
+    @local_8 = local_7;
+    @local_10 = battle_tamer(local_8, 1, false);
+    local_10.bgm = "boss";
+    local_10.bgs = "stadium_battle";
+    local_10.stadium_battle = true;
+    local_10.start();
+    storyline_scroll("We are both proud to give you the symbol of your victory.", true, true, false);
+    local_6 = string("");
+    @local_12 = generate_item(51, 1);
+    get_item(local_12, local_6, false, true);
+    storyline_scroll("We also would like to assist you with your journey by giving you this.", true, true, false);
+    local_6 = string("");
+    @local_13 = create_equipment(26);
+    get_item(local_13, local_6, false, true);
+    storyline_scroll("Good luck, we hope to see you in the Master's stadium soon.[/]Hey, your not too far off now, just two more keys to go!", true, true, false);
+    global_interacts[hans_slot].set_mode(1);
+    global_interacts[greta_slot].set_mode(1);
+}
+
+void discovering_the_base(interact@ arg0)
+{
+    string local_7;
+    sound@ local_12;
+    string local_11;
+    if (has_item(51) && (int(global_interacts[reunited_with_sister_slot].mode) > 0)) {
+        pause_game(true);
+        storyline_scroll("Well, now what. I asked myself.[/]I came to Orianda, beat the stadium, got to see some of my family again, but now I had to figure out what to do.[/]Luckily the situation was out of my control.", true, true, false);
+        change_music("shadows", true, double(default_volume), true, true);
+        storyline_scroll("Back to base then, eh? A shadow warrior said quietly to another shadow warrior walking next to him.[/]They hadn't seen me, I followed them.[/]Yep, back to the Factory. The other one said.[/]God, but San-cot Beach is so far away! The first warrior said.[/]We won't walk the whole way, but I left my Pocket Copter in the Amica Ruinds.", true, true, false);
+        local_7 = string("");
+        @local_12 = play_se("notice", true, 0.0, 0, local_7, false);
+        storyline_scroll("Hey, what do you think your doing! The second shadow warrior yelled at me.[/]Crap. I said.[/]Let's run for it! The first shadow warrior said.[/]I'm with you, buy!", true, true, false);
+        @local_12 = music;
+        fade(local_12, music.get_volume(), -60.0, 750.0, true);
+        change_music("orianda", true, double(default_volume), true, true);
+        local_11 = (("Well, I heard enough, anyway. I said.[/]They were headed to the large factory on San-cot beach, and if I'm not so much mistaken, they said that was the Shadow Warrior base![/]Right Octoross, time for " + player.name) + " to bring the fight to you!");
+        storyline_scroll(local_11, true, true, false);
+        global_interacts[getting_the_manalith_key_slot].set_mode(1);
+        arg0.add_mode(1);
+        resume_game(true);
+        return;
+    }
+    arg0.set_inactive();
+}

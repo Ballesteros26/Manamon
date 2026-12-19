@@ -1,0 +1,28 @@
+// includes/classes/ambience_helper.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class ambience_helper {
+    string data;
+    int ms_frequency;
+    timer spawn_time;
+    int next_spawn_time;
+    int variations;
+
+    ambience_helper() {
+        data = string();
+        variations = 1;
+    }
+
+    void pause_timer()
+    {
+        spawn_time.pause();
+    }
+
+    void resume_timer()
+    {
+        spawn_time.resume();
+    }
+
+}

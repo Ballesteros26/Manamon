@@ -1,0 +1,45 @@
+// includes/classes/field_telephone.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class field_telephone : interact {
+
+    field_telephone() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        interact::reset();
+        this.type = 22;
+        this.pan_step = 2.700000047683716;
+        this.volume_step = 2.0999999046325684;
+        this.sound_file = "telephone";
+    }
+
+    void act()
+    {
+        sound@ local_3;
+        telephone@ local_9;
+        telephone@ local_10;
+        string local_11;
+        this.set_examined();
+        this.pause_on_act();
+        if (this.check_events()) {
+            return;
+        }
+        @local_3 = music;
+        audio.fade(local_3, int(music.get_volume()), -50, 2000);
+        @local_9 = telephone();
+        @local_10 = local_9;
+        @telephone_handle = local_10;
+        local_11 = local_9.call();
+        @local_3 = music;
+        fade(local_3, music.get_volume(), double(default_volume), 2000.0, true);
+        @telephone_handle = local_10;
+        this.resume_on_act();
+    }
+
+}

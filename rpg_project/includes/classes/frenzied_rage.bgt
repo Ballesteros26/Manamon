@@ -1,0 +1,32 @@
+// includes/classes/frenzied_rage.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class frenzied_rage : skill {
+
+    frenzied_rage() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_8;
+        string local_9;
+        skill::reset();
+        this.effect = 0;
+        this.effect_points = 120;
+        this.set_max_up(10);
+        this.set_type(206);
+        this.accuracy = 90;
+        this.add_element(14);
+        this.set_ongoing(2, 3);
+        this.add_status(6, 100, true, -1, -1, true);
+        this.set_description("The user furiously bites and claws at the opponent in an uncontrolled frenzy. The move must be used repeatedly for 2 to 3 of the user's turns, after which the user will become confused.");
+        local_8 = string("");
+        local_9 = "Frenzied Rage";
+        this.set_name(local_9, local_8);
+    }
+
+}

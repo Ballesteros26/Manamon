@@ -1,0 +1,504 @@
+// includes/functions/part_20.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+void moved_to_tile()
+{
+    play_footstep(xpos, ypos, true);
+    update();
+    current_map.check_interacts(false, false, false);
+    current_map.queary_encounters();
+}
+
+void play_footstep(int arg0 = xpos, int arg1 = ypos, bool arg2 = true)
+{
+    string local_7;
+    if ((((arg0 < 0) || (arg0 >= current_map.level_width)) || (arg1 < 0)) || (arg1 >= current_map.level_height)) {
+        return;
+    }
+    if (step_counter > current_map.world[xpos][ypos].get_step_count()) {
+        step_counter = 1;
+    }
+    local_7 = (((("sounds/steps/" + current_map.world[arg0][arg1].name) + "/") + step_counter) + ".wav");
+    if (arg2) {
+        pool.play_stationary(local_7, false, false);
+    } else {
+        pool.play_extended_2d(local_7, xpos, ypos, arg0, arg1, 0, 0, 0, 0, false, 0.0, 0.0, 0.0, 100.0, false);
+    }
+    step_counter += 1;
+}
+
+void map_loop()
+{
+    int local_3;
+    waiting(true, true);
+    if (player_ready_to_move()) {
+        local_3 = -1;
+        if (key_down(KEY_UP)) {
+            local_3 = 0;
+        } else {
+            if (key_down(KEY_RIGHT)) {
+                local_3 = 3;
+            } else {
+                if (key_down(KEY_DOWN)) {
+                    local_3 = 1;
+                } else {
+                    if (key_down(KEY_LEFT)) {
+                        local_3 = 2;
+                    }
+                }
+            }
+        }
+        if (local_3 > -1) {
+            walk(local_3);
+        }
+    }
+}
+
+bool solid_tile_in_location(int arg0, int arg1, bool arg2 = false, int arg3 = - 1, int arg4 = - 1)
+{
+    tile@ local_5;
+    if ((arg1 < 0) || (arg0 < 0)) {
+        if (arg2) {
+            bump_wall();
+        }
+        return true;
+    }
+    if ((arg1 >= current_map.level_height) || (arg0 >= current_map.level_width)) {
+        if (arg2) {
+            bump_wall();
+        }
+        return true;
+    }
+    @local_5 = current_map.world[arg0][arg1];
+    if (local_5 == 0) {
+        if (arg2) {
+            bump_wall();
+        }
+        return true;
+    }
+    @local_5 = current_map.world[arg0][arg1];
+    if ((((local_5 == 27) && (arg3 >= 0)) && (arg4 >= 0)) && (current_map.world[arg3][arg4].id != 27)) {
+        if (arg2) {
+            play_default_interact_bump(false);
+        }
+        return true;
+    }
+    @local_5 = current_map.world[arg0][arg1];
+    if (local_5 == 6) {
+        if (arg2) {
+            building_wall_bump();
+        }
+        return true;
+    }
+    return false;
+}
+
+bool interact_in_location(int arg0, int arg1, bool arg2 = false)
+{
+    int local_1;
+    int local_3;
+    string local_8;
+    string local_11;
+    sound@ local_12;
+    local_1 = current_map.interacts.get_length();
+    local_3 = 0;
+    for (; local_3 < local_1; local_3++) {
+        if (!current_map.interacts[local_3].active) {
+            continue;
+        }
+        if (!(current_map.interacts[local_3].is_inside(arg0, arg1) && current_map.interacts[local_3].can_collide_with_player())) {
+            continue;
+        }
+        if (arg2) {
+            local_8 = "sounds/interacts/";
+            local_11 = current_map.interacts[local_3].bump_sound;
+            @local_12 = play_se(local_11, false, 0.0, 0, local_8, false);
+        }
+        return true;
+    }
+    return false;
+}
+
+void play_default_interact_bump(bool arg0 = false)
+{
+    string local_3;
+    string local_6;
+    sound@ local_7;
+    local_3 = "sounds/interacts/";
+    local_6 = "bump_interact";
+    @local_7 = play_se(local_6, arg0, 0.0, 0, local_3, false);
+}
+
+bool player_ready_to_move()
+{
+    int local_1;
+    double local_4;
+    double local_6;
+    local_1 = current_walking_speed;
+    if (local_1 < 70) {
+        local_1 = 70;
+    }
+    local_4 = walking_timer.get_elapsed();
+    local_6 = double(local_1);
+    if (local_4 >= local_6) {
+        return true;
+    }
+    return false;
+}
+
+void find_tiles()
+{
+    int local_1;
+    int local_3;
+    local_1 = sonars.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        sonars[local_3].start(xpos, ypos);
+    }
+}
+
+void reset_sonar_slots()
+{
+    int local_1;
+    int local_3;
+    local_1 = sonars.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        sonars[local_3].reset_slots(false);
+    }
+}
+
+void pause_tile_tones()
+{
+    int local_1;
+    int local_3;
+    local_1 = sonars.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        sonars[local_3].pause();
+    }
+}
+
+void resume_tile_tones()
+{
+    int local_1;
+    int local_3;
+    local_1 = sonars.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        sonars[local_3].resume();
+    }
+}
+
+void initialize_sonars()
+{
+    find_tile@ local_1;
+    @local_1 = find_tile();
+    local_1.direction_sounds = true;
+    local_1.include_boundaries = true;
+    local_1.filename = "wall";
+    local_1.add_tile(0);
+    local_1.add_tile(6);
+    local_1.is_wall = true;
+    sonars.insert_last(local_1);
+    local_1.reset();
+    local_1.filename = "water";
+    local_1.add_tile(27);
+    local_1.volume = 0;
+    local_1.volume_step = 6.0;
+    sonars.insert_last(local_1);
+    local_1.reset();
+    local_1.direction_sounds = false;
+    local_1.filename = "land";
+    local_1.add_default_tiles();
+    local_1.add_tile(19);
+    local_1.volume = 0;
+    local_1.volume_step = 6.0;
+    sonars.insert_last(local_1);
+}
+
+bool fade(sound@ arg0, double arg1, double arg2, double arg3, bool arg4 = true)
+{
+    timer@ local_3;
+    double local_5;
+    if (silent_mode) {
+        return false;
+    }
+    if (arg4 && !arg0.get_playing()) {
+        arg0.play_looped();
+    }
+    arg0.set_volume(arg1);
+    @local_3 = timer();
+    local_5 = local_3.get_elapsed();
+    while (true) {
+        if (local_5 >= arg3) {
+            break;
+        }
+        waiting(true, true);
+        arg0.set_volume((arg1 + (((arg2 - arg1) * local_5) / arg3)));
+        waiting(false, true);
+        local_5 = local_3.get_elapsed();
+    }
+    arg0.set_volume(arg2);
+    if (arg4 && (arg2 <= -60.0)) {
+        music.stop();
+    }
+    return false;
+}
+
+void change_music(string arg0, bool arg1 = true, double arg2 = default_volume, bool arg3 = true, bool arg4 = true)
+{
+    sound@ local_10;
+    if (silent_mode) {
+        return;
+    }
+    if ((music.get_playing() && (current_bgm == arg0)) && (arg0 != "")) {
+        return;
+    }
+    current_bgm = arg0;
+    if (current_sound.get_playing() && arg1) {
+        @local_10 = current_sound;
+        fade(local_10, current_sound.get_volume(), -50.0, 500.0, false);
+    }
+    if (arg0 == "") {
+        current_sound.stop();
+        return;
+    }
+    current_sound.stream((("sounds/music/" + arg0) + ".wav"));
+    current_sound.set_volume(arg2);
+    if (arg3) {
+        default_volume = int(arg2);
+    }
+    if (arg4) {
+        current_sound.play_looped();
+    }
+}
+
+void play_bgm()
+{
+    music.play_looped();
+}
+
+void music_stop(bool arg0 = true)
+{
+    fade(music, music.get_volume(), -50.0, 25.0, false);
+    music.stop();
+    current_bgm = "";
+}
+
+void fade_in(sound@ arg0)
+{
+    sound@ local_9;
+    @local_9 = arg0;
+    fade(local_9, music.get_volume(), double(default_volume), 150.0, false);
+}
+
+void restore_pool_defaults()
+{
+    pool.pan_step = 1.7999999523162842;
+    pool.volume_step = 1.75;
+    pool.behind_pitch_decrease = 15.0;
+    pool.stream_new_items = false;
+    pool.max_distance = 25;
+}
+
+sound@ play_scene(string arg0, bool arg1 = true, bool arg2 = true)
+{
+    string local_4;
+    string local_8;
+    sound@ local_1;
+    sound@ local_9;
+    local_4 = "sounds/scene/";
+    local_8 = arg0;
+    @local_1 = play_se(local_8, false, 0.0, 0, local_4, false);
+    while (true) {
+        if (!(arg2 && local_1.get_playing())) {
+            break;
+        }
+        waiting(true, true);
+        if (arg1 && interact_keys()) {
+            @local_9 = local_1;
+            fade(local_9, local_1.get_volume(), -60.0, 1500.0, true);
+            local_1.stop();
+        }
+    }
+    return local_1;
+}
+
+sound@ play_se(string arg0, bool arg1 = false, float arg2 = 0, int arg3 = 0, string arg4 = "", bool arg5 = false)
+{
+    string local_5;
+    sound@ local_2;
+    sound@ local_4;
+    skip_story_elements = false;
+    if (silent_mode) {
+        return null;
+    }
+    if (arg4 != "") {
+        se.path = arg4;
+    }
+    local_5 = arg0;
+    @local_2 = se.play(local_5, arg1, arg2, arg3, arg5);
+    @local_4 = local_2;
+    se.path = sfx_path;
+    return local_4;
+}
+
+void play_ambience(string arg0, int arg1 = ambience_volume, sound@ arg2 = @ main_ambience)
+{
+    string local_4;
+    string local_5;
+    double local_7;
+    if (arg2.get_playing() && (current_bgs == arg0)) {
+        return;
+    }
+    local_4 = ("sounds/ambience/" + arg0);
+    local_5 = (local_4 + ".wav");
+    arg2.stream(local_5);
+    local_7 = double(arg1);
+    arg2.set_volume(local_7);
+    arg2.play_looped();
+    current_bgs = arg0;
+}
+
+void play_me(string arg0, bool arg1 = true, bool arg2 = true, bool arg3 = true)
+{
+    int local_3;
+    sound@ local_10;
+    string local_12;
+    string local_13;
+    if (arg2 && !arg1) {
+        arg1 = true;
+    }
+    local_3 = (current_sound.get_playing() ? 1 : 0);
+    if ((local_3 != 0) && arg1) {
+        @local_10 = current_sound;
+        fade(local_10, current_sound.get_volume(), -50.0, 5.0, false);
+    }
+    local_12 = ("sounds/music/me/" + arg0);
+    local_13 = (local_12 + ".wav");
+    me.stream(local_13);
+    me.play();
+    while (true) {
+        if (!(arg3 && me.get_playing())) {
+            break;
+        }
+        waiting(true, true);
+    }
+    if ((local_3 != 0) && arg2) {
+        @local_10 = current_sound;
+        fade_in(local_10);
+    }
+}
+
+double get_stadium_volume()
+{
+    double local_4;
+    local_4 = double((ambience_volume + 3));
+    return local_4;
+}
+
+bool load_map_file(string arg0, map@ arg1)
+{
+    int local_21;
+    map@ local_1;
+    map@ local_2;
+    string local_5;
+    file@ local_6;
+    file@ local_4;
+    dictionary@ local_7;
+    string local_8;
+    dictionary@ local_13;
+    int64 __nvgt_out_10_121;
+    int64 __nvgt_out_10_144;
+    int64 __nvgt_out_10_169;
+    bool __nvgt_ret_169;
+    int local_15;
+    int local_19;
+    int local_20;
+    int local_23;
+    int64 __nvgt_out_10_279;
+    bool __nvgt_ret_279;
+    tile@ local_27;
+    int64 __nvgt_out_10_395;
+    bool __nvgt_ret_395;
+    int local_17;
+    int local_18;
+    int64 __nvgt_out_10_482;
+    bool __nvgt_ret_482;
+    int local_31;
+    int local_25;
+    tile@ local_28;
+    tile@ local_32;
+    @local_1 = arg1;
+    @local_2 = null;
+    if (local_1 is local_2) {
+        return false;
+    }
+    local_5 = arg0;
+    @local_6 = open_file(local_5, false);
+    @local_4 = local_6;
+    @local_6 = null;
+    if (local_4 is local_6) {
+        return false;
+    }
+    @local_7 = dictionary();
+    local_8 = local_4.read(0.0);
+    local_8 = string_decrypt(local_8, "ze\x00levelinfo\x00dic\x000x08012373\x00ab00ffffffff");
+    @local_13 = deserialize(local_8);
+    local_7 = local_13;
+    local_7.get("level_height", __nvgt_out_10_121);
+    arg1.level_height = int(__nvgt_out_10_121);
+    local_7.get("level_width", __nvgt_out_10_144);
+    arg1.level_width = int(__nvgt_out_10_144);
+    __nvgt_ret_169 = local_7.get("mct", __nvgt_out_10_169);
+    local_15 = int(__nvgt_out_10_169);
+    if (!__nvgt_ret_169) {
+        local_15 = -1;
+    }
+    arg1.init();
+    local_19 = arg1.world.get_length();
+    for (local_20 = 0; local_20 < local_19; local_20++) {
+        local_21 = arg1.world[local_20].get_length();
+        for (local_23 = 0; local_23 < local_21; local_23++) {
+            __nvgt_ret_279 = local_7.get(((("" + local_20) + "_") + local_23), __nvgt_out_10_279);
+            if (local_7.get(((("" + local_20) + "_") + local_23), __nvgt_out_10_279)) {
+                @local_27 = get_tile(int(__nvgt_out_10_279));
+                @arg1.world[local_20][local_23] = local_27;
+                __nvgt_ret_395 = local_7.get((((("" + local_20) + "_") + local_23) + "r"), __nvgt_out_10_395);
+                local_17 = int(__nvgt_out_10_395);
+                if (__nvgt_ret_395) {
+                    local_18 = 0;
+                } else {
+                    local_17 = 0;
+                    __nvgt_ret_482 = local_7.get((((("" + local_20) + "_") + local_23) + "u"), __nvgt_out_10_482);
+                    local_18 = int(__nvgt_out_10_482);
+                    if (__nvgt_ret_482) {
+                        local_17 = 0;
+                    } else {
+                        local_18 = 0;
+                    }
+                }
+                for (local_31 = local_20; local_31 <= (local_20 + local_17); local_31++) {
+                    @arg1.world[local_31][local_23] = local_27;
+                }
+                for (local_31 = local_23; local_31 <= (local_23 + local_18); local_31++) {
+                    @arg1.world[local_20][local_31] = local_27;
+                }
+            }
+        }
+    }
+    if (local_15 >= 0) {
+        @local_27 = get_tile(local_15);
+        for (local_20 = 0; local_20 < local_19; local_20++) {
+            local_21 = arg1.world[local_20].get_length();
+            for (local_25 = 0; local_25 < local_21; local_25++) {
+                @local_28 = arg1.world[local_20][local_25];
+                @local_32 = null;
+                if (local_28 is local_32) {
+                    @arg1.world[local_20][local_25] = local_27;
+                }
+            }
+        }
+    }
+    local_4.close();
+    return true;
+}

@@ -1,0 +1,1006 @@
+// includes/functions/part_15.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+void leader_jeanne(interact@ arg0)
+{
+    string local_3;
+    sound@ local_8;
+    string local_7;
+    local_3 = string("");
+    @local_8 = play_se("notice", true, 0.0, 0, local_3, false);
+    local_7 = (("Oh, hello! The woman said.[/]" + player.name) + ", is it?[/]Yeah. I said.[/]Bet you didn't expect this when you got here, huh. The woman said.[/]No, I must confess I'm shocked. I replied.[/]I used to be Stadium Leader here, you know? The woman said.[/]No I didn't. I replied.[/]Jeanne, the multitype stadium leader, strongest of all the seven leaders. She said synicly.[/]Now look at my life.[/]Look at my stadium![/]All a bunch of glass and ruins all across the city![/]I know you came for a battle.[/]I've watched every Stadium Battle you've had since you demolished Seinarus' stadium.[/]I knew I would some day battle you, I looked forward to it.[/]But now...[/]She surveyed her surroundings.[/]Well nothing says we can't battle without a stadium building.[/]You can come back and battle me when you want.[/]Until then I'll continue to try and help the citizens rebuild our great city.[/]I look forward to the distraction.");
+    storyline_scroll(local_7, true, true, false);
+    arg0.add_mode(1);
+}
+
+void battle_leader_jeanne(interact@ arg0)
+{
+    string local_8;
+    battle@ local_13;
+    interact@[]@ local_16;
+    interact@[]@ local_15;
+    int local_17;
+    string local_6;
+    item@ local_18;
+    equipment@ local_19;
+    move_scene@ local_20;
+    sound@ local_24;
+    string local_9;
+    storyline_scroll("Back already?", true, true, false);
+    if (multiple_choice("Are you ready?", "Yes[nc]No", "question", false, true, true) == 2) {
+        storyline_scroll("Alright then.[/]Go on and get ready, I'll continue to try and help make our city great again while I wait.[/]I look forward to the break.", true, true, false);
+        return;
+    }
+    local_8 = (("Right then " + player.name) + ", it's show time!");
+    storyline_scroll(local_8, true, true, false);
+    @local_13 = battle_tamer(11, "jeanne", 0, 1, false);
+    local_13.bgm = current_map.bgm;
+    local_13.bgs = current_map.bgs;
+    local_13.set_big_victory_music();
+    @local_16 = current_map.interacts;
+    @local_15 = local_16;
+    for (local_17 = 0; local_17 < local_15.get_length(); local_17++) {
+        if (local_15[local_17].type == 26) {
+            local_15[local_17].resume();
+        }
+    }
+    local_13.start();
+    for (local_17 = 0; local_17 < local_15.get_length(); local_17++) {
+        if (local_15[local_17].type == 26) {
+            local_15[local_17].pause();
+        }
+    }
+    storyline_scroll("That was absolutely excellent coordination! Jeanne praised.[/]I can't thank you enough for giving me some amount of happiness in this bleak moment.[/]Here, take this.", true, true, false);
+    local_6 = string("");
+    @local_18 = generate_item(63, 1);
+    get_item(local_18, local_6, false, true);
+    storyline_scroll("And let me also award you with this.", true, true, false);
+    local_8 = string("");
+    @local_19 = create_equipment(36);
+    get_item(local_19, local_8, false, true);
+    @local_20 = move_scene((xpos - 3), (ypos - 3), (xpos - 1), ypos, 350, 0);
+    local_8 = (((("A man with a large backpack approached us.[/]Excuse me, is one of you " + player.name) + "? The man asked.[/]Yeah, I'm ") + player.name) + ". I replied.[/]Great great. He said.[/]I've just got a letter for you.");
+    storyline_scroll(local_8, true, true, false);
+    @local_24 = music;
+    fade(local_24, music.get_volume(), -60.0, 3000.0, true);
+    change_music("dear_big_brother", true, double(default_volume), true, true);
+    local_9 = (("Dear big brother.[/]I don't really know how to write this letter.[/]I've never had to do something like this before.[/]OK, I'm being told to get on with it, so erm, here it goes.[/]Octoross has kidnapped me.[/]I'm not exactly sure where I am.[/]Oh, hold on, he says that we're in the Shadow Kingdom.[/]He says that unless you come and give yourself up for dead, he's going to hurt me real bad, maybe even kill me![/]Oh " + player.name) + ", I know you can rescue me, please do![/]Please save me from this horrible man![/]Octoross says the entrance is in Orianda City, but he won't tell me exactly where.[/]Good luck finding it.[/]Please come quickly, hurry up![/]Oh, PS, Octoross told me to tell you that if a single police officer gets alerted to his localation, sorry, location, he will kill me immediately.[/]PPS, sorry about the handwriting, I'm super scared big bro.[/]Your loving sister Melony.");
+    storyline_scroll(local_9, true, true, false);
+    @local_24 = music;
+    fade(local_24, music.get_volume(), -40.0, 2000.0, true);
+    current_map.play_map_music();
+    storyline_scroll("Oh dear Zeognioss! I squeaked with fright.[/]Oh please let Melony be OK, please let Melony be OK, please let Melony be OK!", true, true, false);
+    arg0.set_inactive();
+    global_interacts[shadow_kingdom_block_slot].set_mode(1);
+}
+
+void give_a_gift(interact@ arg0)
+{
+    int local_13;
+    int local_11;
+    int local_12;
+    int local_14;
+    string local_6;
+    string local_9;
+    int local_21;
+    storyline_scroll("We're collecting money for the church of Zeognioss.[/]It is your appointed requirement to make a donation to Zeognioss.[/]Give back a little.", true, true, false);
+    if (multiple_choice("Do you want to make a donation to the Church of Zeognioss?", "Yes[nc]No", "question", false, true, true) == 2) {
+        storyline_scroll("I warn you, Zeognioss may show his displeasure.", true, true, false);
+        return;
+    }
+    menu_reset(false);
+    local_11 = 10;
+    local_12 = (total_gold / local_11);
+    if (local_12 <= 0) {
+        speak("We don't accept small donations, and you don't have enough gold to give us the smallest donation we accept.[/]Well, I guess you aught to run to the bank or face Zeognioss' displeasure!", true, true, true);
+        return;
+    }
+    for (local_14 = 1; local_14 <= local_12; local_14 += local_13) {
+        local_13 = local_14;
+        local_6 = string(local_14);
+        local_9 = ((local_11 * local_14) + " gold");
+        menu_add_item(local_9, local_6, false);
+    }
+    local_14 = menu_run_extended("How much gold would you like to donate to the Church of Zeognioss?", true, 1, true, false, true);
+    if (local_14 == 0) {
+        storyline_scroll("Rest assured, just as you backed out on paying Zeognioss his due, Zeognioss will strike you with lightning.[/]Umm, that was more poetic in my head.[/]In fact, that didn't actually make sense.[/]I have misquoted Zeognioss, he will be displeased with me![/]Ooooo dayumn, look at that hot woman over there![/]Ah![/]I've committed another sin!", true, true, false);
+        return;
+    }
+    local_21 = (local_11 * int(string_to_number(menu_get_item_name(local_14))));
+    play_gold_sound(local_21);
+    take_gold(local_21);
+    if (local_21 < 100) {
+        storyline_scroll("Come now, that's barely enough to light the church for a day!", true, true, false);
+    } else {
+        if (local_21 < 500) {
+            local_9 = (("I think Zeognioss deserves more than your silly " + local_21) + " gold.");
+            storyline_scroll(local_9, true, true, false);
+        } else {
+            if (local_21 < 1000) {
+                storyline_scroll("Well, uh, I'm always here if you want to make an actual contribution.", true, true, false);
+            } else {
+                if (local_21 < 5000) {
+                    storyline_scroll("Thank you for fulfilling your obligation.", true, true, false);
+                } else {
+                    if (local_21 < 10000) {
+                        storyline_scroll("No more than should be expected from a tamer such as yourself.", true, true, false);
+                    } else {
+                        if (local_21 < 15000) {
+                            storyline_scroll("Zeognioss will be very kind to you for such a gift.", true, true, false);
+                        } else {
+                            if (local_21 >= 15000) {
+                                storyline_scroll("Time for my confession.[/]I actually don't represent the church of Zeognioss, I'm a common criminal using their cause as a front to trick gullable strangers into giving me lots of money![/]But now I think I should scarper!", true, true, false);
+                                arg0.set_inactive();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+void shadow_kingdom_block_battle(interact@ arg0)
+{
+    string local_8;
+    battle@ local_10;
+    local_8 = (("Well hello there " + player.name) + ", we've been expecting you!");
+    storyline_scroll(local_8, true, true, false);
+    @local_10 = battle_tamer(20, "hiperbolan", 0, -1, true);
+    storyline_scroll("Look at mister nice guy, trying to save his sister from Octoross, how", true, true, false);
+    play_move(199, true);
+    storyline_scroll("Ouch![/]You broke my frigglin nose![/]I could get you put in the slammer for that, ouww!", true, true, false);
+    arg0.set_inactive();
+}
+
+void falling_into_the_shadow_kingdom(interact@ arg0)
+{
+    sound@ local_1;
+    string local_9;
+    @local_1 = music;
+    audio.fade(local_1, int(music.get_volume()), -60, 2000);
+    @local_1 = main_ambience;
+    audio.fade(local_1, int(main_ambience.get_volume()), -50, 4000);
+    rest(600);
+    local_9 = string("");
+    @local_1 = play_se("falling", true, 0.0, 0, local_9, false);
+    local_9 = string("");
+    @local_1 = play_se("fall", false, 0.0, 0, local_9, false);
+    while (true) {
+        if (audio.all_concluded()) {
+            break;
+        }
+        waiting(true, true);
+    }
+}
+
+void leaving_the_shadow_kingdom(interact@ arg0)
+{
+    string local_3;
+    string local_7;
+    sound@ local_8;
+    rest(500);
+    local_3 = "sounds/interacts/";
+    local_7 = "exiting_manhole";
+    @local_8 = play_se(local_7, true, 0.0, 0, local_3, false);
+}
+
+void shadow_kingdom_impact_switch_1(interact@ arg0)
+{
+    string local_5;
+    sound@ local_10;
+    battle@ local_13;
+    global_interacts[shadow_kingdom_teleporter_1].set_active();
+    rest(500);
+    local_5 = string("");
+    @local_10 = play_se("notice", true, 0.0, 0, local_5, false);
+    pause_game(true);
+    change_music("shadows", true, double(default_volume), true, true);
+    storyline_scroll("An intruder, here?[/]This could spell the end for the Shadow Warriors!", true, true, false);
+    @local_13 = battle_tamer(20, "aereigole", 0, -1, true);
+    resume_game(true);
+    current_map.play_map_music();
+}
+
+void shadow_kingdom_impact_switch_2(interact@ arg0)
+{
+    string local_5;
+    sound@ local_10;
+    battle@ local_15;
+    global_interacts[shadow_kingdom_teleporter_2].set_active();
+    rest(500);
+    local_5 = string("");
+    @local_10 = play_se("notice", true, 0.0, 0, local_5, false);
+    pause_game(true);
+    change_music("shadows", true, double(default_volume), true, true);
+    local_5 = (("Not all of the warriors know your actually supposed to be here " + player.name) + ", oh, but I know![/]I wonder if they've started hurting her yet.");
+    storyline_scroll(local_5, true, true, false);
+    @local_15 = battle_tamer(20, "bereigole", 0, -1, true);
+    resume_game(true);
+    current_map.play_map_music();
+}
+
+void kingdom_security_1(interact@ arg0)
+{
+    string local_3;
+    sound@ local_8;
+    string local_7;
+    map@ local_10;
+    local_3 = string("");
+    @local_8 = play_se("notice", true, 0.0, 0, local_3, false);
+    storyline_scroll("Hey, you know the rules, no uniform, no entry![/]Don't let me catch you again!", true, true, false);
+    local_7 = string("");
+    @local_10 = map_from_name("shadow_kingdom");
+    teleport(45, 39, local_10, local_7, true, 0);
+}
+
+void shadow_kingdom_timed_1(interact@ arg0)
+{
+    void_callback@ local_8;
+    void_callback@ local_9;
+    event_timer@ local_7;
+    storyline_scroll("Warning tamer, you have 2 minutes to reach the end of this room.", true, true, false);
+    arg0.add_mode(1);
+    @local_8 = @cleanup_shadow_kingdom_timed_1;
+    @local_9 = @failed_shadow_kingdom_timed_1;
+    @local_7 = start_event_timer(120, local_9, local_8, true);
+    local_7.set_allowed_maps("shadow_kingdom_f2_3");
+}
+
+void failed_shadow_kingdom_timed_1()
+{
+    string local_10;
+    map@ local_7;
+    pause_game(true);
+    storyline_scroll("Failure![/]You are being ejected from this area!", true, true, false);
+    resume_game(true);
+    local_10 = string("");
+    @local_7 = map_from_name("shadow_kingdom_f2");
+    teleport(10, 5, local_7, local_10, true, 0);
+}
+
+void cleanup_shadow_kingdom_timed_1()
+{
+    global_interacts[shadow_kingdom_timed_1_slot].set_mode(0);
+}
+
+void cleared_shadow_kingdom_timed_1(interact@ arg0)
+{
+    current_timer.success();
+    arg0.add_mode(1);
+}
+
+void shadow_kingdom_race_1(interact@ arg0)
+{
+    void_callback@ local_8;
+    void_callback@ local_9;
+    event_timer@ local_7;
+    storyline_scroll("When I say go, you need to start running![/]Make sure to collect the speed boost items and avoid the speed reduction items.[/]You have forty-five seconds!", true, true, false);
+    speak("3, 2, 1, ", true, true, false);
+    rest(200);
+    speak("Go!", false, true, true);
+    arg0.add_mode(1);
+    @local_8 = @cleanup_shadow_kingdom_race_1;
+    @local_9 = @failed_shadow_kingdom_race_1;
+    @local_7 = start_event_timer(45, local_9, local_8, true);
+    local_7.set_allowed_maps("shadow_kingdom_f4");
+}
+
+void failed_shadow_kingdom_race_1()
+{
+    string local_10;
+    map@ local_7;
+    pause_game(true);
+    storyline_scroll("Time's up, sorry.", true, true, false);
+    resume_game(true);
+    local_10 = string("");
+    @local_7 = map_from_name("shadow_kingdom_f2_3");
+    teleport(40, 48, local_7, local_10, true, 0);
+}
+
+void cleanup_shadow_kingdom_race_1()
+{
+    string local_3;
+    map@ local_1;
+    local_3 = "shadow_kingdom_f3";
+    @local_1 = map_from_name(local_3);
+    local_1.reactivate_interacts_in_group(0);
+    global_interacts[shadow_kingdom_race_1_slot].set_mode(0);
+    remove_global_items_of_type(52);
+}
+
+void succeed_shadow_kingdom_race_1(interact@ arg0)
+{
+    string local_4;
+    map@ local_2;
+    remove_global_items_of_type(52);
+    local_4 = "shadow_kingdom_f3";
+    @local_2 = map_from_name(local_4);
+    local_2.deactivate_interacts_in_group(0);
+    current_timer.success();
+    arg0.add_mode(1);
+}
+
+void kingdom_security_2(interact@ arg0)
+{
+    string local_3;
+    sound@ local_8;
+    string local_7;
+    map@ local_10;
+    local_3 = string("");
+    @local_8 = play_se("notice", true, 0.0, 0, local_3, false);
+    storyline_scroll("We're not blind, you know.[/]I've never seen someone who looked less like a Shadow Warrior.", true, true, false);
+    local_7 = string("");
+    @local_10 = map_from_name("shadow_kingdom_f4");
+    teleport(15, 98, local_10, local_7, true, 0);
+}
+
+void confirm_entering_kingdom_f6(interact@ arg0)
+{
+    string local_3;
+    string local_4;
+    interact@ local_5;
+    local_3 = "Are you ready to proceed?";
+    local_4 = "I feel uneasy for some reason.";
+    @local_5 = arg0;
+    enter_confirmation(local_5, local_4, local_3);
+}
+
+void the_three_admins(interact@ arg0)
+{
+    tamer@ local_7;
+    tamer@ local_9;
+    tamer@ local_8;
+    tamer@ local_10;
+    battle@ local_11;
+    storyline_scroll("Ooooooo! Kage said as I climbed the ladder.[/]Look at the prince, come to save the maiden in distress![/]Oh yes, isn't he such a hero! Kuro said.[/]Quite the selfless sibling! Kumori said.[/]Well too bad for him his journey has been wasted! Kuro said.[/]You can't take us all out, at least not at one time! Kage sneered.[/]I mean, we get that three on one is a bit unfare, but hey, we never claimed to be fare! Kumori said.", true, true, false);
+    @local_7 = get_tamer(21, "kage", 1, false);
+    local_7.defeat_text = "I shall not rest until I have defeated you!";
+    @local_9 = get_tamer(21, "kuro", 1, false);
+    local_9.defeat_text = "Oh Octoross, take this worthless tamer, and do with him what you will!";
+    @local_8 = local_9;
+    local_7.set_partner(local_8, true);
+    @local_10 = get_tamer(21, "kumori", 0, false);
+    local_10.defeat_text = "I should never have been promoted to administrator![/]I am a disgrace!";
+    @local_8 = local_10;
+    local_7.set_partner(local_8, true);
+    @local_8 = local_7;
+    @local_11 = battle_tamer(local_8, 1, false);
+    local_11.bgm = "shadow_admin_battle";
+    local_11.set_tamer_victory_music();
+    local_11.start();
+    storyline_scroll("We three admins! They shout.[/]We lost![/]All of us![/]What kind of power due you hold?[/]Where did you become so powerful?", true, true, false);
+    arg0.add_mode(1);
+}
+
+void shadowy_finale_part_1(interact@ arg0)
+{
+    string local_7;
+    move_scene@ local_11;
+    battle@ local_16;
+    sound@ local_19;
+    int local_20;
+    string local_18;
+    kick_if_not_registered();
+    change_music("the_maniac", true, double(default_volume), true, true);
+    local_7 = ("There you are " + player.name);
+    storyline_scroll(local_7, true, true, false);
+    @local_11 = move_scene(10, 5, 11, 1, 700, 0);
+    local_11.set_sound_values(2.0, 2.0);
+    local_11.run();
+    storyline_scroll("I am still so surprised you ever managed to pose a threat to me. Octoross murmered.[/]If I had known how difficult you were going to be to get rid of, I'd definitely have taken you out in the Sqien Path.", true, true, false);
+    local_11.set_path(12, 1, 7, 1, 600, -1);
+    local_11.set_sound_values(2.0, 2.0);
+    local_11.run();
+    storyline_scroll("I don't know why I didn't kill you regardless, it would have been fun.", true, true, false);
+    local_11.set_path(7, 1, 10, 5, 600, -1);
+    local_11.set_sound_values(2.0, 2.0);
+    local_11.run();
+    storyline_scroll("How did you do it, eh kid?[/]What is the secret to your power?[/]I communicate well with my Manamon companions. I said solemnly.[/]And what do you think I'll do to your precious Manamon when your dead? Octoross said gleefully.", true, true, false);
+    local_11.set_path(10, 5, 8, 3, 1000, -1);
+    local_11.set_sound_values(2.0, 2.0);
+    local_11.run();
+    storyline_scroll("No answer?[/]Fine.[/]Where's mel? I asked.[/]She's asleep, in the corner. Octoross laughed.[/]You don't mean she's... I said, but I couldn't bring myself to finish the thought.[/]No, she really is merely sleeping.[/]Shall I, awaken her? He asked.", true, true, false);
+    local_11.set_path(8, 1, 14, 4, 700, -1);
+    local_11.set_sound_values(2.0, 2.0);
+    local_11.run();
+    storyline_scroll("Wakey wakey, sweety. Octoross kooed.", true, true, false);
+    if (killed_father) {
+        change_music("wishing_for_it", true, double(default_volume), true, true);
+        local_7 = (((((((("My sister yawned.[/]Is " + player.name) + " here yet Octoross? She asked.[/]Indeed. Octoross purred.[/]Oh Melony! I said, losing any composure I had tried to maintain.[/]Big brother. She said, standing up and walking toward me.[/]Octoross stopped her with a hand gesture when she was 3 feet away from me.[/]Oh ") + player.name) + " Octoross told me such a horrible story. Melony sobbed.[/]He told me that he didn't kill daddy.[/]He, he, he said, he told me you killed daddy![/]My face fell.[/]It isn't true, is it big brother? She asked hopefully.[/]Melony, I. I couldn't bring myself to deny it.[/]Its not the truth, is it? Melony asked.[/]I, Melony, I did. I moaned.[/]I did kill your father.[/]Her arms which had previously been outstretched as if to embrace me fell to her sides.[/]Her bottom lip began to tremble.[/]No. She said, but the word was garbled with anguish.[/]Why! She asked.[/]It was not a question, it was a condemnation.[/]Oh Melony I'm so, so, so sorry. I said, my own eyes filling with water.[/]Dad, he, betrayed me.[/]I should have forgiven him, I know I should have![/]But in the heat of the moment, all the bitterness I felt toward my father through my journey.[/]I just couldn't forgive him![/]I know I should have, I know I should have forgave him.[/]Kill me mister Octoross sir. Melony wined.[/]No Melony, you don't know what your asking! I shouted.[/]Kill me mister Octoross sir. Melony said again.[/]She turned to me.[/]There's no point living any more.[/]You and dad were the only two people who really cared about me.[/]What about your grandmother! I implored.[/]Forget it ") + player.name) + ". She said.[/]It was the first time I had heard my sister utter my name without the loving tone.[/]It sounded contemptuous, hate filled.[/]You know, I've never been able to refuse a lady. Octoross smurked.[/]Especially such a cute little girl like Melony.[/]Remember ") + player.name) + ", you did this to me! Melony said, her sobs reaching a peak.[/]Finish this Octoross.");
+        storyline_scroll(local_7, true, true, false);
+        local_11.set_path(14, 4, 14, 1, 700, -1);
+        local_11.set_sound_values(2.0, 2.0);
+        local_11.run();
+        play_move(119, false);
+        storyline_scroll("Noooooooooooo![/]My sister screamed in agony as Octoross ended her brief life.[/]You bastard! I shouted.[/]You bastard![/]Language! Octoross reprimanded sarcastically.[/]You bastard, I won't stop until your burning in the fires of hell! I snarled.[/]Oo, sounds like my kind of place. Octoross jeered.[/]We'll see about that!", true, true, false);
+        global_interacts[sister_in_kingdom_f7_slot].set_inactive();
+    } else {
+        local_7 = (("My sister yawned.[/]I thought I heard " + get_possessive(player.name)) + " voice. She said quietly.[/]You did Mel. I said softly, but with a note of desperation.[/]I thought we could watch together as I kill her. Octoross said in a mock casual voice.[/]Don't let him kill me! Melony implored.[/]That's why I'm here Mel, everything will be OK. I promised.[/]Don't make promises you can't keep. Octoross said, this time in a mock motherly tone.[/]You bastard! I shouted.[/]Please, not in front of the children. Octoross jeered.[/]You think your so damn powerful, and so damn funny on top of that, creep? I snarled.[/]Well we'll see how smug you are when I'm through with you!");
+        storyline_scroll(local_7, true, true, false);
+    }
+    @local_16 = battle_tamer(13, "octoross", 1, 1, false);
+    local_16.bgm = "octoross_battle";
+    local_16.set_big_victory_music();
+    local_16.start();
+    change_music("the_bells_purpose", true, double(default_volume), true, true);
+    storyline_scroll("No! A booming voice said, causing the floor to vibrate.", true, true, false);
+    if (!killed_father) {
+        storyline_scroll("My sister covered her face in fright.", true, true, false);
+    }
+    local_7 = (("Irroadium? Octoross said, sounding frightened.[/]You, you can, speak?[/]You are not a worthy tamer Octoross. Irroadium boomed.[/]You can't defeat this insignificant worm? Irroadium scolded.[/]Then I am above serving someone like you![/]I captured you! Octoross shouted.[/]I captured you, you have no choice but to obey my every request![/]I am not an ordinary Manamon swine like those used by " + player.name) + " and your shadow fools. Irroadium said contemptuously.[/]I! Am! A! God![/]Goodbye, Octoross! Irroadium roared.");
+    storyline_scroll(local_7, true, true, false);
+    play_move(215, false);
+    rest(500);
+    change_music("losing_a_soul", true, double(default_volume), true, true);
+    play_move(154, true);
+    rest(1000);
+    storyline_scroll("When the smoke cleared, Octoross was still standing, in one piece, and alive.[/]But there was a new figure where the smoke cleared.[/]Yavon! Octoross said, astonished.[/]You saved me![/]Your my father. Yavon said simply.[/]I couldn't stand by and let Irroadium destroy you.[/]Foolish child, you could have been hurt. Octoross said.[/]And will be! Irroadium roared.", true, true, false);
+    play_move(215, false);
+    rest(500);
+    play_move(154, true);
+    rest(1000);
+    storyline_scroll("Octoross quickly flung Yavon across the room, out of harms way, and the blast connected directly with Octoross' chest.[/]He flew across the room and slammed into the wall next to where Yavon fell.[/]Octoross made a gurgling noise or to and then stopped.", true, true, false);
+    rest(2500);
+    storyline_scroll("After a moment, Octoross tried to speak.[/]Son. Octoross said.[/]You must take over for me.[/]You must take control of the Shadow Warrior organization.[/]No! Yavon said firmly.[/]I won't.[/]Here, take this. Octoross said, pushing a Mananet toward Yavon.[/]A gammanet. Yavon said in aw.[/]The strongest Mananet known to man kind.[/]Go on, throw it. Octoross instructed.[/]No. Yavon said.[/]Go on, he'll kill you otherwise. Octoross said.[/]And just because you capture it, doesn't mean you have to use it in the way I did.[/]I just want you to survive![/]No, I, I. Yavon hesitated.[/]Look out kiddy, here I come! Irroadium bellowed.", true, true, false);
+    local_7 = string("");
+    @local_19 = play_se("mananet", true, 0.0, 0, local_7, false);
+    for (local_20 = 1; local_20 <= 4; local_20++) {
+        local_18 = string("");
+        local_7 = ("mananet_" + local_20);
+        @local_19 = play_se(local_7, true, 0.0, 0, local_18, false);
+        rest(1000);
+    }
+    local_18 = string("");
+    @local_19 = play_se("mananet_caught", false, 0.0, 0, local_18, false);
+    rest(100);
+    local_18 = string("");
+    @local_19 = play_se("mananet_caught", false, 0.0, 0, local_18, false);
+    rest(50);
+    local_18 = string("");
+    @local_19 = play_se("mananet_caught", false, 0.0, 0, local_18, false);
+    rest(50);
+    local_18 = string("");
+    @local_19 = play_se("mananet_caught", false, 0.0, 0, local_18, false);
+    rest(50);
+    local_18 = string("");
+    @local_19 = play_se("mananet_caught", true, 0.0, 0, local_18, false);
+    rest(500);
+    local_18 = (((("Yavon bent down to pick up the Mananet.[/]His face had changed.[/]None of the youthful innocence shown on his face as it used to.[/]He walked over to his father and poked him with the toe of his shoe.[/]Dead. He pronounced indifferently.[/]I will miss you father. He said, some emotion and sadness creeping into his voice.[/]But I have much to do, to carry on your legacy.[/]Yavon, what the hell? I said, shocked.[/]What sort of life do I hope to lead with an evil father like him, hmm? Yavon asked.[/]I'll tell you what sort of life I hope to lead, none.[/]A half life, a broken life, a cursed life, whatever phrase you prefer.[/]But if I continue his legacy, the world domination he was so close to obtaining will be mine.[/]I will not only be able to live a full life, I will have a blessed life, a wonderful life![/]Do I deserve to suffer because I was unlucky enough to have been conceived by an evil tyrant and a mother who wouldn't suffer my father to insure I grew up safely?[/]I wanted desperately to talk Yavon down, but I was unable to think of an argument in the heat of the moment.[/]And its been really good knowing you and all " + player.name) + ", but I'm going to have to kill you, you know I must. Yavon said, pleading almost.[/]If you were to live, you won't rest until you've destroyed me.[/]And I am scared of you, all those times we battled and I lost.[/]I believe that if I don't end your life, you will some day end mine.[/]But you will be remembered, trust me.[/]You will be remembered as the half-brother of a god![/]Half-brother? I asked perplexed.[/]You really haven't figured it out yet? Yavon asked skeptically.[/]Shall I clarify?[/]My mother's name was Penny.[/]Your mother's name was Penny.[/]Penny married your father about thirteen years ago.[/]About two years after that, Penny felt her life was missing something, the thrill it used to have.[/]I dunno, let's blaim it on Postpartum Depression, shall we?[/]You were after all still just a young baby.[/]At any rate, she decided to have an affair.[/]Not exactly the most original idea, but then again, as I understand it, Penny wasn't exactly the brightest young lady.[/]She met up with a businessman named, oh, but you know that already don't you.[/]A businessman named Octoross.[/]I need not go into the biological details, but I was, conceived.[/]Nine months later, here I am, soon to be motherless in the arms of a killer.[/]You see, half way through her pregnancy, Penny left your father to be with my father.[/]Oh but you can imagine what an abusive relationship that would have been, can't you.[/]When I was but six months old, they got into a really bad fight, and I'm sure you remember how the late Octoross handled disagreements, of course you do.[/]Yes.[/]Indeed.[/]And he was never charged with her murder.[/]But I know he killed her.[/]I know it.[/]So you see, big bro, you are the half-brother of a soon to be god.[/]I stood there, my hands figiting, my heart beating rapidly as I listened to Yavon's tale.[/]I really don't want to have to fight you Yavon. I said solemnly.][/]We can bypass that stage if you like. Yavon offered, grinning maniacally.[/]You could just let me end your life swiftly.[/]I know its a cliche, but I'd make sure you didn't feal a thing.[/]No Yavon. I said.[/]I won't let you come to power.[/]There are other ways you could sort your life out![/]This isn't the only way, its a horrible way![/]I'm done talking ") + player.name) + ". Yavon spat.[/]Whether you choose to die willingly, or die after I've rendered you helpless, let's get on with it![/]Come on, come over here and fight me!");
+    storyline_scroll(local_18, true, true, false);
+    current_map.bgm = "losing_a_soul";
+    arg0.add_mode(1);
+}
+
+void shadowy_finale_part_2(interact@ arg0)
+{
+    character@[]@ local_1;
+    string local_9;
+    battle@ local_10;
+    sound@ local_14;
+    string local_13;
+    string local_21;
+    string local_22;
+    map@ local_23;
+    map@ local_24;
+    kick_if_not_registered();
+    @local_1 = your_party;
+    heal_all(local_1);
+    local_9 = (("Right then " + player.name) + ", let the battle begin!");
+    storyline_scroll(local_9, true, true, false);
+    @local_10 = battle_tamer(13, "yavon", 0, 3, false);
+    local_10.bgm = "octoross_battle";
+    local_10.set_big_victory_music();
+    local_10.start();
+    storyline_scroll("Go, Irroadium! Yavon shouted, summoning Irroadium.", true, true, false);
+    local_9 = string("");
+    @local_14 = play_se("summon", true, 0.0, 0, local_9, false);
+    play_manamon_sfx(161, true, 0);
+    storyline_scroll("You may not think me a worthy master yet Irroadium, but I am but a child.[/]I shall grow to become the most powerful tamer in the world, a tamer who you can be proud of.[/]Together, we will bring Tangeria to its knees, just like you did thousands of years ago.[/]Irroadium, Irroadium.[/]Just destroy this foolish tamer, and we shall jointly rule this world!", true, true, false);
+    play_manamon_sfx(156, true, 0);
+    local_13 = (player.name + ", I just wanted to repeat what I said earlier. Yavon said.[/]I wish it didn't have to be this way, and I regret that it is the only path for me![/]It has been good knowing you, enjoy the afterlife.");
+    storyline_scroll(local_13, true, true, false);
+    @local_1 = your_party;
+    heal_all(local_1);
+    irroadium_boss_battle(50, "Yavon's Irroadium advances toward you.");
+    local_9 = string("");
+    change_music(local_9, true, double(default_volume), true, true);
+    local_13 = string("");
+    @local_14 = play_se("scene/irroadium_death", true, 0.0, 0, local_13, false);
+    rest(3000);
+    change_music("shattered_reality", true, double(default_volume), true, true);
+    storyline_scroll("Yavon sat on the ground, looking at his hands.[/]Looks like I messed up, in a pretty big way. He mumbled.[/]I didn't say anything.[/]I don't know what came over me guy.[/]Its like, I couldn't think straight.[/]I took a gamble, and I lost.[/]I can't believe it was that easy for me to completely forget the morals I thought I held so dearly.[/]I still think you have a bright future ahead of you Yavon. I said gently.[/]You'll have to spend some time in a juvinile correction facility, but I'll put in a good word for you.[/]Why? Yavon said suspiciously.[/]Because I think, away from the influence of your amoral father you can become a moral and decent tangerian citizen.[/]Suddenly, a wave of dizziness overtook me and I fell to the ground.", true, true, false);
+    @local_14 = music;
+    fade(local_14, music.get_volume(), -60.0, 5000.0, true);
+    rest(2000);
+    change_music("town", true, double(default_volume), true, true);
+    local_13 = (("Hello? I said as I sleepily sat up.[/]" + player.name) + "! A group of people said in unison.");
+    storyline_scroll(local_13, true, true, false);
+    local_21 = "My grandmother, sierra, Doctor Murettes, Rena, ";
+    if (has_item(28)) {
+        local_21 += "Daxton, ";
+    }
+    if (!killed_father) {
+        local_21 += "my father, my sister, ";
+    }
+    local_21 += "and many others";
+    local_13 = (local_21 + " were gathered around my bed.[/]I was in my bed in my house.[/]I smelled the familiar smell of home and smiled.[/]How did I get here? I asked.[/]Yavon phoned the police and told them the whole story. Sierra said.[/]The police were there in minutes, along with a few doctors who wisked you away to make sure you were OK. My grandmother added.[/]It seems you fainted of exhaustion, and no wonder after what you've been through. Doctor Murettes said.");
+    storyline_scroll(local_13, true, true, false);
+    if (!killed_father) {
+        storyline_scroll("It was super scary, I told them the whole story big bro. My sister cherped.[/]I'm so proud of you. My father said, his voice weak and almost inaudible.", true, true, false);
+    } else {
+        local_13 = (("Poor " + player.name) + ". My grandmother said.[/]Losing your father and dear Melony so closed together.[/]When's the funeral. I murmered.[/]Well the body was taken by the police. My grandmother said.[/]It will be a while before we can have a funeral.[/]I see.");
+        storyline_scroll(local_13, true, true, false);
+    }
+    storyline_scroll("There was a short pause.", true, true, false);
+    rest(2000);
+    storyline_scroll("How long was I out this time? I asked.[/]About twenty-four hours. Rena said.", true, true, false);
+    rest(5000);
+    local_22 = "My grandmother";
+    if (!killed_father) {
+        local_22 += ", my father, and my sister";
+    }
+    local_13 = (("We talked for a good three hours after that, but it was mostly unimportant chatter.[/]Throughout the banter, the visiters each left one at a time, until it was just " + local_22) + ".[/]I stayed at home for another week, resting from my incredible journey.");
+    storyline_scroll(local_13, true, true, false);
+    @local_23 = map_from_name("sirot");
+    local_23.play_map_ambience(ambience_volume);
+    local_9 = (("But it seemed there was still one more leg of the journey.[/]Hey, " + player.name) + "! Sierra said happily as I walked about outside one day.[/]Heya Sierra. I greeted back.[/]When are you going to finish your journey? She asked.[/]What do you mean? I asked.[/]Well, you've got 6 of the 7 keys and some seriously strong Manamon. She explained.[/]I think you'd really have a shot at becoming the stadium master![/]Sierra, I can't. I said.[/]The Snowstar City Stadium was destroyed.[/]Yeah, but Electra, she's the stadium leader, is hanging out next to the Victors Gate in Taiketsu Trail. Sierra said.[/]You can get your final key and finish your journey to the Master's Stadium.[/]So are you going to?[/]Well, I. I said uncertainly.[/]I think I will. I said after a moment.[/]You said Taiketsu Trail, right?[/]Right! Sierra confirmed.[/]Right then, Master's Stadium, here I come!");
+    storyline_scroll(local_9, true, true, false);
+    local_13 = string("");
+    @local_24 = local_23;
+    teleport(3, 3, local_24, local_13, true, 0);
+    @local_1 = your_party;
+    heal_all(local_1);
+    arg0.set_inactive();
+    global_interacts[snowstar_stadium_leader_slot].set_active();
+    global_interacts[sister_in_kingdom_f7_slot].set_inactive();
+}
+
+void irroadium_boss_battle(int arg0 = 50, string arg1 = "Yavon's Irroadium advances toward you.")
+{
+    character@[]@ local_3;
+    character@ local_1;
+    character@ local_5;
+    battle@ local_6;
+    @local_3 = enemy_party;
+    @local_1 = create_manamon(161, local_3, arg0, false);
+    @local_5 = local_1;
+    setup_boss_irroadium(local_5);
+    @local_6 = normal_battle(false);
+    local_6.disallow_capture = true;
+    local_6.feral_text_override = arg1;
+    local_6.bgm = "irroadium_battle";
+    player.allowed_creatures_on_field = 3;
+    local_6.set_big_victory_music();
+    local_6.start();
+}
+
+void snowstar_stadium_leader(interact@ arg0)
+{
+    string local_8;
+    string local_11;
+    battle@ local_13;
+    item@ local_15;
+    string local_10;
+    equipment@ local_16;
+    kick_if_not_registered();
+    local_8 = (((player.name + "! The woman said.[/]My name's Electra![/]I very nearly missed my opportunity to battle you, but thankfully we both survived the distruction of my stadium.[/]Your all over the news, ja know that ") + player.name) + ", did ya?[/]Anyway, I've made sure to bring a stronger party of Manamon with me to battle you.[/]I'm not used to fighting tamers who've already gone on to collect the Elemental Key.[/]And so many people have showed up to watch the battle, its going to be just like normal stadium battles![/]Well I can hardly contain my excitement!");
+    storyline_scroll(local_8, true, true, false);
+    local_11 = "Shall we begin?";
+    if (multiple_choice(local_11, "Yes[nc]No", "question", false, true, true) == 2) {
+        storyline_scroll("Well I'll be waiting here.", true, true, false);
+        return;
+    }
+    storyline_scroll("Prepare for a stunning performance![/]I know, that pun's so over used.", true, true, false);
+    @local_13 = battle_tamer(11, "electra", 0, 1, false);
+    local_13.bgm = "boss";
+    local_13.bgs = "stadium_battle";
+    local_13.stadium_battle = true;
+    local_13.start();
+    storyline_scroll("Good job! Electra congradulated.[/]Pat yourself on the back![/]I'll be wishing you luck when you enter the Master Stadium, which I have no doubt will be terribly soon![/]So of course you'll want this.", true, true, false);
+    local_8 = string("");
+    @local_15 = generate_item(64, 1);
+    get_item(local_15, local_8, false, true);
+    storyline_scroll("And just because we're not at my stadium doesn't mean I can't give you this as well!", true, true, false);
+    local_10 = string("");
+    @local_16 = create_equipment(37);
+    get_item(local_16, local_10, false, true);
+    storyline_scroll("So there you are, all seven keys![/]You can clear all of the authorization gates now.[/]Hurry up and get through ascendance Path.[/]I'll be waiting in front of my television.", true, true, false);
+    arg0.set_inactive();
+}
+
+void ascendance_path_impact_switch_1(interact@ arg0)
+{
+    string local_3;
+    sound@ local_8;
+    rest(500);
+    pause_game(true);
+    local_3 = string("");
+    @local_8 = play_se("scene/tree_fall", true, 0.0, 0, local_3, false);
+    storyline_scroll("A loud noise could be heard from the floor below.", true, true, false);
+    global_interacts[ascendance_path_blocking_tree_slot].set_inactive();
+    resume_game(true);
+}
+
+void climb_to_ascendance_path_f2_2(interact@ arg0)
+{
+    string local_9;
+    string local_10;
+    map@ local_7;
+    if (!has_rope()) {
+        storyline_scroll("You need a rope to climb the tree.[/]The rope cannot be obtained in Ascendance Path, so at this point you are going to have to use your pocket copter to fly away.[/]The rope can be found near Orianda City.", true, true, false);
+        return;
+    }
+    local_9 = string("");
+    local_10 = string("");
+    @local_7 = map_from_name("ascendance_path_f2_2");
+    climb_rope(58, 36, local_7, true, local_10, local_9);
+}
+
+void climb_down_from_ascendance_path_f2_2(interact@ arg0)
+{
+    string local_5;
+    string local_6;
+    string local_2;
+    map@ local_3;
+    local_5 = "Do you want to climb down?";
+    local_6 = string("");
+    local_2 = "ascendance_path_f2";
+    @local_3 = map_from_name(local_2);
+    climb_rope(93, 7, local_3, false, local_6, local_5);
+}
+
+void ascendance_path_impact_switch_2(interact@ arg0)
+{
+    string local_7;
+    global_interacts[ascendance_path_impact_switch_3_slot].set_active();
+    rest(500);
+    pause_game(true);
+    local_7 = "A switch on Ascendance Path F3 has been activated.";
+    storyline_scroll(local_7, true, true, false);
+    resume_game(true);
+}
+
+void ascendance_path_impact_switch_3(interact@ arg0)
+{
+    string local_3;
+    sound@ local_8;
+    rest(500);
+    pause_game(true);
+    local_3 = string("");
+    @local_8 = play_se("scene/tree_fall", true, 0.0, 0, local_3, false);
+    storyline_scroll("A loud noise could be heard from the floor below.", true, true, false);
+    global_interacts[ascendance_path_blocking_tree_2_slot].set_inactive();
+    resume_game(true);
+}
+
+void climb_to_ascendance_path_f2_3(interact@ arg0)
+{
+    string local_5;
+    string local_6;
+    string local_2;
+    map@ local_3;
+    local_5 = string("");
+    local_6 = string("");
+    local_2 = "ascendance_path_f2_3";
+    @local_3 = map_from_name(local_2);
+    climb_rope(33, 33, local_3, true, local_6, local_5);
+}
+
+void climb_down_from_ascendance_path_f2_3(interact@ arg0)
+{
+    string local_5;
+    string local_6;
+    string local_2;
+    map@ local_3;
+    local_5 = "Do you want to climb down?";
+    local_6 = string("");
+    local_2 = "ascendance_path_f2_2";
+    @local_3 = map_from_name(local_2);
+    climb_rope(56, 76, local_3, false, local_6, local_5);
+}
+
+void master_tamer_charles(interact@ arg0)
+{
+    battle@ local_7;
+    string local_6;
+    storyline_scroll("Fire Manamon are my creatures of choice![/]What more powerful force in the world is there than fire?[/]I just get so heated with excitement when I see the fire in the eyes of every tamer who shows up here.[/]So if you think you've got the skill to challenge a fire master such as I, I am happy to accept your challenge![/]Prepare to be burned!", true, true, false);
+    @local_7 = battle_tamer(36, "charles", int(master_stadium_mode), 1, false);
+    local_7.bgm = "boss";
+    local_7.bgs = "stadium_battle";
+    local_7.stadium_battle = true;
+    local_7.start();
+    storyline_scroll("Cough, cough.[/]The room is rather full of smoke now.[/]I suggest you move on, another fantastic battle awaits you!", true, true, false);
+    arg0.add_mode(1);
+    local_6 = string("");
+    set_connection_lock(master_stadium_room_2_slot, false, local_6, -1, false);
+}
+
+void master_tamer_aerial(interact@ arg0)
+{
+    battle@ local_7;
+    string local_6;
+    storyline_scroll("I'm a very optimistic woman.[/]I enjoy the little things in life.[/]My greatest ambission is a simple, widely held desire.[/]I want to fly free of any Manamon or vehicle.[/]I want to be a powerful Martiagle flying through the sky or a beautiful sacroloon diving for a fish dinner.[/]But just because I'm easy going doesn't mean I'm an easy tamer to defeat![/]Most certainly not![/]When I am fighting, I am like a tornado.[/]Let's go!", true, true, false);
+    @local_7 = battle_tamer(36, "aerial", int(master_stadium_mode), 1, false);
+    local_7.bgm = "boss";
+    local_7.bgs = "stadium_battle";
+    local_7.stadium_battle = true;
+    local_7.start();
+    storyline_scroll("Air is such a powerful element.[/]The manamon who subscribe to this element are all highly varied and powerful in they're own way.", true, true, false);
+    arg0.add_mode(1);
+    local_6 = string("");
+    set_connection_lock(master_stadium_room_3_slot, false, local_6, -1, false);
+}
+
+void master_tamer_washington(interact@ arg0)
+{
+    battle@ local_7;
+    string local_6;
+    storyline_scroll("Water.[/]It looks so innocent.[/]But its taken more lives than any other element, I'd be willing to swear it I would.[/]Ahar, cause once a smooth image of perfection is transformed by a storm, nobody would question an old seaman's wise words.[/]So if you think your ready to take on such a cappen as meself, I have no right to refuse ye the battle!", true, true, false);
+    @local_7 = battle_tamer(36, "washington", int(master_stadium_mode), 1, false);
+    local_7.bgm = "boss";
+    local_7.bgs = "stadium_battle";
+    local_7.stadium_battle = true;
+    local_7.start();
+    storyline_scroll("You've come mighty far young friend.[/]But if a sailor travels 350 days and then is sunk by a storm why, those 350 days may as well have been wasted.[/]In other words, if you lose now, what have you gained?[/]Have ye acomplished nothin'?[/]Arr, so justa make shar you beat yar next tamer, or you'll start this all over again.", true, true, false);
+    arg0.add_mode(1);
+    local_6 = string("");
+    set_connection_lock(master_stadium_room_4_slot, false, local_6, -1, false);
+}
+
+void master_tamer_oden(interact@ arg0)
+{
+    string local_8;
+    battle@ local_9;
+    local_8 = (("You seem surprised.[/]Well I don't blaim you.[/]I'm Oden, as you know.[/]Shortly after our battle in Hazeldale, I applied to become a member of the Master Stadium.[/]I was accepted, nothing else to it.[/]Hazeldale stadium has been taken over by what I am sure is a perfectly capable tamer.[/]But enough of that.[/]Its time to have a rematch " + player.name) + ", and I can't wait to see what 6 stadiums and an evil organization have taught you about Manamon!");
+    storyline_scroll(local_8, true, true, false);
+    @local_9 = battle_tamer(36, "oden", int(master_stadium_mode), 1, false);
+    local_9.bgm = "boss";
+    local_9.bgs = "stadium_battle";
+    local_9.stadium_battle = true;
+    local_9.start();
+    local_8 = (("You really have learned a lot since our battle.[/]I can tell the bond with your Manamon has strengthened significantly.[/]I know you of all tamers deserve to be the Tangeria Stadium Master.[/]But I'm sure the current master will feel quite differently.[/]Go for it " + player.name) + "![/]I knew you would be great from the moment I first saw you, prove me right.[/]Go on!");
+    storyline_scroll(local_8, true, true, false);
+    arg0.add_mode(1);
+    local_8 = string("");
+    set_connection_lock(master_stadium_room_5_slot, false, local_8, -1, false);
+}
+
+void master_matthew(interact@ arg0)
+{
+    sound@ local_1;
+    move_scene@ local_8;
+    string local_16;
+    battle@ local_17;
+    int local_24;
+    string local_25;
+    string local_27;
+    map@ local_29;
+    @local_1 = music;
+    audio.fade(local_1, int(music.get_volume()), -60, 3000);
+    @local_8 = move_scene(xpos, 29, xpos, (ypos + 1), 750, 0);
+    local_8.set_sound_values(1.5, 1.5);
+    local_8.run();
+    while (true) {
+        if (audio.all_concluded()) {
+            break;
+        }
+        waiting(true, true);
+    }
+    rest(700);
+    local_16 = (((("Hello " + player.name) + ".[/]Do you recognize me?[/]We only met for the briefest of moments, and I'll confess it was a while ago.[/]I am Manamon Master Matthew Cranvel![/]I only recently finished my journey and defeated the previous Manamon master.[/]But before we get started, I wanted to thank you.[/]I wanted to thank you for doing something very brave, something that really made a difference.[/]Not defeating the Shadow Warriors, though that definitely deserves gratitude as well.[/]But your getting gratitude from everyone about that.[/]No, you did something else that really made a difference.[/]You saved my little sister Rena.[/]For that I'm eternally greatful.[/]I wish I had never began my journey, just so I could have been there for her.[/]But I was facing my own problems.[/]I needed to escape the Cranvel Manner just as much as Rena did.[/]But lets not become too distracted by the past.[/]You came here for the battle of battles, the big one, the one you've been trecking over mountains and through caves to reach.[/]Prepare ") + player.name) + ", prepare for your final fight!");
+    storyline_scroll(local_16, true, true, false);
+    @local_17 = battle_tamer(37, "matthew", int(master_stadium_mode), 1, false);
+    local_17.bgm = "final_battle";
+    local_17.bgs = "stadium_battle";
+    local_17.stadium_battle = true;
+    local_17.set_big_victory_music();
+    local_17.start();
+    storyline_scroll("We stood there for a moment, staring at one another.", true, true, false);
+    local_8.set_path(xpos, (ypos + 1), xpos, (ypos + 3), 1250, -1);
+    local_8.set_sound_values(1.5, 1.5);
+    local_8.run();
+    storyline_scroll("Congradulations! Matthew said, removing the Master's Trophy from a shelf behind him.", true, true, false);
+    local_8.set_path(xpos, (ypos + 3), xpos, (ypos + 1), 400, -1);
+    local_8.set_sound_values(1.5, 1.5);
+    local_8.run();
+    storyline_scroll("Take it. He said.[/]The highest honor a Manamon tamer can have.[/]Your face will forever be memorialized in the Tangerian Hall of Fame.[/]You, my friend, are a hero, and a master!", true, true, false);
+    change_music("town", true, double(default_volume), true, true);
+    storyline_scroll("I was more happy at that moment than I ever had been in my life.[/]Sure, every tamer tries to become the Manamon Master.[/]Its every kid's dream from the moment they are enrolled in school.[/]But few tamers actually were strong enough, powerful enough, to receive this highest honor.[/]In fact, Matthew's time as a master was incredibly short.[/]Years and years can go by with a single Manamon master.[/]I could tell Matthew was a bit upset, but he hid it incredibly well.[/]He was a model Manamon tamer, in every way.[/]I knew some day, he'd be back.", true, true, false);
+    @local_1 = music;
+    fade(local_1, music.get_volume(), -60.0, 10000.0, true);
+    for (local_24 = 0; local_24 < your_party.get_length(); local_24++) {
+        rest(500);
+        local_16 = string("");
+        @local_1 = play_se("camera", false, 0.0, 0, local_16, false);
+        rest(200);
+        if (local_24 == (your_party.get_length() - 1)) {
+            local_16 = string("");
+            @local_1 = play_se("stadium_cheer/death", false, 0.0, 0, local_16, false);
+        }
+        play_manamon_sfx(your_party[local_24].type, true, 0);
+    }
+    rest(3000);
+    speak("Several days later.", true, true, false);
+    rest(3000);
+    if (!killed_father) {
+        change_music("friends", true, double(default_volume), true, true);
+        storyline_scroll("I was a different person after that adventure, as I'm sure you can imagine.[/]What was really astonishing to me is how well everything turned out in the end.[/]I mean, Amica would take years to rebuild, and tons of lives were taken unnecessarily.[/]But I had felt when traveling deep into the Shadow Kingdom that I would die that day.[/]I was so scared that Octoross would conquer the entire world.[/]To be alive, to have my father back, to be with my sister again, and especially to be free of worry and panic.[/]Everyone I loved survived.[/]My father never has been the same unfortunately, but he is alive and happy for the most part.[/]Sometimes he asks me to sit down on the couch with him and he tells me stories.[/]Stories which, quite frankly, I don't want to hear.[/]Horrible stories of what it was like to be a prisoner of the Shadow Warriors.[/]But I'm the only one he can tell, and I know he needs to talk to someone.", true, true, false);
+        rest(2000);
+        @local_1 = main_ambience;
+        play_ambience("world03", ambience_volume, local_1);
+        storyline_scroll("How do you like being Manamon Master? Sierra asked.[/]Not too cool to hang out with us any more, are ya?[/]Of course not. I smiled.[/]The three of us sat at a picknick table.[/]That is to say, myself, Sierra and Yavon.[/]Yavon looked pale and there were shadows under his eyes.[/]The Juvinile correctional facility had been hard on him.[/]If I hadn't vouched for him, he'd have gotten a much longer stay.[/]He only got six months.[/]What are you going to do now, Yavon? I asked.[/]I might start my own Manamon journey, possibly. He said.[/]Leave my old Manamon and start anew.[/]I think that's a great idea Yavon. I said.[/]Who knows, maybe you'll even beat me and become the Manamon Master!", true, true, false);
+        @local_1 = music;
+        audio.fade(local_1, int(music.get_volume()), -60, 2500);
+        @local_1 = main_ambience;
+        audio.fade(local_1, int(main_ambience.get_volume()), -60, 2500);
+    } else {
+        change_music("wishing_for_it", true, double(default_volume), true, true);
+        storyline_scroll("I was a different person after that adventure, as I'm sure you can imagine.[/]When I returned home, I felt the loss of my father and sister more so than before.[/]I would get up to go tell my father something or go to see if my sister wanted to practice Manamon battling, what with her journey only being another 5 years or so.[/]But after I would stand up, I would realize there was no point.[/]My father and sister were somewhere else now.", true, true, false);
+        rest(1000);
+        local_16 = (((((("We had a joint funeral for both my sister and my father.[/]I made sure the funeral was at any church but Seinarus' Church of Zeognioss.[/]And even though she dyed way before her time, she left her fingerprints all over humanity. The priest said.[/]She was the encouragement that kept the hero " + player.name) + " motivated as he conquered the Shadow Warriors.[/]She was a loving daughter, and a good friend to many of you.[/]But none loved her more than her father.[/]The last days of his life were torment at the hands of the Shadow Warriors.[/]") + player.name) + ", our hero, will remember him as a kind and gentle man.[/]I started to cry.[/]Oh how I wish I hadn't killed my father.[/]And now just sitting here, taking some sort of praise?[/]I sobbed out loudly.[/]I killed him, I killed him.[/]I killed her![/]Simpathetic faces turned to look at me.[/]They weren't taking me seriously, or literally, they felt my anguish was caused by some sort of abstract guilt.[/]None of you understand. I sobbed.[/]I'm not the hero you all think I am.[/]Sure I defeated the Shadow Warriors, but I killed my own father.[/]My sister wanted to die because Octoross told her that I killed my father![/]I'm not honestly sure how much of that the crowd understood due to the garbled nature of it.[/]But they didn't understand it enough.[/]Sierra patted me on the back.[/]Yavon, who had been allowed to come to the funeral under the dilegent supervision of two officers, sat stiffly, looking at his hands.[/]I know he felt responsible too.[/]My grandmother stood up and came over to lay a hand on my back.[/]Its alright ") + player.name) + ", its alright.[/]Everything will be alright.");
+        storyline_scroll(local_16, true, true, false);
+        @local_1 = music;
+        audio.fade(local_1, int(music.get_volume()), -60, 4000);
+    }
+    while (true) {
+        if (audio.all_concluded()) {
+            break;
+        }
+        waiting(true, true);
+    }
+    @local_1 = main_ambience;
+    play_ambience("beach", ambience_volume, local_1);
+    change_music("trapped", true, double(default_volume), true, true);
+    local_25 = (((("How are you doing, Rena? I asked.[/]She turned to look at me.[/]I've been better " + player.name) + ". She wispered.[/]When Matthew came home, he got into an, well, an argument with dad.[/]After that, Matthew said he just couldn't come back to stay here.[/]He's left again.[/]He's gone to some distant country to start another journey.[/]One with Manamon you and I have never seen before.[/]So I'm alone again.[/]Mom honestly hasn't done a lot for me.[/]She won't stand up to him.[/]She's worse than useless![/]Well Rena. I said.[/]I have quite a bit of power now, ya know.[/]I saved all of Tangeria from the Shadow Warriors, and I'm the Manamon Master.[/]I might be able to convince the right people that your nearsightedness and hearing loss wouldn't prevent you from taking your own Manamon Journey across Tangeria.[/]Would you? Rena asked.[/]I would. I said.[/]Only, one thing. She said.[/]Go on? I prompted.[/]Well, I'd rather not travel in Tangeria. She said.[/]I'd have to fight my father for a stadium key and, well a number of things.[/]Could I go to the country Matthew traveled too?[/]I'll see what I can do, OK? I said, patting her shoulder.[/]OK ") + player.name) + ". She affirmed.");
+    storyline_scroll(local_25, true, true, false);
+    @local_1 = music;
+    audio.fade(local_1, int(music.get_volume()), -60, 2500);
+    @local_1 = main_ambience;
+    audio.fade(local_1, int(main_ambience.get_volume()), -60, 2500);
+    while (true) {
+        if (audio.all_concluded()) {
+            break;
+        }
+        waiting(true, true);
+    }
+    change_music("shattered_reality", true, double(default_volume), true, true);
+    rest(1000);
+    @local_1 = main_ambience;
+    play_ambience("windy_dusk", ambience_volume, local_1);
+    rest(1000);
+    storyline_scroll("And as Manamon Master, I'm proud to announce the new Brightwater City Stadium Leader! I announced.[/]Please welcome new Stadium Leader Cosmo![/]Cosmo, though you cannot replace Dustin, I'm sure you will make an equally apt leader.", true, true, false);
+    @local_1 = music;
+    fade(local_1, music.get_volume(), -60.0, 2500.0, true);
+    change_music("grave_place", true, double(default_volume), true, true);
+    local_27 = "Dustin's";
+    if (killed_father) {
+        local_27 = "my sister's";
+    }
+    local_16 = (("I sat next to " + local_27) + " grave in the Avalette Graveyard.[/]Some kids, freshly started on their journey, ran up to me.[/]Hey. The boy said.[/]Oh. I said.[/]Didn't see you there.[/]Why are you hear, its spooky. The girl asked.[/]I come here to get some peace and quiet. I said.[/]I come here to think, to dream.[/]To wish.[/]Mostly to wish.");
+    storyline_scroll(local_16, true, true, false);
+    @local_1 = music;
+    audio.fade(local_1, int(music.get_volume()), -60, 7000);
+    @local_1 = main_ambience;
+    audio.fade(local_1, int(main_ambience.get_volume()), -60, 8000);
+    while (true) {
+        if (audio.all_concluded()) {
+            break;
+        }
+        waiting(true, true);
+    }
+    @local_1 = play_scene("credits", beat_game, true);
+    if (!beat_game) {
+        global_interacts[introducing_the_postgame_slot].set_mode(1);
+        global_interacts[cosmo_leader_slot].set_active();
+        global_interacts[sonika_leader_slot].set_active();
+    }
+    beat_game = true;
+    stadium_victory_count += 1;
+    create_victory_container();
+    show_lots_of_statistics();
+    rest(1000);
+    local_16 = string("");
+    @local_29 = map_from_name("your_room");
+    teleport(5, 5, local_29, local_16, true, 0);
+}
+
+void kinidul_battle(interact@ arg0)
+{
+    character@[]@ local_5;
+    character@ local_4;
+    battle@ local_7;
+    string local_11;
+    string local_10;
+    play_manamon_sfx(153, true, 0);
+    @local_5 = enemy_party;
+    @local_4 = create_manamon(153, local_5, 40, false);
+    local_4.intellect = 100;
+    @local_7 = normal_battle(false);
+    local_11 = ("The feral " + local_4.name);
+    local_10 = (local_11 + " bares its fangs.");
+    local_7.feral_text_override = local_10;
+    local_7.bgm = "mythic_battle";
+    local_7.set_feral_victory_music();
+    local_7.start();
+    arg0.set_inactive();
+}
+
+void polosses_statue(interact@ arg0)
+{
+    collect@ local_1;
+    int local_5;
+    collect@ local_4;
+    string local_10;
+    string local_9;
+    string local_14;
+    sound@ local_15;
+    character@[]@ local_17;
+    character@ local_16;
+    battle@ local_19;
+    @local_1 = find_item(66, false);
+    local_5 = 0;
+    @local_4 = null;
+    if (local_1 !is local_4) {
+        local_5 = local_1.get_quantity();
+    }
+    storyline_scroll("Its the statue of a mythic Manamon.[/]The likeness seems to be holding 5 ice crystals.", true, true, false);
+    if (local_5 < 5) {
+        if (local_5 > 0) {
+            local_10 = (local_5 + " crystals");
+            if (local_5 == 1) {
+                local_10 = "crystal";
+            }
+            local_9 = (("The crystals the statue is holding reminds you of the " + local_10) + " in your bag.");
+            storyline_scroll(local_9, true, true, false);
+        }
+        return;
+    }
+    local_9 = string("");
+    local_14 = "scene/rock_fall";
+    @local_15 = play_se(local_14, true, 0.0, 0, local_9, false);
+    play_manamon_sfx(154, true, 0);
+    @local_17 = enemy_party;
+    @local_16 = create_manamon(154, local_17, 40, false);
+    local_16.intellect = 100;
+    @local_19 = normal_battle(false);
+    local_19.feral_text_override = (("The feral " + local_16.name) + " bares its fangs.");
+    local_19.bgm = "mythic_battle";
+    local_19.set_feral_victory_music();
+    local_19.start();
+    arg0.set_inactive();
+}
+
+void galvana_battle(interact@ arg0)
+{
+    character@[]@ local_5;
+    character@ local_4;
+    battle@ local_7;
+    string local_11;
+    string local_10;
+    play_manamon_sfx(152, true, 0);
+    @local_5 = enemy_party;
+    @local_4 = create_manamon(152, local_5, 40, false);
+    local_4.intellect = 100;
+    @local_7 = normal_battle(false);
+    local_11 = ("The feral " + local_4.name);
+    local_10 = (local_11 + " bares its fangs.");
+    local_7.feral_text_override = local_10;
+    local_7.bgm = "mythic_battle";
+    local_7.set_feral_victory_music();
+    local_7.start();
+    arg0.set_inactive();
+}
+
+void zeognioss_block(interact@ arg0)
+{
+    if (!beat_game) {
+        storyline_scroll("You may not pass.[/]Only one who is pure in heart and pure in deed.[/]Only one who has proven their worth may pass.[/]You may not pass at this time.", true, true, false);
+        restore_player_position();
+        return;
+    }
+    storyline_scroll("You have proven your value by becoming the master.[/]Zeognioss welcomes you to continue.", true, true, false);
+    arg0.add_mode(1);
+}

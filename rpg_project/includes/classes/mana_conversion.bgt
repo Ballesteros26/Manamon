@@ -1,0 +1,41 @@
+// includes/classes/mana_conversion.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class mana_conversion : ability {
+
+    mana_conversion() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        ability::reset();
+        this.runs = 2;
+        local_3 = "Mana Conversion";
+        this.set_name(local_3);
+        this.description = "When the Manamon is hurt, it regains half the damage dealt as magic points.";
+    }
+
+    void act(character@[]@ arg0, character@[]@ arg1, character@ arg2 = null)
+    {
+        double local_6;
+        string local_16;
+        if (this.owner.stat[6].full()) {
+            return;
+        }
+        if (!this.owner.is_living()) {
+            return;
+        }
+        local_6 = (ceiling(this.info.damage_dealt) / 2.0);
+        if (local_6 < 1.0) {
+            local_6 = 1.0;
+        }
+        local_16 = (("%possessive_manamonname% " + this.name) + " caused it to regain %amount% %magicpointword%");
+        this.owner.regain_magic_points(int(local_6), false, local_16);
+    }
+
+}

@@ -1,0 +1,42 @@
+// includes/classes/impact_switch.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class impact_switch : interact_collision {
+
+    impact_switch() {
+        super();
+    }
+
+    void reset()
+    {
+        interact_collision::reset();
+        this.type = 32;
+        this.sound_file = "switch";
+        this.check_event_function = 1;
+    }
+
+    void act()
+    {
+    }
+
+    void get_examine_information()
+    {
+    }
+
+    void impact(interact@ arg0)
+    {
+        string local_3;
+        string local_7;
+        local_3 = "sounds/sfx/";
+        local_7 = "impact_switch";
+        this.play_sound(local_7, false, 1.100000023841858, 1.75, local_3, false);
+        rest(50);
+        if (this.manage_events()) {
+            return;
+        }
+        this.set_inactive();
+    }
+
+}

@@ -1,0 +1,43 @@
+// includes/classes/stat_changer.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class stat_changer : status {
+    stat_change_helper[]@ stat_changes;
+
+    stat_changer() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        status::reset();
+        this.type = 22;
+        this.runs = 13;
+        this.length = -1;
+    }
+
+    bool act(character@[]@ arg0, character@[]@ arg1, character@ arg2 = null)
+    {
+        int local_2;
+        string local_8;
+        if (this.standard_status_handler()) {
+            return true;
+        }
+        local_2 = random(0, (stat_changes.get_length() - 1));
+        local_8 = string("");
+        this.owner.modify_stat_stage(stat_changes[local_2].stat, stat_changes[local_2].modifier, local_8, false);
+        return false;
+    }
+
+    void speak_infect_text()
+    {
+    }
+
+    void speak_uninfect_text()
+    {
+    }
+
+}

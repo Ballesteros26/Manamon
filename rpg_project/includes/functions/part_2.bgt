@@ -1,0 +1,1048 @@
+// includes/functions/part_2.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+void play_error_sound()
+{
+    string local_3;
+    string local_7;
+    sound@ local_8;
+    local_3 = string("");
+    local_7 = "disabled";
+    @local_8 = play_se(local_7, false, 0.0, 0, local_3, false);
+}
+
+int find_voice()
+{
+    string local_1;
+    string[]@ local_9;
+    string[]@ local_7;
+    int local_10;
+    int local_11;
+    string local_12;
+    local_1 = get_input("Please type the first few characters of the voice's name as it appears on your computer.", false, -1, true);
+    local_1 = string_to_lower_case(local_1);
+    @local_9 = voice.get_voice_names();
+    @local_7 = array<string>();
+    @local_7 = local_9;
+    local_10 = local_7.get_length();
+    for (local_11 = 0; local_11 < local_10; local_11++) {
+        local_12 = local_7[local_11];
+        local_12 = string_to_lower_case(local_12);
+        local_12 = string_left(local_12, local_1.length());
+        if (local_12 == local_1) {
+            return local_11;
+        }
+    }
+    speak("No voice by that name could be located.", true, true, false);
+    return -1;
+}
+
+bool set_screen_reader(bool arg0)
+{
+    int local_1;
+    local_1 = voice.get_active_reader();
+    if (arg0 && (local_1 <= 0)) {
+        return false;
+    }
+    screen_reader = arg0;
+    if (arg0) {
+        menu.set_speech_mode(local_1);
+    } else {
+        menu.set_speech_mode(0);
+    }
+    if (screen_reader) {
+        continuous_story = false;
+    }
+    return true;
+}
+
+void add_tile(string arg0)
+{
+    tile@ local_1;
+    int local_2;
+    tile_helper@ local_4;
+    tile@ local_5;
+    @local_1 = tile();
+    local_2 = TILE_ID_COUNTER;
+    local_1.name = arg0;
+    @local_4 = get_helper(local_2);
+    @local_1.helper = local_4;
+    local_1.id = local_2;
+    TILE_ID_COUNTER += 1;
+    @local_5 = local_1;
+    tiles.insert_last(local_5);
+}
+
+void initialize_tiles()
+{
+    string[]@ local_1;
+    int local_3;
+    int local_5;
+    string local_6;
+    initialize_tile_helpers();
+    string[] __nvgt_list_2_368 = {"nothing", "wall", "wood1", "grass", "wood2", "concrete", "carpet", "building_wall", "marble", "foliage", "gravel", "dirt", "metal", "vent", "wood3", "concrete1reverb1", "wood2reverb1", "concrete2", "ash", "sand", "shallow_water", "marble1reverb1", "wood1reverb1", "wood3reverb1", "rubble", "glass", "snow1", "snow2", "deep_water", "short_grass"};
+    @local_1 = __nvgt_list_2_368;
+    local_3 = local_1.get_length();
+    for (local_5 = 0; local_5 < local_3; local_5++) {
+        local_6 = local_1[local_5];
+        add_tile(local_6);
+    }
+}
+
+tile@ get_tile(int arg0)
+{
+    int local_1;
+    int local_3;
+    tile@ local_5;
+    local_1 = tiles.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        if (tiles[local_3].id == arg0) {
+            @local_5 = tiles[local_3];
+            return local_5;
+        }
+    }
+    return null;
+}
+
+string tile_to_name(int arg0)
+{
+    int local_1;
+    int local_3;
+    string local_6;
+    local_1 = tiles.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        if (tiles[local_3].id == arg0) {
+            return tiles[local_3].name;
+        }
+    }
+    local_6 = "Tile handling error, type to name conversion.";
+    error(local_6);
+    return "";
+}
+
+tile@ name_to_tile(string arg0)
+{
+    int local_1;
+    int local_3;
+    tile@ local_6;
+    string local_7;
+    local_1 = tiles.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        if (tiles[local_3].name == arg0) {
+            @local_6 = tiles[local_3];
+            return local_6;
+        }
+    }
+    local_7 = "Tile handling error, id to name conversion.";
+    error(local_7);
+    return null;
+}
+
+tile_helper@ get_helper(int arg0)
+{
+    int local_1;
+    int local_3;
+    tile_helper@ local_5;
+    local_1 = helpers.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        if (helpers[local_3].id == arg0) {
+            @local_5 = @helpers[local_3];
+            return local_5;
+        }
+    }
+    return null;
+}
+
+void initialize_tile_helpers()
+{
+    tile_helper@ local_1;
+    @local_1 = tile_helper();
+    local_1.reset();
+    local_1.name = "nothing";
+    local_1.id = -1;
+    local_1.versions = 0;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "wall";
+    local_1.id = 0;
+    local_1.versions = 0;
+    local_1.default_encounter_tile = false;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "wood1";
+    local_1.id = 1;
+    local_1.versions = 10;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "grass";
+    local_1.id = 2;
+    local_1.versions = 6;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "wood2";
+    local_1.id = 3;
+    local_1.versions = 8;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "concrete";
+    local_1.id = 4;
+    local_1.versions = 14;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "carpet";
+    local_1.id = 5;
+    local_1.versions = 8;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "building_wall";
+    local_1.id = 6;
+    local_1.versions = 0;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "marble";
+    local_1.id = 7;
+    local_1.versions = 8;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "foliage";
+    local_1.id = 8;
+    local_1.versions = 40;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "gravel";
+    local_1.id = 9;
+    local_1.versions = 16;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "dirt";
+    local_1.id = 10;
+    local_1.versions = 12;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "metal";
+    local_1.id = 11;
+    local_1.versions = 14;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "vent";
+    local_1.id = 12;
+    local_1.versions = 6;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "wood3";
+    local_1.id = 13;
+    local_1.versions = 10;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "concrete1reverb1";
+    local_1.id = 14;
+    local_1.versions = 14;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "wood2reverb1";
+    local_1.id = 15;
+    local_1.versions = 8;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "concrete2";
+    local_1.id = 16;
+    local_1.versions = 40;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "ash";
+    local_1.id = 17;
+    local_1.versions = 8;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "sand";
+    local_1.id = 18;
+    local_1.versions = 46;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "shallow_water";
+    local_1.id = 19;
+    local_1.versions = 36;
+    local_1.default_encounter_tile = false;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "marble1reverb1";
+    local_1.id = 20;
+    local_1.versions = 8;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "wood1reverb1";
+    local_1.id = 21;
+    local_1.versions = 10;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "wood3reverb1";
+    local_1.id = 22;
+    local_1.versions = 10;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "rubble";
+    local_1.id = 23;
+    local_1.versions = 13;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "glass";
+    local_1.id = 24;
+    local_1.versions = 20;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "snow1";
+    local_1.id = 25;
+    local_1.versions = 16;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "snow2";
+    local_1.id = 26;
+    local_1.versions = 6;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "deep_water";
+    local_1.id = 27;
+    local_1.versions = 8;
+    local_1.default_encounter_tile = false;
+    helpers.insert_last(local_1);
+    local_1.reset();
+    local_1.name = "short_grass";
+    local_1.id = 28;
+    local_1.versions = 14;
+    helpers.insert_last(local_1);
+}
+
+void interact_with_deep_water(int arg0, int arg1)
+{
+    tile@[][]@ local_2;
+    tile@[][]@ local_1;
+    string local_11;
+    @local_2 = current_map.world;
+    @local_1 = local_2;
+    if (local_1[xpos][ypos].id == 27) {
+        return;
+    }
+    pause_game(true);
+    if (!player_can_swim()) {
+        storyline_scroll("The water is too deep to walk in.", true, true, false);
+        resume_game(true);
+        return;
+    }
+    storyline_scroll("The water's deep.", true, true, false);
+    local_11 = "Yes[nc]No";
+    if (multiple_choice("Want to swim?", local_11, "question", false, true, true) == 2) {
+        resume_game(true);
+        return;
+    }
+    if (current_map.swimming_bgm != "") {
+        change_music(current_map.swimming_bgm, true, double(default_volume), true, true);
+    }
+    xpos = arg0;
+    ypos = arg1;
+    update();
+    resume_game(true);
+}
+
+void leave_deep_water()
+{
+    current_map.play_map_music();
+}
+
+int check_reg_remote(int arg0 = 5, int&out arg1 = void)
+{
+    http@ local_3;
+    string local_4;
+    string local_7;
+    string local_11;
+    int local_12;
+    timer@ local_13;
+    int local_14;
+    string[]@ local_20;
+    string[]@ local_19;
+    is_registered(false);
+    arg1 = -1;
+    @local_3 = http();
+    local_4 = url_encode(registry_username);
+    local_7 = url_encode(registry_key);
+    if (!is_registered(false)) {
+        local_4 = "";
+        local_7 = "";
+    }
+    local_11 = local_3.get(("http://" + ((("www.vgstorm.com/manamon/registration.php?name=" + local_4) + "&key=") + local_7)));
+    if (get_last_error() != 0) {
+        return 3;
+    }
+    local_12 = 0;
+    @local_13 = timer();
+    local_14 = 0;
+    while (true) {
+        if (!local_3.get_progress()) {
+            break;
+        }
+        if ((local_12 == 0) && (local_11 != "")) {
+            if (string_left(local_3.get_return_code(), 3) != "200") {
+                return 3;
+            }
+            local_12 = 1;
+        }
+        if (local_13.get_elapsed() >= 1000.0) {
+            local_14++;
+            local_13.restart();
+        }
+        if (local_14 >= arg0) {
+            return 3;
+        }
+        waiting(true, true);
+        local_11 += local_3.request();
+    }
+    if (local_11 == "-1") {
+        return 4;
+    }
+    @local_20 = string_split(local_11, ",", true);
+    @local_19 = array<string>();
+    @local_19 = local_20;
+    if (local_19[0] == "0") {
+        return 2;
+    }
+    if ((local_19[0] != "1") && (local_19[0] != "2")) {
+        return 4;
+    }
+    if (local_19.get_length() < 2) {
+        return 4;
+    }
+    arg1 = int(string_to_number(local_19[1]));
+    if (reg.exists("bl01")) {
+        reg.remove_value("bl01");
+    }
+    if ((((local_4 == "") || (local_7 == "")) || !is_registered(true)) || (local_19[0] == "2")) {
+        return 1;
+    }
+    return 0;
+}
+
+bool common_validator(int arg0 = 5, bool arg1 = true, string arg2 = "", bool arg3 = false, bool arg4 = false)
+{
+    int __nvgt_out_2_5;
+    int __nvgt_ret_5;
+    int local_3;
+    string local_5;
+    __nvgt_ret_5 = check_reg_remote(arg0, __nvgt_out_2_5);
+    local_3 = __nvgt_ret_5;
+    if (local_3 == 3) {
+        local_5 = "Unable to setup your wireless connection";
+        if (arg1) {
+            local_5 += ", but you may still be able to use this feature.";
+        }
+        speak(local_5, true, true, false);
+        return arg1;
+    }
+    if (local_3 == 4) {
+        speak("An unknown error has occurred.", true, true, false);
+        return arg1;
+    }
+    if (local_3 == 2) {
+        speak("Your access has been blocked due to probable piracy. Better luck next time, matey. If you think you've received this message in error, we'll be glad to look into it if you let us know.", true, true, false);
+        reg.write_string("bl01", "bl01");
+        if (game_loaded) {
+            exit_game();
+        }
+        return false;
+    }
+    if (__nvgt_out_2_5 > 10) {
+        if (arg2 == "") {
+            arg2 = "Your version of Manamon is out of date. In order to use any online functionality, you must be using the latest version. Download it from V G Storm.com.";
+        }
+        speak(arg2, true, true, true);
+        if (multiple_choice("Copy download link to clipboard?", "Yes[nc]No", "question", false, true, true) == 1) {
+            clipboard_copy_text("http://www.vgstorm.com/manamon/manamon_installer.exe");
+        }
+        return false;
+    }
+    if (arg3 && (__nvgt_out_2_5 == 10)) {
+        speak("Your running the latest version.", true, true, false);
+    }
+    if (local_3 == 1) {
+        if (!arg4) {
+            speak("Your not registered, you can't access this.", true, true, false);
+        }
+        return false;
+    }
+    if (local_3 != 0) {
+        speak("Unhandled error.", true, true, false);
+        return false;
+    }
+    return true;
+}
+
+void check_for_updates(bool arg0 = true)
+{
+    speak("Checking for updates", false, true, true);
+    common_validator(5, true, "Your version is out of date", arg0, true);
+    wait_for_voice(false);
+}
+
+dictionary@ serialize_all()
+{
+    dictionary@ local_1;
+    dictionary@ local_6;
+    calendar@ local_8;
+    int local_10;
+    int local_11;
+    string local_9;
+    int local_15;
+    int local_18;
+    character@[]@ local_20;
+    int local_22;
+    int local_24;
+    int local_27;
+    int local_30;
+    int local_31;
+    int local_33;
+    character@ local_34;
+    int local_35;
+    int local_36;
+    @local_1 = dictionary();
+    local_1.set("xpos", int64(xpos));
+    local_1.set("ypos", int64(ypos));
+    @local_6 = local_1;
+    save_slots(local_6);
+    local_1.set("facing", int64(facing));
+    local_1.set("prevx", int64(prevx));
+    local_1.set("prevy", int64(prevy));
+    local_1.set("gametime", int64(gametime));
+    local_1.set("total_gold", int64(total_gold));
+    local_1.set("credits", int64(credits));
+    local_1.set("tokens", int64(tokens));
+    local_1.set("current_map_internal_name", current_map.internal_name);
+    local_1.set("current_map_name", current_map.name);
+    @local_6 = local_1;
+    @local_8 = start_adventure;
+    serialize_calendar(local_8, local_6, "start_adventure");
+    local_10 = world.get_length();
+    local_1.set("world", int64(local_10));
+    for (local_11 = 0; local_11 < local_10; local_11++) {
+        local_9 = (("world_" + local_11) + ".");
+        @local_6 = local_1;
+        world[local_11].serialize(local_6, local_9);
+    }
+    @local_6 = local_1;
+    serialize_global_items(local_6);
+    local_11 = bag.get_length();
+    local_1.set("bag", int64(bag.get_length()));
+    for (local_15 = 0; local_15 < local_11; local_15++) {
+        local_9 = (("bag_" + local_15) + ".");
+        @local_6 = local_1;
+        bag[local_15].serialize(local_6, local_9);
+    }
+    local_15 = quick_items.get_length();
+    for (local_18 = 0; local_18 < local_15; local_18++) {
+        local_1.set(("quick_items_" + local_18), int64(quick_items[local_18]));
+    }
+    @local_6 = local_1;
+    @local_20 = your_party;
+    serialize_party(local_20, local_6, "your_party");
+    @local_6 = local_1;
+    player.serialize_partners(local_6, "player.partners");
+    local_18 = received_gifts.get_length();
+    local_1.set("received_gifts", int64(received_gifts.get_length()));
+    for (local_22 = 0; local_22 < local_18; local_22++) {
+        local_1.set(("received_gifts_" + local_22), received_gifts[local_22]);
+    }
+    local_22 = victory_containers.get_length();
+    local_1.set("victory_containers", int64(victory_containers.get_length()));
+    for (local_24 = 0; local_24 < local_22; local_24++) {
+        local_9 = ("victory_containers_" + local_24);
+        @local_6 = local_1;
+        victory_containers[local_24].serialize(local_6, local_9);
+    }
+    local_24 = backup_parties.get_length();
+    local_1.set("backup_parties", int64(backup_parties.get_length()));
+    for (local_27 = 0; local_27 < local_24; local_27++) {
+        local_9 = (("backup_parties_" + local_27) + ".");
+        @local_6 = local_1;
+        @local_20 = backup_parties[local_27];
+        serialize_party(local_20, local_6, local_9);
+    }
+    @local_6 = save_data;
+    @local_6 = local_1;
+    save_transportal_data(local_6);
+    if (load_transportal_data(local_6)) {
+        reset_transportal_data();
+    }
+    @local_6 = local_1;
+    death_point.serialize(local_6, "death_point");
+    local_30 = fly_points.get_length();
+    local_1.set("fly_points", int64(local_30));
+    for (local_31 = 0; local_31 < local_30; local_31++) {
+        local_9 = ("fly_points_" + local_31);
+        @local_6 = local_1;
+        fly_points[local_31].serialize(local_6, local_9);
+    }
+    @local_6 = local_1;
+    no_dungeon.serialize(local_6, "no_dungeon");
+    local_31 = trade_ids.get_length();
+    local_1.set("trade_ids", int64(trade_ids.get_length()));
+    for (local_33 = 0; local_33 < local_31; local_33++) {
+        local_1.set(("trade_ids_" + local_33), trade_ids[local_33]);
+    }
+    local_1.set("chtr", chtr);
+    local_1.set("ambience_volume", int64(ambience_volume));
+    local_1.set("player.name", player.name);
+    @local_34 = current;
+    @local_20 = your_party;
+    local_1.set("current_index", int64(get_party_member_index(local_20, local_34)));
+    local_35 = manamon_table.get_length();
+    for (local_36 = 0; local_36 < local_35; local_36++) {
+        local_1.set((("manamon_table_" + local_36) + "_seen"), manamon_table[local_36].seen);
+        local_1.set((("manamon_table_" + local_36) + "_caught"), manamon_table[local_36].caught);
+    }
+    @local_6 = local_1;
+    save_flags(local_6);
+    return local_1;
+}
+
+void deserialize_all(dictionary@ arg0)
+{
+    int local_12;
+    int64 __nvgt_out_2_12;
+    bool __nvgt_ret_12;
+    int64 __nvgt_out_2_33;
+    bool __nvgt_ret_33;
+    string __nvgt_out_3_61;
+    bool __nvgt_ret_61;
+    dictionary@ local_8;
+    int64 __nvgt_out_2_107;
+    bool __nvgt_ret_107;
+    int64 __nvgt_out_2_147;
+    bool __nvgt_ret_147;
+    int64 __nvgt_out_2_168;
+    bool __nvgt_ret_168;
+    int64 __nvgt_out_2_199;
+    bool __nvgt_ret_199;
+    int64 __nvgt_out_2_220;
+    bool __nvgt_ret_220;
+    int64 __nvgt_out_2_241;
+    bool __nvgt_ret_241;
+    int64 __nvgt_out_2_262;
+    bool __nvgt_ret_262;
+    string __nvgt_out_7_291;
+    map@ local_11;
+    int64 __nvgt_out_2_350;
+    int local_13;
+    string local_10;
+    int local_17;
+    int64 __nvgt_out_2_496;
+    calendar@ local_19;
+    int64 __nvgt_out_2_572;
+    int local_20;
+    tamer@ local_24;
+    character@[]@ local_23;
+    int64 __nvgt_out_2_768;
+    bool __nvgt_ret_768;
+    int local_25;
+    string __nvgt_out_7_817;
+    int64 __nvgt_out_2_884;
+    bool __nvgt_ret_884;
+    int local_27;
+    int64 __nvgt_out_2_1000;
+    bool __nvgt_ret_1000;
+    int local_30;
+    int64 __nvgt_out_2_1169;
+    bool __nvgt_ret_1169;
+    int local_33;
+    int64 __nvgt_out_2_1298;
+    bool __nvgt_ret_1298;
+    int local_35;
+    string __nvgt_out_7_1343;
+    bool __nvgt_out_5_1404;
+    int64 __nvgt_out_2_1431;
+    bool __nvgt_ret_1431;
+    int64 __nvgt_out_2_1454;
+    character@ local_37;
+    int local_38;
+    int local_39;
+    bool __nvgt_out_5_1610;
+    bool __nvgt_out_5_1717;
+    bool __nvgt_out_4_1783;
+    __nvgt_ret_12 = arg0.get("xpos", __nvgt_out_2_12);
+    xpos = int(__nvgt_out_2_12);
+    __nvgt_ret_33 = arg0.get("ypos", __nvgt_out_2_33);
+    ypos = int(__nvgt_out_2_33);
+    __nvgt_ret_61 = arg0.get("player.name", __nvgt_out_3_61);
+    player.name = __nvgt_out_3_61;
+    if (world.is_empty()) {
+        create_the_world();
+    }
+    @local_8 = arg0;
+    load_slots(local_8);
+    __nvgt_ret_107 = arg0.get("facing", __nvgt_out_2_107);
+    facing = int(__nvgt_out_2_107);
+    if (arg0.exists("prevx")) {
+        __nvgt_ret_147 = arg0.get("prevx", __nvgt_out_2_147);
+        prevx = int(__nvgt_out_2_147);
+        __nvgt_ret_168 = arg0.get("prevy", __nvgt_out_2_168);
+        prevy = int(__nvgt_out_2_168);
+    } else {
+        prevx = xpos;
+        prevy = ypos;
+    }
+    __nvgt_ret_199 = arg0.get("gametime", __nvgt_out_2_199);
+    gametime = int(__nvgt_out_2_199);
+    __nvgt_ret_220 = arg0.get("total_gold", __nvgt_out_2_220);
+    total_gold = int(__nvgt_out_2_220);
+    __nvgt_ret_241 = arg0.get("credits", __nvgt_out_2_241);
+    credits = int(__nvgt_out_2_241);
+    __nvgt_ret_262 = arg0.get("tokens", __nvgt_out_2_262);
+    tokens = int(__nvgt_out_2_262);
+    arg0.get("current_map_internal_name", __nvgt_out_7_291);
+    @local_11 = map_from_name(__nvgt_out_7_291);
+    @initial_map = local_11;
+    @local_8 = arg0;
+    deserialize_global_items(local_8);
+    arg0.get("bag", __nvgt_out_2_350);
+    local_12 = int(__nvgt_out_2_350);
+    for (local_13 = 0; local_13 < local_12; local_13++) {
+        local_10 = (("bag_" + local_13) + ".");
+        @local_8 = arg0;
+        bag[local_13].deserialize(local_8, local_10);
+    }
+    local_13 = quick_items.get_length();
+    for (local_17 = 0; local_17 < local_13; local_17++) {
+        if (arg0.exists(("quick_items_" + local_17))) {
+            arg0.get(("quick_items_" + local_17), __nvgt_out_2_496);
+            quick_items[local_17] = int(__nvgt_out_2_496);
+        }
+    }
+    @local_8 = arg0;
+    @local_19 = start_adventure;
+    deserialize_calendar(local_19, local_8, "start_adventure");
+    arg0.get("world", __nvgt_out_2_572);
+    local_17 = int(__nvgt_out_2_572);
+    for (local_20 = 0; local_20 < local_17; local_20++) {
+        local_10 = (("world_" + local_20) + ".");
+        @local_8 = arg0;
+        world[local_20].deserialize(local_8, local_10);
+    }
+    @local_24 = player;
+    @local_8 = arg0;
+    @local_23 = your_party;
+    deserialize_party(local_23, local_8, "your_party", local_24);
+    @local_8 = arg0;
+    player.deserialize_partners(local_8, "player.partners");
+    if (arg0.exists("received_gifts")) {
+        __nvgt_ret_768 = arg0.get("received_gifts", __nvgt_out_2_768);
+        local_20 = int(__nvgt_out_2_768);
+    } else {
+        local_20 = 0;
+    }
+    received_gifts.resize(local_20);
+    for (local_25 = 0; local_25 < local_20; local_25++) {
+        arg0.get(("received_gifts_" + local_25), __nvgt_out_7_817);
+        received_gifts[local_25] = __nvgt_out_7_817;
+    }
+    if (arg0.exists("victory_containers")) {
+        __nvgt_ret_884 = arg0.get("victory_containers", __nvgt_out_2_884);
+        local_25 = int(__nvgt_out_2_884);
+    } else {
+        local_25 = 0;
+    }
+    victory_containers.resize(local_25);
+    for (local_27 = 0; local_27 < local_25; local_27++) {
+        local_10 = ("victory_containers_" + local_27);
+        @local_8 = arg0;
+        victory_containers[local_27].deserialize(local_8, local_10);
+    }
+    if (arg0.exists("backup_parties")) {
+        __nvgt_ret_1000 = arg0.get("backup_parties", __nvgt_out_2_1000);
+        local_27 = int(__nvgt_out_2_1000);
+    } else {
+        local_27 = 0;
+    }
+    backup_parties.resize(local_27);
+    for (local_30 = 0; local_30 < local_27; local_30++) {
+        @local_24 = player;
+        local_10 = (("backup_parties_" + local_30) + ".");
+        @local_8 = arg0;
+        @local_23 = backup_parties[local_30];
+        deserialize_party(local_23, local_8, local_10, local_24);
+    }
+    @local_8 = arg0;
+    death_point.deserialize(local_8, "death_point");
+    if (arg0.exists("fly_points")) {
+        __nvgt_ret_1169 = arg0.get("fly_points", __nvgt_out_2_1169);
+        local_30 = int(__nvgt_out_2_1169);
+    } else {
+        local_30 = 0;
+    }
+    fly_points.resize(local_30);
+    for (local_33 = 0; local_33 < local_30; local_33++) {
+        local_10 = ("fly_points_" + local_33);
+        @local_8 = arg0;
+        fly_points[local_33].deserialize(local_8, local_10);
+    }
+    @local_8 = arg0;
+    no_dungeon.deserialize(local_8, "no_dungeon");
+    __nvgt_ret_1298 = arg0.get("trade_ids", __nvgt_out_2_1298);
+    local_33 = int(__nvgt_out_2_1298);
+    trade_ids.resize(int(__nvgt_out_2_1298));
+    for (local_35 = 0; local_35 < local_33; local_35++) {
+        arg0.get(("trade_ids_" + local_35), __nvgt_out_7_1343);
+        trade_ids[local_35] = __nvgt_out_7_1343;
+    }
+    if (arg0.exists("chtr")) {
+        arg0.get("chtr", __nvgt_out_5_1404);
+        chtr = __nvgt_out_5_1404;
+    } else {
+        chtr = false;
+    }
+    __nvgt_ret_1431 = arg0.get("ambience_volume", __nvgt_out_2_1431);
+    ambience_volume = int(__nvgt_out_2_1431);
+    arg0.get("current_index", __nvgt_out_2_1454);
+    local_35 = int(__nvgt_out_2_1454);
+    if ((your_party.get_length() > local_35) && (local_35 >= 0)) {
+        @local_37 = your_party[local_35];
+        @current = local_37;
+    }
+    local_38 = manamon_table.get_length();
+    for (local_39 = 0; local_39 < local_38; local_39++) {
+        if (arg0.exists((("manamon_table_" + local_39) + "_seen"))) {
+            arg0.get((("manamon_table_" + local_39) + "_seen"), __nvgt_out_5_1610);
+            manamon_table[local_39].seen = __nvgt_out_5_1610;
+        }
+        if (arg0.exists((("manamon_table_" + local_39) + "_caught"))) {
+            arg0.get((("manamon_table_" + local_39) + "_caught"), __nvgt_out_5_1717);
+            manamon_table[local_39].caught = __nvgt_out_5_1717;
+        }
+    }
+    @local_8 = arg0;
+    load_flags(local_8);
+    if (arg0.exists("full_transportal")) {
+        arg0.get("full_transportal", __nvgt_out_4_1783);
+        full_transportal = __nvgt_out_4_1783;
+    }
+    @local_8 = arg0;
+    restore_from_fallback(local_8);
+}
+
+bool save(string arg0 = save_filename)
+{
+    save_options();
+    return save_save_file(serialize_all(), arg0);
+}
+
+void load(dictionary@ arg0 = null)
+{
+    bool __nvgt_out_3_17;
+    dictionary@ __nvgt_ret_17;
+    if (arg0 is null) {
+        @__nvgt_ret_17 = load_save_file(__nvgt_out_3_17);
+        @arg0 = __nvgt_ret_17;
+    }
+    deserialize_all(arg0);
+}
+
+void save_flags(dictionary@ arg0)
+{
+}
+
+void load_flags(dictionary@ arg0)
+{
+}
+
+dictionary@ load_save_file(bool&out arg0 = void)
+{
+    file@ local_2;
+    string local_5;
+    string local_9;
+    dictionary@ local_11;
+    dictionary@ local_10;
+    arg0 = false;
+    @local_2 = file();
+    local_2.open(save_filename, "rb");
+    local_5 = local_2.read(0.0);
+    local_5 = string_decrypt(local_5, "tamerdata.dat\x00Lilith\x00An error has occurred while activating a menu.\x00%appdata%/vgstorm.com/manamon/\x00data.dat\x00Logarithmic Functionality Not Supported.");
+    local_9 = "regfh";
+    reg.read_string(local_9);
+    local_2.close();
+    @local_11 = deserialize(local_5);
+    @local_10 = local_11;
+    @local_11 = local_10;
+    return local_11;
+}
+
+bool save_file_exists()
+{
+    return file_exists(save_filename);
+}
+
+dictionary@ open_data_file(string arg0)
+{
+    file@ local_1;
+    dictionary@ local_10;
+    @local_1 = file();
+    local_1.open((("data/" + arg0) + ".dat"), "rb");
+    @local_10 = deserialize(local_1.read(0.0));
+    return local_10;
+}
+
+void save_data_file(string arg0, dictionary@ arg1)
+{
+    dictionary@ local_2;
+    file@ local_4;
+    @local_2 = arg1;
+    @local_4 = file();
+    local_4.open((("data/" + arg0) + ".dat"), "wb");
+    local_4.write(serialize(local_2));
+}
+
+void load_tamer_data()
+{
+    dictionary@ local_1;
+    dictionary@ local_2;
+    string local_6;
+    dictionary@ local_4;
+    @local_1 = tamer_data;
+    @local_2 = null;
+    if (local_1 !is local_2) {
+        return;
+    }
+    local_6 = "tamerdata";
+    @local_4 = open_data_file(local_6);
+    @tamer_data = local_4;
+}
+
+void save_transportal_data(dictionary@ arg0 = @ save_data)
+{
+    string local_2;
+    dictionary@ local_3;
+    local_2 = "manamon_storage.";
+    @local_3 = arg0;
+    manamon_storage.serialize(local_3, local_2);
+    arg0.set("full_transportal", manamon_storage.is_transportal_full());
+}
+
+bool load_transportal_data(dictionary@ arg0 = @ save_data)
+{
+    string local_4;
+    dictionary@ local_5;
+    bool __nvgt_out_2_86;
+    if (!manamon_storage.lists.is_empty()) {
+        return false;
+    }
+    local_4 = "manamon_storage.";
+    @local_5 = arg0;
+    manamon_storage.deserialize(local_5, local_4);
+    if (arg0.exists("full_transportal")) {
+        arg0.get("full_transportal", __nvgt_out_2_86);
+        full_transportal = __nvgt_out_2_86;
+    }
+    return true;
+}
+
+void reset_transportal_data()
+{
+    manamon_storage.reset();
+}
+
+void serialize_global_items(dictionary@ arg0)
+{
+    item@[]@ local_1;
+    string local_3;
+    dictionary@ local_4;
+    @local_1 = global_items;
+    local_3 = "global_items";
+    @local_4 = arg0;
+    serialize_items(local_4, local_3, local_1);
+}
+
+void deserialize_global_items(dictionary@ arg0)
+{
+    item@[]@ local_1;
+    string local_3;
+    dictionary@ local_4;
+    @local_1 = global_items;
+    local_3 = "global_items";
+    @local_4 = arg0;
+    deserialize_items(local_4, local_3, local_1);
+}
+
+bool save_save_file(dictionary@ arg0, string arg1)
+{
+    dictionary@ local_2;
+    string local_1;
+    file@ local_4;
+    string local_11;
+    @local_2 = arg0;
+    local_1 = serialize(local_2);
+    @local_4 = file();
+    if (!local_4.open(arg1, "wb")) {
+        local_11 = ("The save file could not be created. " + get_last_error_text());
+        speak(local_11, true, true, false);
+        return false;
+    }
+    local_11 = string_hash(local_1, 1, true);
+    reg.write_string("regfh", local_11);
+    local_1 = string_encrypt(local_1, "tamerdata.dat\x00Lilith\x00An error has occurred while activating a menu.\x00%appdata%/vgstorm.com/manamon/\x00data.dat\x00Logarithmic Functionality Not Supported.");
+    if (local_1 == "") {
+        speak("Error finalizing save file", true, true, false);
+        return false;
+    }
+    if (local_4.write(local_1) <= 1.0) {
+        speak("Data could not be written.", true, true, false);
+        return false;
+    }
+    local_4.close();
+    return true;
+}
+
+bool save_recording(string arg0)
+{
+    dictionary@ local_1;
+    string local_4;
+    dictionary@ local_2;
+    string local_6;
+    file@ local_8;
+    @local_1 = dictionary();
+    local_4 = string("");
+    @local_2 = local_1;
+    recorder.serialize(local_2, local_4);
+    @local_2 = local_1;
+    local_6 = serialize(local_2);
+    local_6 = string_encrypt(local_6, "rwjerig\x00Manamon\x00V0.0.1\x00uniform_int_distribution");
+    @local_8 = file();
+    if (!local_8.open(arg0, "wb")) {
+        return false;
+    }
+    local_8.write(local_6);
+    local_8.close();
+    return true;
+}
+
+void load_recording(string arg0)
+{
+    file@ local_1;
+    string local_4;
+    dictionary@ local_9;
+    dictionary@ local_8;
+    battle_recorder@ local_10;
+    battle_recorder@ local_11;
+    string local_12;
+    @local_1 = file();
+    local_1.open(arg0, "rb");
+    local_4 = local_1.read(0.0);
+    local_4 = string_decrypt(local_4, "rwjerig\x00Manamon\x00V0.0.1\x00uniform_int_distribution");
+    @local_9 = deserialize(local_4);
+    @local_8 = dictionary();
+    local_8 = local_9;
+    @local_10 = battle_recorder();
+    @local_11 = local_10;
+    @recorder = local_11;
+    local_12 = string("");
+    @local_9 = local_8;
+    recorder.deserialize(local_9, local_12);
+    local_12 = string("");
+    @local_9 = local_8;
+    recorder.set_move_source(local_9, local_12);
+}

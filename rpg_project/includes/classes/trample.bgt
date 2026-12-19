@@ -1,0 +1,32 @@
+// includes/classes/trample.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class trample : skill {
+
+    trample() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_6;
+        string local_7;
+        skill::reset();
+        this.effect = 0;
+        this.effect_points = 30;
+        this.set_max_up(15);
+        this.set_type(176);
+        this.accuracy = 90;
+        this.add_element(14);
+        this.set_multiturn(2, 2);
+        this.add_stat_change(5, -1, 50, false);
+        this.set_description("The user tramples the foe. It always hits twice, and each time has a high chance to lower the foe's speed.");
+        local_6 = string("");
+        local_7 = "Trample";
+        this.set_name(local_7, local_6);
+    }
+
+}

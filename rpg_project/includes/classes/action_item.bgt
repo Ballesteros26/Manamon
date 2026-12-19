@@ -1,0 +1,81 @@
+// includes/classes/action_item.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class action_item : item, collect {
+    timer action_timer;
+    string sound_file;
+    string action_file;
+    int duration;
+
+    action_item() {
+        sound_file = string();
+        action_file = string();
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        item::reset();
+        sound_file = "";
+        action_file = "";
+    }
+
+    void serialize(dictionary@ arg0, string arg1)
+    {
+        arg0.set((arg1 + "action_timer"), action_timer.get_elapsed());
+    }
+
+    void deserialize(dictionary@ arg0, string arg1)
+    {
+        string local_4;
+        bool __nvgt_ret_23;
+        double local_6;
+        local_4 = (arg1 + "action_timer");
+        __nvgt_ret_23 = arg0.get(local_4, local_6);
+        local_6 = double(int(local_6));
+        action_timer.force(local_6);
+    }
+
+    bool monitor()
+    {
+        double local_5;
+        local_5 = double(duration);
+        if (action_timer.get_elapsed() >= local_5) {
+            this.end_effect(false);
+            return true;
+        }
+        return false;
+    }
+
+    bool is_action_item()
+    {
+        return true;
+    }
+
+    void give()
+    {
+        global_items.insert_last(this);
+    }
+
+    void start_effect()
+    {
+    }
+
+    void end_effect(bool arg0 = false)
+    {
+    }
+
+    void pause()
+    {
+        action_timer.pause();
+    }
+
+    void resume()
+    {
+        action_timer.resume();
+    }
+
+}

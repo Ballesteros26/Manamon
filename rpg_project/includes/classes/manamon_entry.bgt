@@ -1,0 +1,24 @@
+// includes/classes/manamon_entry.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class manamon_entry {
+    int type;
+    string description;
+    string manapedia_entry;
+    double height;
+    double weight;
+    bool seen;
+    bool caught;
+    learn_skill@[] learned_skills;
+    int[] initial_stats;
+
+    manamon_entry() {
+        description = string();
+        manapedia_entry = string();
+        seen = false;
+        caught = false;
+    }
+
+}

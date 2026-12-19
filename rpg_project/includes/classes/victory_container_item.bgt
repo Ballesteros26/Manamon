@@ -1,0 +1,44 @@
+// includes/classes/victory_container_item.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class victory_container_item {
+    int type;
+    string nickname;
+    int level;
+
+    victory_container_item() {
+        nickname = string();
+    }
+
+    void serialize(dictionary@ arg0, string arg1)
+    {
+        string local_2;
+        local_2 = (arg1 + "type");
+        arg0.set(local_2, int64(type));
+        local_2 = (arg1 + "nickname");
+        arg0.set(local_2, nickname);
+        local_2 = (arg1 + "level");
+        arg0.set(local_2, int64(level));
+    }
+
+    void deserialize(dictionary@ arg0, string arg1)
+    {
+        string local_2;
+        int64 __nvgt_out_4_21;
+        string local_7;
+        bool __nvgt_ret_57;
+        int64 __nvgt_out_4_94;
+        local_2 = (arg1 + "type");
+        arg0.get(local_2, __nvgt_out_4_21);
+        type = int(__nvgt_out_4_21);
+        local_2 = (arg1 + "nickname");
+        __nvgt_ret_57 = arg0.get(local_2, local_7);
+        nickname = local_7;
+        local_2 = (arg1 + "level");
+        arg0.get(local_2, __nvgt_out_4_94);
+        level = int(__nvgt_out_4_94);
+    }
+
+}

@@ -1,0 +1,53 @@
+// includes/classes/voice_manager.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class voice_manager {
+    int owner_type;
+    voice_helper@[] helpers;
+
+    voice_manager() {
+    }
+
+    void reset()
+    {
+        owner_type = -1;
+        helpers.resize(0);
+    }
+
+    void add(int arg0, string arg1, int arg2)
+    {
+        voice_helper@ local_1;
+        @local_1 = voice_helper();
+        local_1.voice_file = arg0;
+        local_1.filename = arg1;
+        local_1.count = arg2;
+        helpers.insert_last(local_1);
+    }
+
+    void say(int arg0, bool arg1, int arg2, double arg3 = 100, int arg4 = 0)
+    {
+        int local_2;
+        int local_3;
+        string local_17;
+        int local_4;
+        if (silent_mode) {
+            return;
+        }
+        local_2 = helpers.get_length();
+        for (local_3 = 0; local_3 < local_2; local_3++) {
+            if (helpers[local_3].voice_file == arg0) {
+                local_17 = ((helpers[local_3].filename + random(1, helpers[local_3].count)) + ".wav");
+                local_4 = pool.play_stationary_extended(local_17, false, 0.0, float(arg2), float(arg4), float(arg3), false);
+                while (true) {
+                    if (!(arg1 && pool.sound_is_playing(local_4))) {
+                        break;
+                    }
+                    waiting(true, true);
+                }
+            }
+        }
+    }
+
+}

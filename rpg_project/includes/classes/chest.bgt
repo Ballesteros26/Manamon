@@ -1,0 +1,160 @@
+// includes/classes/chest.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class chest : interact {
+    collect@ treasure;
+    int gold;
+    bool disappear_if_empty;
+    bool run_events_after_treasure;
+
+    chest() {
+        super();
+        gold = 0;
+        this.reset();
+    }
+
+    void reset()
+    {
+        interact::reset();
+        this.type = 9;
+        this.pan_step = 4.0;
+        this.volume_step = 4.0;
+        gold = 0;
+        disappear_if_empty = false;
+        run_events_after_treasure = false;
+    }
+
+    void init()
+    {
+        if (!this.chest_is_open()) {
+            this.sound_file = "chest";
+        } else {
+            this.sound_file = "empty_chest";
+        }
+        interact::init();
+    }
+
+    void act()
+    {
+        collect@ local_9;
+        collect@ local_10;
+        int local_11;
+        string local_8;
+        this.set_examined();
+        pause_all(0, 0, 0.0, false);
+        if (this.chest_is_open()) {
+            storyline_scroll("The chest is open and empty.", true, true, false);
+            resume_all(0, 0, 0.0, false);
+            return;
+        }
+        this.play_open_chest();
+        if (!run_events_after_treasure) {
+            this.run_events_and_texts();
+        }
+        @local_9 = treasure;
+        @local_10 = null;
+        if (local_9 !is local_10) {
+            local_11 = 1;
+            if (this.hidden) {
+                local_11 = 0;
+            }
+            local_8 = string("");
+            @local_10 = treasure;
+            get_item(local_10, local_8, true, (local_11 != 0));
+            @treasure = local_9;
+        }
+        if (gold > 0) {
+            get_gold(gold, "Obtained %goldamount% gold");
+            gold = 0;
+        }
+        if (run_events_after_treasure) {
+            this.run_events_and_texts();
+        }
+        if (this.chest_is_open()) {
+            if (!disappear_if_empty) {
+                this.sound_file = "empty_chest";
+                this.destroy_sound();
+                this.make_noise("sounds/interacts/");
+            } else {
+                this.set_inactive();
+            }
+        }
+        resume_all(0, 0, 0.0, false);
+    }
+
+    void serialize(dictionary@ arg0, string arg1)
+    {
+        string local_1;
+        dictionary@ local_2;
+        collect@ local_3;
+        collect@ local_4;
+        string local_7;
+        local_1 = arg1;
+        @local_2 = arg0;
+        interact::serialize(local_2, local_1);
+        @local_3 = treasure;
+        @local_4 = null;
+        if (local_3 is local_4) {
+            local_7 = (arg1 + "nullitem");
+            arg0.set(local_7, 0);
+        }
+        local_7 = (arg1 + "gold");
+        arg0.set(local_7, int64(gold));
+    }
+
+    void deserialize(dictionary@ arg0, string arg1)
+    {
+        string local_1;
+        dictionary@ local_2;
+        int64 __nvgt_out_8_77;
+        local_1 = arg1;
+        @local_2 = arg0;
+        interact::deserialize(local_2, local_1);
+        if (arg0.exists((arg1 + "nullitem"))) {
+            @treasure = null;
+        }
+        arg0.get((arg1 + "gold"), __nvgt_out_8_77);
+        gold = int(__nvgt_out_8_77);
+    }
+
+    void play_open_chest()
+    {
+        string local_3;
+        string local_7;
+        sound@ local_8;
+        local_3 = string("");
+        local_7 = "open_chest";
+        @local_8 = play_se(local_7, false, 0.0, 0, local_3, false);
+        rest(600);
+    }
+
+    bool chest_is_open()
+    {
+        int local_1;
+        collect@ local_3;
+        collect@ local_4;
+        event@ local_10;
+        event@ local_11;
+        local_1 = 1;
+        @local_3 = treasure;
+        @local_4 = null;
+        if (local_3 !is local_4) {
+            local_1 = 0;
+        }
+        if (gold > 0) {
+            local_1 = 0;
+        }
+        if ((this.speeches.get_length() >= (int(this.mode) + 1)) && (this.speeches[int(this.mode)] != "")) {
+            local_1 = 0;
+        }
+        @local_10 = this.events[int(this.mode)];
+        @local_11 = null;
+        if ((this.events.get_length() >= (int(this.mode) + 1)) && (local_10 !is local_11)) {
+            local_1 = 0;
+        }
+        return local_1 != 0;
+    }
+
+}

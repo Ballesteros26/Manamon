@@ -1,0 +1,682 @@
+// includes/functions/part_8.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+void clear_sapi_log()
+{
+}
+
+void copy_party(character@[]@ arg0, character@[]@ arg1)
+{
+    int local_2;
+    int local_3;
+    character@ local_4;
+    arg1.resize(0);
+    local_2 = arg0.get_length();
+    arg1.resize(local_2);
+    for (local_3 = 0; local_3 < local_2; local_3++) {
+        @local_4 = arg0[local_3];
+        @arg1[local_3] = local_4;
+    }
+}
+
+bool has_learned_skill(learn_skill@[]@ arg0, learn_skill@ arg1)
+{
+    int local_1;
+    int local_3;
+    local_1 = arg0.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        if ((arg0[local_3].skill_type == arg1.skill_type) && (arg0[local_3].level == arg1.level)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool has_learned_skill(learn_skill@[]@ arg0, int arg1)
+{
+    learn_skill@[]@ local_1;
+    learn_skill@[]@ local_2;
+    string local_5;
+    int local_6;
+    int local_7;
+    @local_1 = arg0;
+    @local_2 = null;
+    if (local_1 is local_2) {
+        local_5 = "Null learn_skill array";
+        error(local_5);
+    }
+    local_6 = arg0.get_length();
+    for (local_7 = 0; local_7 < local_6; local_7++) {
+        if (arg0[local_7].skill_type == arg1) {
+            return true;
+        }
+    }
+    return false;
+}
+
+tamer_class@ get_tamer_class(int arg0)
+{
+    int local_1;
+    int local_3;
+    tamer_class@ local_5;
+    string local_8;
+    local_1 = tamer_class_list.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        if (tamer_class_list[local_3].id == arg0) {
+            @local_5 = tamer_class_list[local_3];
+            return local_5;
+        }
+    }
+    local_8 = ("Unable to find tamer class with type " + arg0);
+    error(local_8);
+    return null;
+}
+
+bool contains_field_effect(field_effect@[]@ arg0, field_effect@ arg1)
+{
+    int local_1;
+    int local_3;
+    field_effect@ local_4;
+    field_effect@ local_5;
+    local_1 = arg0.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        @local_4 = arg0[local_3];
+        @local_5 = arg1;
+        if (local_4 is local_5) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool has_fly_point(datapoint@ arg0)
+{
+    int local_1;
+    int local_3;
+    datapoint@ local_5;
+    local_1 = fly_points.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        @local_5 = arg0;
+        if (fly_points[local_3].same_datapoint(local_5)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void add_fly_destination(datapoint@ arg0)
+{
+    if (has_fly_point(arg0)) {
+        return;
+    }
+    fly_points.insert_last(arg0);
+}
+
+bool is_quick_item(int arg0)
+{
+    int local_1;
+    int local_3;
+    local_1 = quick_items.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        if (quick_items[local_3] == arg0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void remove_quick_item(int arg0)
+{
+    int local_1;
+    int local_3;
+    string local_6;
+    sound@ local_11;
+    item@ local_12;
+    string local_10;
+    local_1 = quick_items.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        if (quick_items[local_3] == arg0) {
+            quick_items[local_3] = -1;
+            local_6 = string("");
+            @local_11 = play_se("menu_switch", true, 0.0, 0, local_6, false);
+            @local_12 = create_item(arg0);
+            local_10 = (("The " + local_12.name) + " is no longer a quick item.");
+            speak(local_10, true, true, false);
+        }
+    }
+}
+
+bool set_quick_item(int arg0)
+{
+    int local_2;
+    int local_3;
+    string local_4;
+    item@ local_10;
+    item@ local_9;
+    string local_12;
+    int local_18;
+    string local_13;
+    sound@ local_21;
+    menu_reset(false);
+    local_2 = quick_items.get_length();
+    for (local_3 = 0; local_3 < local_2; local_3++) {
+        local_4 = ("Slot " + local_3);
+        if (quick_items[local_3] > -1) {
+            @local_10 = create_item(quick_items[local_3]);
+            @local_9 = local_10;
+            local_4 += (", currently " + local_9.name);
+        }
+        local_12 = string(local_3);
+        menu_add_item(local_4, local_12, false);
+    }
+    local_3 = menu_run_extended("Select the quick item slot to set this item to.", true, 2, true, false, true);
+    if (local_3 == 0) {
+        return false;
+    }
+    local_4 = menu_get_item_name(local_3);
+    local_18 = int(string_to_number(local_4));
+    quick_items[local_18] = arg0;
+    local_13 = string("");
+    @local_21 = play_se("defend", false, 0.0, 0, local_13, false);
+    rest(100);
+    @local_10 = create_item(arg0);
+    local_12 = (((("Quick item " + local_18) + " has been set to the ") + local_10.name) + ".");
+    speak(local_12, true, true, false);
+    return true;
+}
+
+void use_quick_item(int arg0)
+{
+    int local_1;
+    collect@ local_4;
+    collect@ local_5;
+    item@ local_6;
+    string local_8;
+    item@ local_7;
+    item@ local_17;
+    local_1 = quick_items[arg0];
+    if (local_1 == -1) {
+        return;
+    }
+    @local_4 = find_item(local_1, false);
+    @local_5 = null;
+    if (local_4 is local_5) {
+        @local_6 = create_item(local_1);
+        local_8 = ("You do not have any " + get_plural(local_6.name));
+        speak(local_8, true, true, true);
+        return;
+    }
+    @local_6 = cast<item@>(local_4);
+    pause_all(0, 0, 0.0, false);
+    speak(local_6.name, true, true, false);
+    @local_7 = local_6;
+    item_actions_menu(local_7, null, true);
+    @local_7 = last_item;
+    @local_17 = null;
+    if ((local_7 !is local_17) && last_item.exit_bag) {
+        last_item.exit_bag = false;
+    }
+    resume_all(0, 0, 0.0, false);
+}
+
+void nickname_screen(character@ arg0)
+{
+    string local_9;
+    string local_10;
+    string local_11;
+    character@ local_13;
+    local_9 = "question";
+    local_10 = "Yes[nc]No";
+    local_11 = (("Do you want to nickname " + arg0.name) + "?");
+    if (multiple_choice(local_11, local_10, local_9, false, true, true) == 1) {
+        @local_13 = arg0;
+        give_nickname(local_13);
+    }
+}
+
+void damage_first_in_party(int arg0, double arg1 = 0, bool arg2 = false)
+{
+    character@[]@ local_3;
+    character@ local_7;
+    character@ local_1;
+    double local_9;
+    @local_3 = your_party;
+    @local_7 = your_party[get_first_alive(local_3, 1)];
+    @local_1 = local_7;
+    local_9 = round((double(arg0) + percentage(local_1.stat[0].base, arg1)), 0);
+    if (local_9 < 1.0) {
+        local_9 = 1.0;
+    }
+    local_1.voice_volume = -10;
+    local_1.hurt(int(local_9), local_7, false, 1.0);
+    local_1.voice_volume = 0;
+    @local_3 = your_party;
+    if (all_are_dead(local_3)) {
+        gameover();
+        return;
+    }
+}
+
+void pause_game(bool arg0 = true)
+{
+    interact@[]@ local_7;
+    interact@[]@ local_6;
+    int local_8;
+    int local_9;
+    if (arg0) {
+        pause_all(0, 0, 0.0, false);
+        main_ambience.pause();
+    }
+    @local_7 = current_map.interacts;
+    @local_6 = local_7;
+    local_8 = local_6.get_length();
+    for (local_9 = 0; local_9 < local_8; local_9++) {
+        local_6[local_9].pause_actions();
+    }
+    pause_current_timer();
+    pause_global_items();
+}
+
+void resume_game(bool arg0 = true)
+{
+    interact@[]@ local_7;
+    interact@[]@ local_6;
+    int local_8;
+    int local_9;
+    if (arg0) {
+        resume_all(0, 0, 0.0, false);
+        main_ambience.play_looped();
+    }
+    @local_7 = current_map.interacts;
+    @local_6 = local_7;
+    local_8 = local_6.get_length();
+    for (local_9 = 0; local_9 < local_8; local_9++) {
+        local_6[local_9].resume_actions();
+    }
+    resume_current_timer();
+    resume_global_items();
+}
+
+void pause_global_items()
+{
+    int local_1;
+    int local_3;
+    action_item@ local_7;
+    local_1 = global_items.get_length();
+    local_3 = 0;
+    for (; local_3 < local_1; local_3++) {
+        if (!global_items[local_3].is_action_item()) {
+            continue;
+        }
+        @local_7 = cast<action_item@>(global_items[local_3]);
+        local_7.pause();
+    }
+}
+
+void resume_global_items()
+{
+    int local_1;
+    int local_3;
+    action_item@ local_7;
+    local_1 = global_items.get_length();
+    local_3 = 0;
+    for (; local_3 < local_1; local_3++) {
+        if (!global_items[local_3].is_action_item()) {
+            continue;
+        }
+        @local_7 = cast<action_item@>(global_items[local_3]);
+        local_7.resume();
+    }
+}
+
+void pause_current_timer()
+{
+    if (current_timer !is null) {
+        current_timer.pause();
+    }
+}
+
+void resume_current_timer()
+{
+    if (current_timer !is null) {
+        current_timer.resume();
+    }
+}
+
+bool enter_confirmation(interact@ arg0, string arg1, string arg2)
+{
+    string local_8;
+    string local_9;
+    storyline_scroll(arg1, true, true, false);
+    local_8 = "Yes[nc]No";
+    local_9 = arg2;
+    if (multiple_choice(local_9, local_8, "question", false, true, true) == 1) {
+        arg0.check_event_function = 1;
+        arg0.add_mode(1);
+        return true;
+    }
+    arg0.check_event_function = 0;
+    restore_player_position();
+    return false;
+}
+
+void set_default_encounter_tiles(int[]@ arg0)
+{
+    int local_1;
+    int local_3;
+    local_1 = tiles.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        if (tiles[local_3].get_default_encounter_tile()) {
+            arg0.insert_last(tiles[local_3].id);
+        }
+    }
+}
+
+int get_letters_in_string(string arg0)
+{
+    int local_1;
+    int local_3;
+    int local_4;
+    string local_5;
+    local_1 = arg0.length();
+    local_3 = 0;
+    for (local_4 = 0; local_4 < local_1; local_4++) {
+        local_5 = arg0[local_4];
+        if (string_is_alphabetic(local_5)) {
+            local_3++;
+        }
+    }
+    return local_3;
+}
+
+bool is_good_name(string arg0)
+{
+    if (get_letters_in_string(arg0) < 2) {
+        return false;
+    }
+    return true;
+}
+
+bool has_only_spaces(string arg0)
+{
+    int local_1;
+    int local_3;
+    string local_4;
+    local_1 = arg0.length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        local_4 = arg0[local_3];
+        if (local_4 != " ") {
+            return false;
+        }
+    }
+    return true;
+}
+
+int get_highest_level_in_party(character@[]@ arg0, bool arg1 = false)
+{
+    int local_1;
+    int local_3;
+    int local_4;
+    character@ local_5;
+    character@ local_6;
+    local_1 = arg0.get_length();
+    local_3 = -1;
+    local_4 = 0;
+    for (; local_4 < local_1; local_4++) {
+        @local_5 = arg0[local_4];
+        @local_6 = null;
+        if (local_5 is local_6) {
+            continue;
+        }
+        if (!arg1 && arg0[local_4].disobedient) {
+            continue;
+        }
+        if (local_3 >= arg0[local_4].level) {
+            continue;
+        }
+        local_3 = arg0[local_4].level;
+    }
+    return local_3;
+}
+
+int get_highest_level_owned(bool arg0 = false)
+{
+    character@[]@[]@ local_1;
+    character@[]@ local_2;
+    int local_3;
+    int local_5;
+    int local_7;
+    int local_8;
+    int local_9;
+    @local_1 = array<character@[]@>();
+    @local_2 = your_party;
+    local_1.insert_last(local_2);
+    local_3 = manamon_storage.lists.get_length();
+    for (local_5 = 0; local_5 < local_3; local_5++) {
+        @local_2 = manamon_storage.lists[local_5].manamon_list;
+        local_1.insert_last(local_2);
+    }
+    local_5 = local_1.get_length();
+    local_7 = -1;
+    for (local_8 = 0; local_8 < local_5; local_8++) {
+        @local_2 = local_1[local_8];
+        local_9 = get_highest_level_in_party(local_2, arg0);
+        if (local_7 < local_9) {
+            local_7 = local_9;
+        }
+    }
+    return local_7;
+}
+
+void cleanup_items(collect@[]@ arg0, tamer@ arg1 = null)
+{
+    int local_1;
+    tamer@ local_5;
+    tamer@ local_6;
+    for (local_1 = 0; local_1 < arg0.get_length(); local_1++) {
+        if (arg0[local_1].get_quantity() <= 0) {
+            arg0[local_1].reset();
+            arg0.remove_at(local_1);
+            @local_5 = arg1;
+            @local_6 = null;
+            if (local_5 !is local_6) {
+                arg1.item_restrictions.remove_at(local_1);
+            }
+            local_1--;
+        }
+    }
+}
+
+int add_sacred_relic(map@ arg0, int arg1, int arg2)
+{
+    int local_5;
+    item@ local_4;
+    local_5 = 0;
+    @local_4 = generate_item(38, 1);
+    return arg0.add_item(arg1, arg2, local_4, 0, (local_5 != 0));
+}
+
+void serialize_items(dictionary@ arg0, string arg1, collect@[]@ arg2)
+{
+    int local_1;
+    int local_5;
+    string local_9;
+    dictionary@ local_10;
+    local_1 = arg2.get_length();
+    arg0.set(arg1, int64(local_1));
+    for (local_5 = 0; local_5 < local_1; local_5++) {
+        local_9 = (((arg1 + "_") + local_5) + ".");
+        @local_10 = arg0;
+        arg2[local_5].serialize(local_10, local_9);
+    }
+}
+
+void deserialize_items(dictionary@ arg0, string arg1, collect@[]@ arg2)
+{
+    int local_1;
+    int64 __nvgt_out_4_11;
+    int local_6;
+    string local_11;
+    dictionary@ local_12;
+    collect@ local_7;
+    arg0.get(arg1, __nvgt_out_4_11);
+    local_1 = int(__nvgt_out_4_11);
+    for (local_6 = 0; local_6 < local_1; local_6++) {
+        local_11 = (((arg1 + "_") + local_6) + ".");
+        @local_12 = arg0;
+        @local_7 = deserialize_item(local_12, local_11);
+        arg2.insert_last(local_7);
+    }
+}
+
+void serialize_items(dictionary@ arg0, string arg1, item@[]@ arg2)
+{
+    int local_1;
+    int local_5;
+    string local_9;
+    dictionary@ local_10;
+    local_1 = arg2.get_length();
+    arg0.set(arg1, int64(local_1));
+    for (local_5 = 0; local_5 < local_1; local_5++) {
+        local_9 = (((arg1 + "_") + local_5) + ".");
+        @local_10 = arg0;
+        arg2[local_5].serialize(local_10, local_9);
+    }
+}
+
+void deserialize_items(dictionary@ arg0, string arg1, item@[]@ arg2)
+{
+    int local_1;
+    int64 __nvgt_out_4_18;
+    bool __nvgt_ret_18;
+    int local_6;
+    string local_11;
+    dictionary@ local_12;
+    collect@ local_7;
+    item@ local_14;
+    local_1 = arg2.get_length();
+    if (arg0.exists(arg1)) {
+        __nvgt_ret_18 = arg0.get(arg1, __nvgt_out_4_18);
+        local_1 = int(__nvgt_out_4_18);
+    }
+    local_6 = 0;
+    for (; local_6 < local_1; local_6++) {
+        local_11 = (((arg1 + "_") + local_6) + ".");
+        @local_12 = arg0;
+        @local_7 = deserialize_item(local_12, local_11);
+        if (local_7.is_equipment()) {
+            continue;
+        }
+        @local_14 = cast<item@>(local_7);
+        arg2.insert_last(local_14);
+    }
+}
+
+collect@ deserialize_item(dictionary@ arg0, string arg1)
+{
+    int local_6;
+    bool __nvgt_out_2_27;
+    int64 __nvgt_out_8_57;
+    equipment@ local_10;
+    collect@ local_9;
+    item@ local_11;
+    string local_12;
+    dictionary@ local_13;
+    arg0.get((arg1 + "is_equipment"), __nvgt_out_2_27);
+    arg0.get((arg1 + "type"), __nvgt_out_8_57);
+    local_6 = int(__nvgt_out_8_57);
+    if (__nvgt_out_2_27) {
+        @local_10 = create_equipment(local_6);
+        @local_9 = local_10;
+    }
+    if (!__nvgt_out_2_27) {
+        @local_11 = create_item(local_6);
+        @local_9 = local_11;
+    }
+    local_12 = arg1;
+    @local_13 = arg0;
+    local_9.deserialize(local_13, local_12);
+    return local_9;
+}
+
+tamer@ find_tamer(int arg0, string arg1, int arg2, tamer@[]@ arg3)
+{
+    int local_1;
+    int local_3;
+    tamer@ local_6;
+    local_1 = arg3.get_length();
+    for (local_3 = 0; local_3 < local_1; local_3++) {
+        if (((arg3[local_3].tamer_type.id == arg0) && (arg3[local_3].internal_name == arg1)) && (arg3[local_3].battle_count == arg2)) {
+            @local_6 = arg3[local_3];
+            return local_6;
+        }
+    }
+    return null;
+}
+
+void manipulate_music_volume()
+{
+    int local_1;
+    local_1 = default_volume;
+    if (!shift_keys_down() && next_key_pressed()) {
+        default_volume -= 2;
+    }
+    if (!shift_keys_down() && prior_key_pressed()) {
+        default_volume += 2;
+    }
+    if (default_volume != local_1) {
+        if (default_volume < get_min_volume()) {
+            default_volume = get_min_volume();
+        }
+        if (default_volume > -2) {
+            default_volume = -2;
+        }
+        current_sound.set_volume(double(default_volume));
+    }
+}
+
+void manipulate_master_volume()
+{
+    int local_1;
+    int local_5;
+    local_1 = int(get_sound_master_volume());
+    local_5 = local_1;
+    if (shift_keys_down() && next_key_pressed()) {
+        local_1 -= 2;
+    }
+    if (shift_keys_down() && prior_key_pressed()) {
+        local_1 += 2;
+    }
+    if (local_1 != local_5) {
+        if (local_1 < -10) {
+            local_1 = -10;
+        }
+        if (local_1 > 0) {
+            local_1 = 0;
+        }
+        set_sound_master_volume(double(local_1));
+    }
+}
+
+void play_item_sound(string arg0, bool arg1 = false)
+{
+    string local_3;
+    string local_6;
+    sound@ local_7;
+    local_3 = "sounds/items/";
+    local_6 = arg0;
+    @local_7 = play_se(local_6, arg1, 0.0, 0, local_3, false);
+}
+
+void move_player(int arg0, int arg1)
+{
+    xpos = arg0;
+    ypos = arg1;
+}
+
+void set_collision_location(int arg0, int arg1, int arg2)
+{
+    cast<connection@>(global_interacts[arg0]).set_collision_location(arg1, arg2);
+}

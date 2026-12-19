@@ -1,0 +1,47 @@
+// includes/classes/bayowoof.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class bayowoof : character {
+
+    bayowoof() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_4;
+        string local_5;
+        character::reset();
+        this.set_type(64);
+        local_3 = string("");
+        local_4 = string("");
+        this.set_name("Bayowoof", false, local_4, local_3);
+        this.set_initial_stats(75.0, 84.0, 55.0, 50.0, 97.0, 60.0, 0.0);
+        this.base_experience = 122.0;
+        this.base_gold = 17.0;
+        this.set_rareness(110);
+        this.set_height(1.2);
+        this.set_weight(88.8);
+        this.add_elements(14, -1);
+        local_5 = (((this.name + " has short spiky fur covering its body. It has a wolf-like anatomy. Its ears are short but are oddly curved. Longer fur, also spiky, grows down the center of ") + get_possessive(this.name)) + " back. It has large yellow teeth.");
+        this.set_description(local_5);
+        local_5 = (((((((("Feral " + this.name) + " are fierce and deadly. Tame ") + this.name) + ", however, show the loyalty and offer the same companionship as a domestic dog. ") + this.name) + " are fascinated with the moon, more so than ordinary wolves. ") + this.name) + " got its name because it is always baying at the moon at night.");
+        this.set_manapedia_entry(local_5);
+        this.add_ability(11);
+        this.add_skill(0, 1);
+        this.add_skill(4, 1);
+        this.add_skill(132, 7);
+        this.add_skill(22, 13);
+        this.add_skill(133, 18);
+        this.add_skill(94, 25);
+        this.add_skill(111, 29);
+        this.add_skill(108, 36);
+        this.add_skill(134, 41);
+        this.add_skill(135, 48);
+    }
+
+}

@@ -1,0 +1,45 @@
+// includes/classes/dormanoid.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class dormanoid : character {
+
+    dormanoid() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_4;
+        string local_5;
+        character::reset();
+        this.set_type(111);
+        local_3 = string("");
+        local_4 = string("");
+        this.set_name("Dormanoid", false, local_4, local_3);
+        this.set_initial_stats(100.0, 98.0, 60.0, 50.0, 65.0, 70.0, 0.0);
+        this.base_experience = 160.0;
+        this.base_gold = 24.0;
+        this.add_elements(10, -1);
+        local_5 = (this.name + " looks humanlike to a large degree. It has thick chains around its ankles and handcuff looking chains around its hands. It has no ears and is stuped over like a very elderly man. It carries a large poll made of bone which it leans on.");
+        this.set_description(local_5);
+        local_5 = (((this.name + " have legendary strength when completely unbound. If the chains are surgically removed from its body, its strength usually tripples. The bone cane it carries is formed from the last creature it killed. A ") + this.name) + " without a cane will kill the first creature it runs across that has a skeleton in order to create its bone cane. When it has its cane, it is usually docile unless provoked.");
+        this.set_manapedia_entry(local_5);
+        this.set_rareness(65);
+        this.set_height(0.81);
+        this.set_weight(51.39);
+        this.add_ability(9);
+        this.add_skill(6, 1);
+        this.add_skill(32, 1);
+        this.add_skill(182, 11);
+        this.add_skill(163, 16);
+        this.add_skill(146, 24);
+        this.add_skill(80, 31);
+        this.add_skill(183, 37);
+        this.add_skill(116, 46);
+    }
+
+}

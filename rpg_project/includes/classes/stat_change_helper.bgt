@@ -1,0 +1,15 @@
+// includes/classes/stat_change_helper.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class stat_change_helper {
+    uint8 stat;
+    int8 modifier;
+    int percent_chance;
+    bool target_self;
+
+    stat_change_helper() {
+    }
+
+}

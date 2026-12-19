@@ -1,0 +1,33 @@
+// includes/classes/draco_blitz.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class draco_blitz : skill {
+
+    draco_blitz() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_8;
+        string local_9;
+        skill::reset();
+        this.effect = 0;
+        this.effect_points = 120;
+        this.set_max_up(10);
+        this.set_type(215);
+        this.accuracy = 100;
+        this.add_element(6);
+        this.set_ongoing(2, 3);
+        this.add_status(6, 100, true, -1, -1, true);
+        this.end_ongoing_upon_miss = false;
+        this.set_description("The user rampages across the field, releasing powerful energy and clawing ferociously at anything that comes near it.");
+        local_8 = string("");
+        local_9 = "Draco Blitz";
+        this.set_name(local_9, local_8);
+    }
+
+}

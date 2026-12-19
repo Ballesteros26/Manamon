@@ -1,0 +1,39 @@
+// includes/classes/irod_pendent.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class irod_pendent : key_item, collect {
+
+    irod_pendent() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        key_item::reset();
+        this.type = 31;
+        local_3 = "Irod Pendent";
+        this.set_name(local_3);
+        this.description = "A small orb-like gem hangs from a thin metal chain. The gem reflects light in an odd, yet beautiful way.";
+        this.field_item = true;
+    }
+
+    bool use()
+    {
+        string local_9;
+        map@ local_7;
+        if (current_map.internal_name != "shadow_kingdom_f7") {
+            speak("The pendent seems to not have an affect here.", true, true, false);
+            return false;
+        }
+        local_9 = "sfx/scene/holy_warp";
+        @local_7 = map_from_name("chamber_of_hatred");
+        teleport(15, 15, local_7, local_9, true, 0);
+        this.exit_bag = true;
+        return true;
+    }
+
+}

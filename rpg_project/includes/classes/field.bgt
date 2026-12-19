@@ -1,0 +1,121 @@
+// includes/classes/field.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class field {
+    field_effect@[] effects;
+
+    field() {
+    }
+
+    void reset()
+    {
+        int local_1;
+        int local_3;
+        local_1 = effects.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            effects[local_3].reset();
+        }
+        effects.resize(0);
+    }
+
+    void add_effect(field_effect@ arg0, character@ arg1 = null)
+    {
+        @arg0.owner_field = this;
+        effects.insert_last(arg0);
+        arg0.set_effect(arg1);
+    }
+
+    void add_effect(int arg0)
+    {
+        this.add_effect(create_field_effect(arg0), null);
+    }
+
+    void remove_effect(int arg0)
+    {
+        int local_1;
+        int local_3;
+        field_effect@ local_4;
+        local_1 = effects.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (effects[local_3].type == arg0) {
+                @local_4 = effects[local_3];
+                this.remove_effect(local_4);
+                local_3--;
+                local_1--;
+            }
+        }
+    }
+
+    bool has_effect(int arg0)
+    {
+        int local_1;
+        int local_3;
+        local_1 = effects.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (effects[local_3].type == arg0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void remove_effect(field_effect@ arg0)
+    {
+        int local_1;
+        int local_3;
+        field_effect@ local_4;
+        field_effect@ local_5;
+        local_1 = effects.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_4 = effects[local_3];
+            @local_5 = arg0;
+            if (local_4 is local_5) {
+                effects[local_3].unset_effect();
+                effects.remove_at(local_3);
+                return;
+            }
+        }
+    }
+
+    void end_of_round()
+    {
+        int local_1;
+        int local_3;
+        local_1 = effects.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (effects[local_3].end_of_round()) {
+                local_1--;
+                local_3--;
+            }
+        }
+    }
+
+    bool party_has_effect(character@[]@ arg0, int arg1)
+    {
+        int local_1;
+        int local_3;
+        character@[]@ local_4;
+        local_1 = effects.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (effects[local_3].type == arg1) {
+                @local_4 = arg0;
+                if (effects[local_3].effects_party(local_4)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    bool character_has_effect(character@ arg0, int arg1)
+    {
+        if (this.party_has_effect(fight.get_friendly_party(arg0), arg1)) {
+            return true;
+        }
+        fight.get_friendly_party(arg0);
+        return false;
+    }
+
+}

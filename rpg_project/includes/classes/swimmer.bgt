@@ -1,0 +1,23 @@
+// includes/classes/swimmer.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class swimmer : tamer_class {
+
+    swimmer() {
+        super();
+    }
+
+    void reset()
+    {
+        string local_3;
+        tamer_class::reset();
+        this.id = 33;
+        local_3 = "Swimmer";
+        this.set_name(local_3);
+        this.intellect = 85;
+        this.bgm = "encounter_pianist";
+    }
+
+}

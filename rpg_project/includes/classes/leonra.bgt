@@ -1,0 +1,43 @@
+// includes/classes/leonra.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class leonra : character {
+
+    leonra() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_4;
+        string local_5;
+        transformation_entry@ local_24;
+        character::reset();
+        this.set_type(54);
+        local_3 = string("");
+        local_4 = string("");
+        this.set_name("Leonra", false, local_4, local_3);
+        this.set_initial_stats(40.0, 58.0, 35.0, 30.0, 45.0, 65.0, 0.0);
+        this.base_experience = 65.0;
+        this.base_gold = 6.0;
+        this.set_rareness(215);
+        this.set_height(1.05);
+        this.set_weight(58.0);
+        this.add_elements(14, -1);
+        this.add_elements(15, -1);
+        local_5 = (this.name + " is a stocky creature that resembles a baby lion, its eyes glow orange and pierce through the night when the moon is out. Its fur is dirt brown with streaks of hay fire red crossing its torso.");
+        this.set_description(local_5);
+        local_5 = (("Unable to use its underdeveloped roar for protection, " + this.name) + " relies on its quick burst of energy and teeth to do damage. It's strong for its size and is capable of outrunning most monsters in short distances.");
+        this.set_manapedia_entry(local_5);
+        this.add_skill(0, 1);
+        this.add_skill(73, 1);
+        this.add_skill(22, 7);
+        this.add_skill(5, 12);
+        @local_24 = this.add_transformation(55, 0, 20);
+    }
+
+}

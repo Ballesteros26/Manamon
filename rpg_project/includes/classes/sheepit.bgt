@@ -1,0 +1,45 @@
+// includes/classes/sheepit.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class sheepit : character {
+
+    sheepit() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_4;
+        transformation_entry@ local_24;
+        character::reset();
+        this.set_type(134);
+        local_3 = string("");
+        local_4 = string("");
+        this.set_name("Sheepit", false, local_4, local_3);
+        this.set_initial_stats(74.0, 70.0, 65.0, 55.0, 50.0, 65.0, 0.0);
+        this.base_experience = 87.0;
+        this.base_gold = 8.0;
+        this.set_rareness(180);
+        this.set_height(0.97);
+        this.set_weight(48.0);
+        this.add_elements(15, -1);
+        this.set_description("It is sheep like in appearance. It has dirt-brown legs. It has smooth spotty silver whool. Its legs are rough and muscly in contrast to the smooth whool everywhere else. It does not have horns.");
+        local_4 = (((((this.name + " are found in a variety of different environments, ranging from picturesque fields, dark caves, and rugged mountains. ") + this.name) + " are highly valued for their whool. To a small extent, the whool offers ") + this.name) + " additional protection.");
+        this.set_manapedia_entry(local_4);
+        this.add_ability(27);
+        this.add_skill(1, 1);
+        this.add_skill(20, 1);
+        this.add_skill(124, 11);
+        this.add_skill(5, 16);
+        this.add_skill(176, 23);
+        this.add_skill(201, 28);
+        this.add_skill(135, 35);
+        this.add_skill(181, 41);
+        @local_24 = this.add_transformation(135, 2, -1);
+    }
+
+}

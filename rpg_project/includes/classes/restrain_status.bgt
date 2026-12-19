@@ -1,0 +1,50 @@
+// includes/classes/restrain_status.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class restrain_status : status {
+
+    restrain_status() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        status::reset();
+        this.type = 17;
+        this.runs = 4;
+        this.set_pseudo();
+    }
+
+    bool act(character@[]@ arg0, character@[]@ arg1, character@ arg2 = null)
+    {
+        if (this.standard_status_handler()) {
+            return true;
+        }
+        return false;
+    }
+
+    void speak_infect_text()
+    {
+        battle_message((get_possessive(this.owner.display_name) + " physical attacks are being restrained!"), false);
+    }
+
+    void speak_uninfect_text()
+    {
+        battle_message((get_possessive(this.owner.display_name) + " physical attacks are no longer restrained."), false);
+    }
+
+    bool restricts_skill(skill@ arg0)
+    {
+        if (!arg0.is_damaging_move()) {
+            return false;
+        }
+        if (!arg0.special_attack) {
+            return true;
+        }
+        return false;
+    }
+
+}

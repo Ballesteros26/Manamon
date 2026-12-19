@@ -1,0 +1,48 @@
+// includes/classes/myaneko.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class myaneko : character {
+
+    myaneko() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_4;
+        string local_5;
+        character::reset();
+        this.set_type(91);
+        local_3 = string("");
+        local_4 = string("");
+        this.set_name("Myaneko", false, local_4, local_3);
+        this.set_initial_stats(200.0, 35.0, 15.0, 56.0, 15.0, 90.0, 0.0);
+        this.base_experience = 190.0;
+        this.base_gold = 25.0;
+        this.set_rareness(70);
+        this.set_height(2.58);
+        this.set_weight(60.0);
+        this.add_elements(13, -1);
+        this.add_elements(5, -1);
+        local_5 = (this.name + " is an upright walking cat. It has pure black fur, wears a golden crown around its head, and has razor sharp claws. Its tall ears and whiskers are black and its tail is made of pure gold. It also has a golden aura surrounding it at all times.");
+        this.set_description(local_5);
+        local_5 = (((((((this.name + " is a divine feline. Many people believe ") + this.name) + " offers good luck, some claiming owning a ") + this.name) + " would lead to supernatural financial prosperity. ") + this.name) + " is said to be lucky in many other ways as well, since it always seems to be able to avoid danger from other feral Manamon.");
+        this.set_manapedia_entry(local_5);
+        this.add_ability(0);
+        this.add_skill(0, 1);
+        this.add_skill(136, 5);
+        this.add_skill(139, 11);
+        this.add_skill(164, 16);
+        this.add_skill(55, 21);
+        this.add_skill(56, 24);
+        this.add_skill(102, 30);
+        this.add_skill(165, 35);
+        this.add_skill(67, 42);
+        this.add_skill(141, 46);
+    }
+
+}

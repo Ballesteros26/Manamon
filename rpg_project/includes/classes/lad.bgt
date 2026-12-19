@@ -1,0 +1,23 @@
+// includes/classes/lad.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class lad : tamer_class {
+
+    lad() {
+        super();
+    }
+
+    void reset()
+    {
+        string local_3;
+        tamer_class::reset();
+        this.id = 2;
+        local_3 = "Lad";
+        this.set_name(local_3);
+        this.intellect = 25;
+        this.bgm = "encounter_lad";
+    }
+
+}

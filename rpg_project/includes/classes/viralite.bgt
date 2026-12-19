@@ -1,0 +1,50 @@
+// includes/classes/viralite.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class viralite : character {
+
+    viralite() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_4;
+        string local_5;
+        character::reset();
+        this.set_type(116);
+        local_3 = string("");
+        local_4 = string("");
+        this.set_name("Viralite", false, local_4, local_3);
+        this.set_initial_stats(40.0, 80.0, 27.0, 60.0, 32.0, 80.0, 0.0);
+        this.base_experience = 100.0;
+        this.base_gold = 5.0;
+        this.set_rareness(100);
+        this.set_height(0.010000000000000002);
+        this.set_weight(0.010000000000000002);
+        this.add_elements(7, -1);
+        this.add_elements(9, -1);
+        local_5 = (this.name + " looks like a minuscule human with small, fairy-like wings. It is extremely small, but when fighting in combat it expands its body a bit in order to deal damage.");
+        this.set_description(local_5);
+        local_5 = (((((this.name + ", put simply, is a virus distribution agent. Virtually unscene, ") + this.name) + " will fly up and prick the foe with a small needle, distributing a deadly illness. ") + this.name) + " are believed to be extremely evolved bacteria.");
+        this.set_manapedia_entry(local_5);
+        this.add_ability(23);
+        this.add_ability(24);
+        this.add_skill(173, 1);
+        this.add_skill(21, 1);
+        this.add_skill(79, 1);
+        this.add_skill(62, 10);
+        this.add_skill(116, 17);
+        this.add_skill(50, 23);
+        this.add_skill(65, 27);
+        this.add_skill(188, 35);
+        this.add_skill(102, 40);
+        this.add_skill(149, 47);
+        this.add_skill(64, 53);
+    }
+
+}

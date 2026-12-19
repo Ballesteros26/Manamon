@@ -1,0 +1,13 @@
+// includes/classes/skill_entry.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class skill_entry {
+    string description;
+
+    skill_entry() {
+        description = string();
+    }
+
+}

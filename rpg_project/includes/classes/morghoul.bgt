@@ -1,0 +1,47 @@
+// includes/classes/morghoul.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class morghoul : character {
+
+    morghoul() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_4;
+        string local_5;
+        transformation_entry@ local_24;
+        character::reset();
+        this.set_type(71);
+        local_3 = string("");
+        local_4 = string("");
+        this.set_name("Morghoul", false, local_4, local_3);
+        this.set_initial_stats(75.0, 45.0, 80.0, 44.0, 77.0, 48.0, 0.0);
+        this.base_experience = 150.0;
+        this.base_gold = 21.0;
+        this.add_elements(10, -1);
+        local_5 = (((this.name + " is a short undead monster. It has pale hairless skin, stub like horns on its head, and splotches of red covering its whole body. ") + this.name) + " wears a bone necklace and carries a large bone club.");
+        this.set_description(local_5);
+        local_5 = (this.name + " draws all of its power from the undead - feeding on the dead corpses of monsters and animals. It is particularly located near graveyards and burial sites and rarely comes out of its cave during the daytime.");
+        this.set_manapedia_entry(local_5);
+        this.set_rareness(100);
+        this.set_height(1.56);
+        this.set_weight(96.0);
+        this.add_skill(146, 1);
+        this.add_skill(134, 7);
+        this.add_skill(137, 13);
+        this.add_skill(48, 18);
+        this.add_skill(147, 23);
+        this.add_skill(148, 29);
+        this.add_skill(149, 35);
+        this.add_skill(135, 41);
+        this.add_skill(116, 47);
+        @local_24 = this.add_transformation(72, 1, 32);
+    }
+
+}

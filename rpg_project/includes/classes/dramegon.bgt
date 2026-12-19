@@ -1,0 +1,49 @@
+// includes/classes/dramegon.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class dramegon : character {
+
+    dramegon() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_4;
+        string local_5;
+        character::reset();
+        this.set_type(74);
+        local_3 = string("");
+        local_4 = string("");
+        this.set_name("Dramegon", false, local_4, local_3);
+        this.set_initial_stats(73.0, 90.0, 70.0, 85.0, 70.0, 63.0, 0.0);
+        this.base_experience = 153.0;
+        this.base_gold = 23.0;
+        this.add_elements(6, -1);
+        this.add_elements(2, -1);
+        local_5 = (this.name + " has the body of a bird and the head of a dragon. It has twilight blue feathers that absorb water and coral horns on its head. It has a long neck and a large dark patch on the underside of its torso. Its feet are shaped like flippers making it able to both fly and swim.");
+        this.set_description(local_5);
+        local_4 = (("Along with " + get_possessive(this.name)) + " ability to both fly and swim, it also can absorb water. When it absorbs water, it can grow up to 10 times its starting size. When in the air with absorbed water, it can cause a water tornado to start from its black patch on its stomach.");
+        this.set_manapedia_entry(local_4);
+        this.set_rareness(70);
+        this.set_height(6.21);
+        this.set_weight(153.4);
+        this.add_ability(13);
+        this.add_skill(1, 1);
+        this.add_skill(105, 4);
+        this.add_skill(150, 8);
+        this.add_skill(3, 12);
+        this.add_skill(151, 16);
+        this.add_skill(30, 22);
+        this.add_skill(104, 26);
+        this.add_skill(44, 31);
+        this.add_skill(152, 37);
+        this.add_skill(153, 45);
+        this.add_skill(154, 54);
+    }
+
+}

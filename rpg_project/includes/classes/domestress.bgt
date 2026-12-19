@@ -1,0 +1,47 @@
+// includes/classes/domestress.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class domestress : character {
+
+    domestress() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_4;
+        string local_5;
+        character::reset();
+        this.set_type(62);
+        local_3 = string("");
+        local_4 = string("");
+        this.set_name("Domestress", false, local_4, local_3);
+        this.set_initial_stats(45.0, 60.0, 50.0, 65.0, 65.0, 70.0, 0.0);
+        this.base_experience = 118.0;
+        this.base_gold = 16.0;
+        this.set_rareness(70);
+        this.set_height(1.52);
+        this.set_weight(52.21);
+        this.add_elements(14, -1);
+        local_5 = (this.name + " is humanoid, and vaguely resembles a traditional female human. Its face is hidden behind a veil of some sort. Long hair can be seen flowing from the back of the head. She has decidedly smooth skin and has a growth resembling a wedding dress around her torso. Her fingers have small holes in them, but you have to look very closely to see them.");
+        this.set_description(local_5);
+        local_5 = (((((((this.name + " are well known for their kind demeanor. ") + this.name) + " have the ability to domesticate normal animals and some sufficiently weaker manamon with a single touch from its hands. There are only female ") + this.name) + ", no male creatures which even resemble ") + this.name) + ". Some say the small holes in its hands are used to exude the strange powers it possesses.");
+        this.set_manapedia_entry(local_5);
+        this.add_ability(2);
+        this.add_skill(115, 1);
+        this.add_skill(64, 8);
+        this.add_skill(87, 12);
+        this.add_skill(40, 20);
+        this.add_skill(103, 26);
+        this.add_skill(130, 33);
+        this.add_skill(131, 38);
+        this.add_skill(36, 46);
+        this.add_skill(122, 57);
+        this.add_skill(218, 64);
+    }
+
+}

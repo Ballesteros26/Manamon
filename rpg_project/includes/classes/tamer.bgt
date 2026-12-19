@@ -1,0 +1,1033 @@
+// includes/classes/tamer.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class tamer {
+    tamer_class@ tamer_type;
+    bool is_main_character;
+    string name;
+    string internal_name;
+    character@[]@ party;
+    int gender;
+    int battle_count;
+    string intro_text;
+    string defeat_text;
+    string field_text;
+    string intro_bgm;
+    string battle_bgm;
+    int left_sight;
+    int right_sight;
+    int behind_sight;
+    int front_sight;
+    int left_walk_range;
+    int right_walk_range;
+    int forward_walk_range;
+    int backward_walk_range;
+    int walking_speed;
+    int allowed_creatures_on_field;
+    int intellect;
+    int original_allowed_creatures;
+    bool controlled;
+    tamer@[] partners;
+    bool heal_after_battle;
+    bool temp_partner;
+    collect@[] inventory;
+    item_restriction@[] item_restrictions;
+    bool foreign_tamer;
+    string tamer_id;
+    int gold_bonus;
+
+    tamer() {
+        name = string();
+        internal_name = string();
+        intro_text = string();
+        defeat_text = string();
+        field_text = string();
+        intro_bgm = string();
+        battle_bgm = string();
+        tamer_id = string();
+        this.reset(true);
+    }
+
+    void reset(bool arg0 = true)
+    {
+        character@[]@ local_3;
+        character@[]@ local_4;
+        int local_5;
+        int local_6;
+        @tamer_type = null;
+        gender = 0;
+        name = "";
+        internal_name = "";
+        is_main_character = false;
+        @local_3 = party;
+        @local_4 = null;
+        if ((local_3 !is local_4) && arg0) {
+            local_5 = party.get_length();
+            for (local_6 = 0; local_6 < local_5; local_6++) {
+                @local_3 = party;
+                party[local_6].destroy();
+            }
+            party.resize(0);
+        }
+        @party = local_4;
+        battle_count = 0;
+        intro_text = "";
+        defeat_text = "";
+        field_text = "";
+        intro_bgm = "";
+        battle_bgm = "";
+        left_sight = 0;
+        right_sight = 0;
+        behind_sight = 0;
+        front_sight = 0;
+        left_walk_range = 0;
+        right_walk_range = 0;
+        forward_walk_range = 0;
+        backward_walk_range = 0;
+        walking_speed = -1;
+        allowed_creatures_on_field = -1;
+        intellect = 0;
+        original_allowed_creatures = -1;
+        controlled = false;
+        heal_after_battle = true;
+        temp_partner = false;
+        inventory.resize(0);
+        item_restrictions.resize(0);
+        foreign_tamer = false;
+        gold_bonus = 0;
+    }
+
+    void set_name(string arg0)
+    {
+        name = arg0;
+        internal_name = create_internal_name(arg0);
+    }
+
+    void send_out(int arg0, int arg1 = - 1)
+    {
+        int[]@ local_1;
+        int[]@ local_3;
+        @local_1 = array<int>(1);
+        local_1[0] = arg0;
+        @local_3 = local_1;
+        this.send_out(local_3, arg1, true);
+    }
+
+    void send_out(int[]@ arg0, int arg1 = - 1, bool arg2 = true)
+    {
+        string[]@ local_2;
+        int local_3;
+        string local_6;
+        tamer@ local_7;
+        tamer@ local_8;
+        string[]@ local_13;
+        string local_15;
+        character@[]@ local_16;
+        int local_17;
+        character@ local_18;
+        character@ local_19;
+        send_out_container@ local_21;
+        send_out_container@ local_22;
+        if (arg0.is_empty()) {
+            return;
+        }
+        @local_2 = array<string>();
+        local_3 = 0;
+        for (; local_3 < arg0.get_length(); local_3++) {
+            if ((arg0[local_3] < 0) || (arg0[local_3] >= party.get_length())) {
+                arg0.remove_at(local_3);
+                local_3--;
+                continue;
+            }
+            local_6 = "";
+            @local_7 = this;
+            @local_8 = player;
+            if ((local_7 is local_8) || (party[arg0[local_3]].nickname != "")) {
+                @local_7 = this;
+                @local_8 = player;
+                if ((local_7 !is local_8) && (party[arg0[local_3]].nickname != "")) {
+                    local_6 = "%&%";
+                }
+                local_6 += party[arg0[local_3]].display_name;
+            } else {
+                local_6 = party[arg0[local_3]].name;
+            }
+            local_2.insert_last(local_6);
+        }
+        local_6 = (name + " sent out ");
+        @local_8 = player;
+        @local_7 = this;
+        if (local_8 is local_7) {
+            local_6 = "go, ";
+        } else {
+            @local_13 = local_2;
+            @local_13 = combine_duplicates(local_13, true);
+            @local_2 = local_13;
+        }
+        local_15 = "and";
+        @local_13 = local_2;
+        local_6 += combine_strings(local_13, local_15);
+        @local_16 = array<character@>();
+        local_3 = arg0.get_length();
+        for (local_17 = 0; local_17 < local_3; local_17++) {
+            @local_18 = party[arg0[local_17]];
+            local_16.insert_last(local_18);
+            @local_7 = this;
+            @local_19 = local_18;
+            fight.add_battler(local_19, local_7, arg1);
+        }
+        @local_21 = send_out_container();
+        local_21.send_out_text = local_6;
+        local_21.creatures = local_16;
+        @local_7 = this;
+        @local_21.the_tamer = local_7;
+        if (arg2) {
+            @local_22 = local_21;
+            process_send_out_queue(local_22);
+        } else {
+            send_out_queue.insert_last(local_21);
+        }
+    }
+
+    character@ choose_manamon(bool arg0 = false, string arg1 = "", character@ arg2 = null, bool arg3 = false)
+    {
+        int local_3;
+        character@ local_4;
+        character@ local_5;
+        character@[]@ local_6;
+        character@ local_7;
+        int local_10;
+        string local_11;
+        int local_13;
+        string local_20;
+        string local_9;
+        battle@ local_26;
+        battle@ local_27;
+        character@ local_28;
+        if (arg1 == "") {
+            arg1 = "Select the manamon to use.";
+        }
+        local_3 = 1;
+        @local_4 = arg2;
+        @local_5 = null;
+        if (local_4 !is local_5) {
+            @local_4 = arg2;
+            @local_6 = party;
+            local_3 = get_party_member_index(local_6, local_4);
+            local_3++;
+        }
+        while (true) {
+            @local_6 = party;
+            @local_4 = select_party_member(local_6, arg0, arg1, local_3, true);
+            @local_7 = local_4;
+            @local_5 = null;
+            if (local_7 is local_5) {
+                return local_4;
+            }
+            local_10 = 1;
+            while (true) {
+                if (false) {
+                    break;
+                }
+                menu_reset(false);
+                menu_add_item("Select", "select", false);
+                menu_add_item("Overview", "overview", false);
+                local_11 = (("What do you want to do with " + local_7.display_name) + "?");
+                local_13 = menu_run_extended(local_11, true, 1, true, true, true);
+                if (local_13 == 0) {
+                    local_10 = 0;
+                    break;
+                }
+                local_20 = menu_get_item_name(local_13);
+                if (local_20 == "select") {
+                    break;
+                }
+                if (local_20 == "overview") {
+                    @local_5 = local_7;
+                    overview_menu(local_5, false);
+                }
+            }
+            if (local_10 == 0) {
+                continue;
+            }
+            if (local_7.stat[0].current < 1.0) {
+                local_9 = (local_7.display_name + " is too tired to fight.");
+                speak(local_9, true, true, true);
+                continue;
+            }
+            @local_26 = fight;
+            @local_27 = null;
+            @local_4 = local_7;
+            if ((local_26 !is local_27) && fight.is_participating(local_4)) {
+                local_11 = (local_7.display_name + " is already participating in the battle");
+                speak(local_11, true, true, true);
+                continue;
+            }
+            @local_28 = arg2;
+            if (local_7 is local_28) {
+                speak("You cannot substitute for yourself!", true, true, true);
+                continue;
+            }
+            break;
+        }
+        return local_7;
+    }
+
+    character@ computer_choose_manamon(character@[]@ arg0)
+    {
+        character@ local_1;
+        @local_1 = get_next_inactive_manamon(party);
+        return local_1;
+    }
+
+    void create(int arg0, string arg1, int arg2, int arg3 = 0)
+    {
+        tamer_class@ local_2;
+        string local_3;
+        this.reset(false);
+        @local_2 = get_tamer_class(arg0);
+        this.set_tamer_type(local_2);
+        local_3 = arg1;
+        this.set_name(local_3);
+        battle_count = arg3;
+        gender = arg2;
+        this.give_party();
+    }
+
+    void give_party()
+    {
+        @party = array<character@>();
+    }
+
+    void set_tamer_type(tamer_class@ arg0)
+    {
+        int[]@ local_3;
+        int[]@ local_2;
+        int local_4;
+        int local_5;
+        @tamer_type = arg0;
+        left_sight = tamer_type.left_sight;
+        right_sight = tamer_type.right_sight;
+        behind_sight = tamer_type.behind_sight;
+        front_sight = tamer_type.front_sight;
+        @local_3 = tamer_type.default_items;
+        @local_2 = local_3;
+        local_4 = local_2.get_length();
+        for (local_5 = 0; local_5 < local_4; local_5++) {
+            this.add_item(local_2[local_5], 0, -1);
+        }
+    }
+
+    void add_manamon(character@ arg0, bool arg1 = false)
+    {
+        character@ local_1;
+        character@ local_2;
+        character@[]@ local_4;
+        tamer@ local_5;
+        @local_1 = arg0;
+        @local_2 = null;
+        if (local_1 is local_2) {
+            return;
+        }
+        if (!arg1) {
+            arg0.force_deviant(false);
+        }
+        @local_4 = party;
+        @arg0.owner_party = local_4;
+        @local_5 = this;
+        @arg0.owner_tamer = local_5;
+        if (!is_main_character) {
+            arg0.can_get_experience = false;
+            arg0.save_variation_info = false;
+        }
+        party.insert_last(arg0);
+    }
+
+    character@ add_manamon(int arg0, int arg1, bool arg2 = false, int arg3 = - 1)
+    {
+        character@ local_1;
+        character@ local_4;
+        @local_1 = create_manamon(arg0, null, arg1, false);
+        @local_4 = local_1;
+        this.add_manamon(local_4, false);
+        if (arg2) {
+            local_1.assign_even_tp(-1);
+        }
+        if (arg3 > -1) {
+            local_1.assign_flat_variation(arg3);
+        }
+        return local_1;
+    }
+
+    double victory_gold()
+    {
+        double local_2;
+        int local_5;
+        int local_7;
+        local_2 = 0.0;
+        local_5 = party.get_length();
+        for (local_7 = 0; local_7 < local_5; local_7++) {
+            local_2 += party[local_7].get_gold_for_kill();
+        }
+        return local_2 + (((double(this.get_intellect()) / 2.15) * (double(party.get_length()) / 1.5)) / 1.7500000000000002);
+    }
+
+    void set_sight(int arg0, int arg1, int arg2, int arg3)
+    {
+        left_sight = arg0;
+        right_sight = arg1;
+        front_sight = arg2;
+        behind_sight = arg3;
+        if (right_sight < 0) {
+            right_sight = left_sight;
+        }
+        if (front_sight < 0) {
+            front_sight = behind_sight;
+        }
+    }
+
+    void set_field_creatures(int arg0)
+    {
+        allowed_creatures_on_field = arg0;
+    }
+
+    void after_battle()
+    {
+        if (is_main_character) {
+            allowed_creatures_on_field = -1;
+        }
+    }
+
+    string get_intro_bgm()
+    {
+        if (intro_bgm != "") {
+            return intro_bgm;
+        }
+        if (tamer_type.bgm != "") {
+            return tamer_type.bgm;
+        }
+        if (gender == 0) {
+            return tamer_type.male_bgm;
+        }
+        if (gender == 1) {
+            return tamer_type.female_bgm;
+        }
+        return "";
+    }
+
+    int get_intellect()
+    {
+        if (intellect > 0) {
+            return intellect;
+        }
+        return tamer_type.intellect;
+    }
+
+    tamer@ finalize()
+    {
+        tamer@ local_1;
+        int local_2;
+        int local_4;
+        tamer@ local_5;
+        @local_1 = tamer();
+        local_1 = this;
+        tamers.insert_last(local_1);
+        local_2 = local_1.party.get_length();
+        for (local_4 = 0; local_4 < local_2; local_4++) {
+            @local_5 = local_1;
+            @local_1.party[local_4].owner_tamer = local_5;
+        }
+        return local_1;
+    }
+
+    void set_partner(tamer@ arg0, bool arg1 = true)
+    {
+        arg0.temp_partner = arg1;
+        partners.insert_last(arg0);
+    }
+
+    void set_partner(int arg0, string arg1, int arg2 = 0)
+    {
+        int local_4;
+        string local_2;
+        tamer@ local_3;
+        local_4 = 1;
+        local_2 = arg1;
+        @local_3 = get_tamer(arg0, local_2, arg2, false);
+        this.set_partner(local_3, (local_4 != 0));
+    }
+
+    void remove_partner(tamer@ arg0)
+    {
+        int local_1;
+        int local_3;
+        tamer@ local_4;
+        tamer@ local_5;
+        local_1 = partners.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_4 = partners[local_3];
+            @local_5 = arg0;
+            if (local_4 is local_5) {
+                partners.remove_at(local_3);
+                return;
+            }
+        }
+    }
+
+    void remove_partner(int arg0)
+    {
+        tamer@ local_3;
+        if ((arg0 <= 0) || (arg0 >= partners.get_length())) {
+            return;
+        }
+        @local_3 = partners[arg0];
+        this.remove_partner(local_3);
+    }
+
+    void add_item(collect@ arg0, int arg1 = restriction_none, int arg2 = - 1)
+    {
+        item_restriction@ local_1;
+        inventory.insert_last(arg0);
+        @local_1 = item_restriction();
+        local_1.add_restriction(arg1, arg2);
+        item_restrictions.insert_last(local_1);
+    }
+
+    void add_item(int arg0, int arg1 = restriction_none, int arg2 = - 1)
+    {
+        this.add_item(generate_item(arg0, 1), arg1, arg2);
+    }
+
+    item@ get_item(int arg0)
+    {
+        int local_1;
+        int local_3;
+        item@ local_5;
+        local_1 = inventory.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (inventory[local_3].get_item_type() == arg0) {
+                @local_5 = cast<item@>(inventory[local_3]);
+                return local_5;
+            }
+        }
+        return null;
+    }
+
+    void remove_partner(int arg0, string arg1, int arg2 = 0)
+    {
+        this.remove_partner(find_tamer(arg0, arg1, arg2, partners));
+    }
+
+    void serialize_partners(dictionary@ arg0, string arg1)
+    {
+        int local_1;
+        string local_4;
+        int local_7;
+        string local_3;
+        string local_8;
+        string local_9;
+        local_1 = partners.get_length();
+        local_4 = (arg1 + "partners");
+        arg0.set(local_4, int64(local_1));
+        for (local_7 = 0; local_7 < local_1; local_7++) {
+            local_4 = (arg1 + "partners");
+            local_3 = (local_4 + local_7);
+            local_8 = (local_3 + "tamer_type");
+            arg0.set(local_8, int64(partners[local_7].tamer_type.id));
+            local_8 = (arg1 + "partners");
+            local_3 = (local_8 + local_7);
+            local_8 = (local_3 + "internal_name");
+            arg0.set(local_8, partners[local_7].internal_name);
+            local_8 = (arg1 + "partners");
+            local_9 = (local_8 + local_7);
+            local_8 = (local_9 + "battle_count");
+            arg0.set(local_8, int64(partners[local_7].battle_count));
+        }
+    }
+
+    void deserialize_partners(dictionary@ arg0, string arg1)
+    {
+        int64 __nvgt_out_7_30;
+        bool __nvgt_ret_30;
+        int local_1;
+        int local_9;
+        int64 __nvgt_out_7_114;
+        string __nvgt_out_14_176;
+        int64 __nvgt_out_7_236;
+        bool __nvgt_ret_236;
+        string local_15;
+        __nvgt_ret_30 = arg0.get((arg1 + "partners"), __nvgt_out_7_30);
+        local_1 = int(__nvgt_out_7_30);
+        if (!__nvgt_ret_30) {
+            local_1 = 0;
+        }
+        for (local_9 = 0; local_9 < local_1; local_9++) {
+            arg0.get((((arg1 + "partners") + local_9) + "tamer_type"), __nvgt_out_7_114);
+            arg0.get((((arg1 + "partners") + local_9) + "internal_name"), __nvgt_out_14_176);
+            __nvgt_ret_236 = arg0.get((((arg1 + "partners") + local_9) + "battle_count"), __nvgt_out_7_236);
+            local_15 = __nvgt_out_14_176;
+            this.set_partner(int(__nvgt_out_7_114), local_15, int(__nvgt_out_7_236));
+        }
+    }
+
+    void set_path(int arg0, int arg1, int arg2, int arg3, int arg4 = 300)
+    {
+        left_walk_range = arg0;
+        right_walk_range = arg2;
+        forward_walk_range = arg1;
+        backward_walk_range = arg3;
+        walking_speed = arg4;
+    }
+
+    int get_highest_level()
+    {
+        int local_1;
+        int local_3;
+        int local_4;
+        character@ local_6;
+        character@ local_7;
+        local_1 = party.get_length();
+        local_3 = 0;
+        local_4 = 0;
+        for (; local_4 < local_1; local_4++) {
+            @local_6 = party[local_4];
+            @local_7 = null;
+            if (local_6 is local_7) {
+                continue;
+            }
+            if (party[local_4].level <= local_3) {
+                continue;
+            }
+            local_3 = party[local_4].level;
+        }
+        return local_3;
+    }
+
+    void serialize_restrictions(dictionary@ arg0, string arg1)
+    {
+        int local_1;
+        int local_7;
+        string local_8;
+        dictionary@ local_9;
+        local_1 = item_restrictions.get_length();
+        arg0.set((arg1 + "restrictions"), int64(local_1));
+        for (local_7 = 0; local_7 < local_1; local_7++) {
+            local_8 = ((arg1 + "restrictions_") + local_7);
+            @local_9 = arg0;
+            item_restrictions[local_7].serialize(local_9, local_8);
+        }
+    }
+
+    void deserialize_restrictions(dictionary@ arg0, string arg1)
+    {
+        int local_1;
+        int64 __nvgt_out_6_30;
+        bool __nvgt_ret_30;
+        int local_8;
+        item_restriction@ local_9;
+        item_restriction@ local_10;
+        string local_11;
+        dictionary@ local_12;
+        __nvgt_ret_30 = arg0.get((arg1 + "restrictions"), __nvgt_out_6_30);
+        local_1 = int(__nvgt_out_6_30);
+        item_restrictions.resize(int(__nvgt_out_6_30));
+        for (local_8 = 0; local_8 < local_1; local_8++) {
+            @local_9 = item_restriction();
+            @local_10 = local_9;
+            @item_restrictions[local_8] = local_10;
+            local_11 = ((arg1 + "restrictions_") + local_8);
+            @local_12 = arg0;
+            item_restrictions[local_8].deserialize(local_12, local_11);
+        }
+    }
+
+    void serialize(dictionary@ arg0, string arg1)
+    {
+        string local_7;
+        dictionary@ local_8;
+        character@[]@ local_9;
+        collect@[]@ local_10;
+        arg0.set((arg1 + "tamer_type_id"), int64(tamer_type.id));
+        arg0.set((arg1 + "intro_text"), intro_text);
+        arg0.set((arg1 + "defeat_text"), defeat_text);
+        arg0.set((arg1 + "field_text"), field_text);
+        arg0.set((arg1 + "battle_count"), int64(battle_count));
+        arg0.set((arg1 + "name"), name);
+        arg0.set((arg1 + "tamer_id"), tamer_id);
+        arg0.set((arg1 + "internal_name"), internal_name);
+        arg0.set((arg1 + "gender"), int64(gender));
+        arg0.set((arg1 + "gold_bonus"), int64(gold_bonus));
+        arg0.set((arg1 + "intro_bgm"), intro_bgm);
+        arg0.set((arg1 + "battle_bgm"), battle_bgm);
+        arg0.set((arg1 + "left_sight"), int64(left_sight));
+        arg0.set((arg1 + "right_sight"), int64(right_sight));
+        arg0.set((arg1 + "behind_sight"), int64(behind_sight));
+        arg0.set((arg1 + "front_sight"), int64(front_sight));
+        arg0.set((arg1 + "left_walk_range"), int64(left_walk_range));
+        arg0.set((arg1 + "right_walk_range"), int64(right_walk_range));
+        arg0.set((arg1 + "forward_walk_range"), int64(forward_walk_range));
+        arg0.set((arg1 + "backward_walk_range"), int64(backward_walk_range));
+        arg0.set((arg1 + "walking_speed"), int64(walking_speed));
+        arg0.set((arg1 + "allowed_creatures_on_field"), int64(allowed_creatures_on_field));
+        arg0.set((arg1 + "intellect"), int64(intellect));
+        local_7 = (arg1 + "party");
+        @local_8 = arg0;
+        @local_9 = party;
+        serialize_party(local_9, local_8, local_7);
+        @local_10 = inventory;
+        local_7 = (arg1 + "inventory");
+        @local_8 = arg0;
+        serialize_items(local_8, local_7, local_10);
+        @local_8 = arg0;
+        this.serialize_restrictions(local_8, arg1);
+    }
+
+    void deserialize(dictionary@ arg0, string arg1, bool arg2 = false)
+    {
+        int64 __nvgt_out_5_21;
+        tamer_class@ local_8;
+        string __nvgt_out_9_65;
+        bool __nvgt_ret_65;
+        string __nvgt_out_9_107;
+        bool __nvgt_ret_107;
+        string __nvgt_out_9_149;
+        bool __nvgt_ret_149;
+        int64 __nvgt_out_5_186;
+        string __nvgt_out_3_222;
+        bool __nvgt_ret_222;
+        string __nvgt_out_3_264;
+        bool __nvgt_ret_264;
+        string __nvgt_out_3_306;
+        bool __nvgt_ret_306;
+        int64 __nvgt_out_5_343;
+        int64 __nvgt_out_5_374;
+        string __nvgt_out_9_410;
+        bool __nvgt_ret_410;
+        string __nvgt_out_9_452;
+        bool __nvgt_ret_452;
+        int64 __nvgt_out_5_489;
+        int64 __nvgt_out_5_520;
+        int64 __nvgt_out_5_551;
+        int64 __nvgt_out_5_582;
+        int64 __nvgt_out_5_613;
+        int64 __nvgt_out_5_644;
+        int64 __nvgt_out_5_675;
+        int64 __nvgt_out_5_706;
+        int64 __nvgt_out_5_737;
+        int64 __nvgt_out_5_768;
+        int64 __nvgt_out_5_799;
+        tamer@ local_10;
+        string local_11;
+        dictionary@ local_12;
+        character@[]@ local_13;
+        tamer@ local_14;
+        int local_15;
+        int local_16;
+        collect@[]@ local_17;
+        arg0.get((arg1 + "tamer_type_id"), __nvgt_out_5_21);
+        @local_8 = get_tamer_class(int(__nvgt_out_5_21));
+        this.set_tamer_type(local_8);
+        __nvgt_ret_65 = arg0.get((arg1 + "intro_text"), __nvgt_out_9_65);
+        intro_text = __nvgt_out_9_65;
+        __nvgt_ret_107 = arg0.get((arg1 + "defeat_text"), __nvgt_out_9_107);
+        defeat_text = __nvgt_out_9_107;
+        __nvgt_ret_149 = arg0.get((arg1 + "field_text"), __nvgt_out_9_149);
+        field_text = __nvgt_out_9_149;
+        arg0.get((arg1 + "battle_count"), __nvgt_out_5_186);
+        battle_count = int(__nvgt_out_5_186);
+        __nvgt_ret_222 = arg0.get((arg1 + "name"), __nvgt_out_3_222);
+        name = __nvgt_out_3_222;
+        __nvgt_ret_264 = arg0.get((arg1 + "tamer_id"), __nvgt_out_3_264);
+        tamer_id = __nvgt_out_3_264;
+        __nvgt_ret_306 = arg0.get((arg1 + "internal_name"), __nvgt_out_3_306);
+        internal_name = __nvgt_out_3_306;
+        arg0.get((arg1 + "gender"), __nvgt_out_5_343);
+        gender = int(__nvgt_out_5_343);
+        arg0.get((arg1 + "gold_bonus"), __nvgt_out_5_374);
+        gold_bonus = int(__nvgt_out_5_374);
+        __nvgt_ret_410 = arg0.get((arg1 + "intro_bgm"), __nvgt_out_9_410);
+        intro_bgm = __nvgt_out_9_410;
+        __nvgt_ret_452 = arg0.get((arg1 + "battle_bgm"), __nvgt_out_9_452);
+        battle_bgm = __nvgt_out_9_452;
+        arg0.get((arg1 + "left_sight"), __nvgt_out_5_489);
+        left_sight = int(__nvgt_out_5_489);
+        arg0.get((arg1 + "right_sight"), __nvgt_out_5_520);
+        right_sight = int(__nvgt_out_5_520);
+        arg0.get((arg1 + "behind_sight"), __nvgt_out_5_551);
+        behind_sight = int(__nvgt_out_5_551);
+        arg0.get((arg1 + "front_sight"), __nvgt_out_5_582);
+        front_sight = int(__nvgt_out_5_582);
+        arg0.get((arg1 + "left_walk_range"), __nvgt_out_5_613);
+        left_walk_range = int(__nvgt_out_5_613);
+        arg0.get((arg1 + "right_walk_range"), __nvgt_out_5_644);
+        right_walk_range = int(__nvgt_out_5_644);
+        arg0.get((arg1 + "forward_walk_range"), __nvgt_out_5_675);
+        forward_walk_range = int(__nvgt_out_5_675);
+        arg0.get((arg1 + "backward_walk_range"), __nvgt_out_5_706);
+        backward_walk_range = int(__nvgt_out_5_706);
+        arg0.get((arg1 + "walking_speed"), __nvgt_out_5_737);
+        walking_speed = int(__nvgt_out_5_737);
+        arg0.get((arg1 + "allowed_creatures_on_field"), __nvgt_out_5_768);
+        allowed_creatures_on_field = int(__nvgt_out_5_768);
+        arg0.get((arg1 + "intellect"), __nvgt_out_5_799);
+        intellect = int(__nvgt_out_5_799);
+        if (arg2) {
+            return;
+        }
+        this.give_party();
+        @local_10 = this;
+        local_11 = (arg1 + "party");
+        @local_12 = arg0;
+        @local_13 = party;
+        deserialize_party(local_13, local_12, local_11, local_10);
+        @local_10 = this;
+        @local_14 = player;
+        if (local_10 !is local_14) {
+            local_15 = party.get_length();
+            for (local_16 = 0; local_16 < local_15; local_16++) {
+                @local_13 = party;
+                party[local_16].can_get_experience = false;
+            }
+        }
+        inventory.resize(0);
+        @local_17 = inventory;
+        local_11 = (arg1 + "inventory");
+        @local_12 = arg0;
+        deserialize_items(local_12, local_11, local_17);
+        @local_12 = arg0;
+        this.deserialize_restrictions(local_12, arg1);
+    }
+
+    int get_average_level()
+    {
+        int local_1;
+        int local_3;
+        int local_4;
+        local_1 = party.get_length();
+        local_3 = 0;
+        for (local_4 = 0; local_4 < local_1; local_4++) {
+            local_3 += party[local_4].level;
+        }
+        return int(round(double((local_3 / local_1)), 0));
+    }
+
+    bool act(turn@ arg0)
+    {
+        item@ __nvgt_ret_3;
+        item@ local_4;
+        character@ local_5;
+        character@ local_1;
+        item@ local_2;
+        character@ local_3;
+        turn@ local_7;
+        @__nvgt_ret_3 = this.find_item_to_use(local_3);
+        @local_4 = __nvgt_ret_3;
+        @local_5 = local_3;
+        @local_1 = local_5;
+        @local_2 = local_4;
+        @local_4 = null;
+        if (local_2 !is local_4) {
+            @local_3 = local_1;
+            @local_4 = local_2;
+            @local_7 = arg0;
+            this.use_item(local_7, local_4, local_3);
+            return true;
+        }
+        return false;
+    }
+
+    item@ find_item_to_use(character@&out arg0)
+    {
+        int local_1;
+        int local_3;
+        character@ local_5;
+        item@ local_19;
+        item@ local_20;
+        local_1 = party.get_length();
+        local_3 = 0;
+        for (; local_3 < local_1; local_3++) {
+            @local_5 = party[local_3];
+            if (party[local_3].is_dead() || !fight.is_participating(local_5)) {
+                continue;
+            }
+            if (int(get_percent(party[local_3].stat[0].base, party[local_3].stat[0].current)) > 25) {
+                continue;
+            }
+            @local_5 = party[local_3];
+            @local_19 = this.get_healer_item(local_5);
+            @local_20 = null;
+            if (local_19 is local_20) {
+                continue;
+            }
+            @local_5 = party[local_3];
+            @arg0 = local_5;
+            return local_19;
+        }
+        return null;
+    }
+
+    item@ get_healer_item(character@ arg0)
+    {
+        int local_1;
+        int local_3;
+        item@ local_4;
+        item@ local_5;
+        character@ local_6;
+        local_1 = inventory.get_length();
+        local_3 = 0;
+        for (; local_3 < local_1; local_3++) {
+            @local_4 = cast<item@>(inventory[local_3]);
+            if (local_4.is_healer_item()) {
+                @local_5 = cast<item@>(inventory[local_3]);
+                @local_6 = arg0;
+                if (!this.target_can_use_item(local_6, local_5)) {
+                    continue;
+                }
+                @local_5 = cast<item@>(inventory[local_3]);
+                return local_5;
+            }
+        }
+        return null;
+    }
+
+    void use_item(turn@ arg0, item@ arg1, character@ arg2)
+    {
+        string local_6;
+        tamer@ local_9;
+        collect@[]@ local_10;
+        @arg1.user = arg2;
+        local_6 = ((((tamer_type.name + " ") + name) + " used ") + a_or_an(arg1.name, false, false));
+        battle_message(local_6, false);
+        if (arg1.use()) {
+            arg1.take_away_quantity();
+        }
+        @local_9 = this;
+        @local_10 = inventory;
+        cleanup_items(local_10, local_9);
+    }
+
+    int get_item_index(item@ arg0)
+    {
+        int local_1;
+        int local_3;
+        collect@ local_4;
+        collect@ local_5;
+        local_1 = inventory.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_4 = arg0;
+            @local_5 = inventory[local_3];
+            if (local_4 is local_5) {
+                return local_3;
+            }
+        }
+        return -1;
+    }
+
+    bool target_can_use_item(character@ arg0, item@ arg1)
+    {
+        item@ local_2;
+        item_restriction_entry@[]@ local_5;
+        item_restriction_entry@[]@ local_4;
+        character@ local_6;
+        @local_2 = arg1;
+        @local_5 = this.get_item_restrictions(this.get_item_index(local_2));
+        @local_4 = array<item_restriction_entry@>();
+        @local_4 = local_5;
+        @local_5 = local_4;
+        @local_6 = arg0;
+        return this.meets_all_restrictions(local_6, local_5);
+    }
+
+    bool meets_restriction(character@ arg0, item_restriction_entry@ arg1)
+    {
+        if (arg1.type == 1) {
+            if (arg1.value != arg0.type) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    bool meets_all_restrictions(character@ arg0, item_restriction_entry@[]@ arg1)
+    {
+        int local_1;
+        int local_3;
+        item_restriction_entry@ local_4;
+        character@ local_5;
+        local_1 = arg1.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_4 = arg1[local_3];
+            @local_5 = arg0;
+            if (!this.meets_restriction(local_5, local_4)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    item_restriction_entry@[]@ get_item_restrictions(int arg0)
+    {
+        return item_restrictions[arg0].entries;
+    }
+
+    string get_full_name()
+    {
+        return (tamer_type.name + " ") + name;
+    }
+
+    bool ignore_exp_level_cut()
+    {
+        tamer_class@ local_1;
+        tamer_class@ local_2;
+        @local_1 = tamer_type;
+        @local_2 = null;
+        if ((local_1 !is local_2) && ((tamer_type.id == 36) || (tamer_type.id == 37))) {
+            return true;
+        }
+        return false;
+    }
+
+    void generate_tamer_id()
+    {
+        tamer_id = ::generate_tamer_id(name);
+    }
+
+    int get_gold_bonus()
+    {
+        return tamer_type.get_gold_bonus() + gold_bonus;
+    }
+
+    int get_creatures_on_field()
+    {
+        character@[]@ local_2;
+        character@[]@ local_1;
+        int local_3;
+        int local_5;
+        int local_6;
+        tamer@ local_8;
+        tamer@ local_7;
+        @local_2 = fight.battler_list;
+        @local_1 = local_2;
+        local_3 = local_1.get_length();
+        local_5 = 0;
+        for (local_6 = 0; local_6 < local_3; local_6++) {
+            @local_8 = local_1[local_6].owner_tamer;
+            @local_7 = this;
+            if (local_8 is local_7) {
+                local_5++;
+            }
+        }
+        return local_5;
+    }
+
+    bool has_all_allowed_creatures_on_field()
+    {
+        if (this.get_creatures_on_field() < allowed_creatures_on_field) {
+            return false;
+        }
+        return true;
+    }
+
+}

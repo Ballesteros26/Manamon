@@ -1,0 +1,138 @@
+// includes/classes/dynamic_ambience.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class dynamic_ambience : interact {
+    ambience_helper@[] ambiences;
+    int distance_from_player;
+    double sounds_volume;
+
+    dynamic_ambience() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        interact::reset();
+        this.type = 19;
+        this.solid = false;
+        this.volume_step = 0.4000000059604645;
+        this.pan_step = 0.4000000059604645;
+        this.max_distance = 0;
+        distance_from_player = 50;
+        this.always_act = true;
+        sounds_volume = 0.0;
+    }
+
+    void act()
+    {
+        int local_1;
+        int local_3;
+        int __nvgt_out_9_125;
+        int __nvgt_out_2_125;
+        string local_26;
+        local_1 = ambiences.get_length();
+        local_3 = 0;
+        for (; local_3 < local_1; local_3++) {
+            if (ambiences[local_3].spawn_time.get_elapsed() < double(ambiences[local_3].next_spawn_time)) {
+                continue;
+            }
+            ambiences[local_3].spawn_time.restart();
+            ambiences[local_3].next_spawn_time = random(int((double(ambiences[local_3].ms_frequency) / 1.5)), (ambiences[local_3].ms_frequency * 2));
+            this.find_good_position(__nvgt_out_9_125, __nvgt_out_2_125);
+            pool.volume_step = this.volume_step;
+            pool.pan_step = this.pan_step;
+            pool.max_distance = this.max_distance;
+            local_26 = (((("sounds/dynamic_ambience/" + ambiences[local_3].data) + "/") + random(1, ambiences[local_3].variations)) + ".wav");
+            pool.play_extended_2d(local_26, xpos, ypos, __nvgt_out_9_125, __nvgt_out_2_125, 0, 0, 0, 0, false, 0.0, 0.0, float(sounds_volume), 100.0, false);
+            restore_pool_defaults();
+        }
+    }
+
+    void pause_actions()
+    {
+        int local_1;
+        int local_3;
+        interact::pause_actions();
+        local_1 = ambiences.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            ambiences[local_3].pause_timer();
+        }
+    }
+
+    void resume_actions()
+    {
+        int local_1;
+        int local_3;
+        interact::resume_actions();
+        local_1 = ambiences.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            ambiences[local_3].resume_timer();
+        }
+    }
+
+    void enter_area()
+    {
+        int local_1;
+        int local_3;
+        interact::enter_area();
+        local_1 = ambiences.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            ambiences[local_3].spawn_time.restart();
+        }
+    }
+
+    void find_good_position(int&out arg0, int&out arg1)
+    {
+        arg0 = random((xpos - distance_from_player), (xpos + distance_from_player));
+        if (get_delta(xpos, arg0) < 15) {
+            if (arg0 < xpos) {
+                arg0 -= 15;
+            } else {
+                arg0 += 15;
+            }
+        }
+        arg1 = random((ypos - distance_from_player), (ypos + distance_from_player));
+        if (get_delta(ypos, arg1) < 15) {
+            if (arg1 < ypos) {
+                arg1 -= 15;
+                return;
+            }
+            arg1 += 15;
+        }
+    }
+
+    void add(string arg0, int arg1, int arg2 = 1, string arg3 = "")
+    {
+        ambience_helper@ local_1;
+        ambience_helper@ local_6;
+        @local_1 = ambience_helper();
+        local_1.data = (arg3 + arg0);
+        local_1.ms_frequency = arg1;
+        local_1.next_spawn_time = random(0, (arg1 * 2));
+        local_1.variations = arg2;
+        @local_6 = local_1;
+        ambiences.insert_last(local_6);
+    }
+
+    void manage_far_away(bool arg0)
+    {
+        int local_3;
+        int local_2;
+        if (!arg0) {
+            local_2 = ambiences.get_length();
+            for (local_3 = 0; local_3 < local_2; local_3++) {
+                ambiences[local_3].pause_timer();
+            }
+        }
+        if (arg0) {
+            local_3 = ambiences.get_length();
+            for (local_2 = 0; local_2 < local_3; local_2++) {
+                ambiences[local_2].resume_timer();
+            }
+        }
+    }
+
+}

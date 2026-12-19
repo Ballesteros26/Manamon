@@ -1,0 +1,35 @@
+// includes/classes/item_restriction_entry.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class item_restriction_entry {
+    int type;
+    int value;
+
+    item_restriction_entry() {
+    }
+
+    void serialize(dictionary@ arg0, string arg1)
+    {
+        string local_2;
+        local_2 = (arg1 + "type");
+        arg0.set(local_2, int64(type));
+        local_2 = (arg1 + "value");
+        arg0.set(local_2, int64(value));
+    }
+
+    void deserialize(dictionary@ arg0, string arg1)
+    {
+        string local_2;
+        int64 __nvgt_out_4_21;
+        int64 __nvgt_out_4_52;
+        local_2 = (arg1 + "type");
+        arg0.get(local_2, __nvgt_out_4_21);
+        type = int(__nvgt_out_4_21);
+        local_2 = (arg1 + "value");
+        arg0.get(local_2, __nvgt_out_4_52);
+        value = int(__nvgt_out_4_52);
+    }
+
+}

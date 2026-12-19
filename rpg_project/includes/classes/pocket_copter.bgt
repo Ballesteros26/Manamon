@@ -1,0 +1,62 @@
+// includes/classes/pocket_copter.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class pocket_copter : key_item, collect {
+
+    pocket_copter() {
+        super();
+    }
+
+    void reset()
+    {
+        string local_3;
+        key_item::reset();
+        this.type = 33;
+        this.field_item = true;
+        local_3 = "Pocket Copter";
+        this.set_name(local_3);
+        this.description = "A small cube which can magically expand into a small helicopter. The helicopter can take you back to any town you have previously visited.";
+    }
+
+    bool use()
+    {
+        map@ local_1;
+        map@ local_2;
+        int local_8;
+        int local_9;
+        map@ local_10;
+        string local_7;
+        datapoint@ local_21;
+        datapoint@ local_20;
+        @local_1 = current_map;
+        @local_2 = null;
+        if ((local_1 !is local_2) && !current_map.allow_pocket_copter()) {
+            speak("It can't be used here.", true, true, true);
+            return false;
+        }
+        local_8 = fly_points.get_length();
+        if (local_8 <= 0) {
+            speak("There are no destinations available.", true, true, true);
+            return false;
+        }
+        menu_reset(false);
+        for (local_9 = 0; local_9 < local_8; local_9++) {
+            @local_10 = map_from_name(fly_points[local_9].internal_name);
+            local_7 = string(local_9);
+            menu_add_item(local_10.name, local_7, false);
+        }
+        local_9 = menu_run_extended("Where would you like to fly to?", true, 1, true, false, true);
+        if (local_9 == 0) {
+            return false;
+        }
+        @local_21 = @fly_points[int(string_to_number(menu_get_item_name(local_9)))];
+        @local_20 = local_21;
+        @local_1 = map_from_name(local_20.internal_name);
+        teleport(local_20.x, local_20.y, local_1, "items/helicopter", true, 1300);
+        this.exit_bag = true;
+        return true;
+    }
+
+}

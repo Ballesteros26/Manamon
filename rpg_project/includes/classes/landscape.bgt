@@ -1,0 +1,101 @@
+// includes/classes/landscape.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class landscape : interact {
+
+    landscape() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        interact::reset();
+        this.sound_file = "";
+        this.type = 40;
+        this.solid = false;
+        this.importance = -2;
+        this.temporary = true;
+        this.act_each_player_step = true;
+    }
+
+    void act()
+    {
+        tile@[][]@ local_4;
+        tile@[][]@ local_3;
+        int local_1;
+        int local_2;
+        @local_4 = current_map.world;
+        @local_3 = local_4;
+        vector local_5 = get_facing_position();
+        local_1 = int(local_5.x);
+        local_2 = int(local_5.y);
+        if ((local_1 < 0) || (local_2 < 0)) {
+            return;
+        }
+        if (local_2 >= current_map.level_height) {
+            return;
+        }
+        if (local_1 >= current_map.level_width) {
+            return;
+        }
+        if (local_3[local_1][local_2].id == 27) {
+            interact_with_deep_water(local_1, local_2);
+        }
+    }
+
+    void step_act(int arg0, int arg1)
+    {
+        tile@[][]@ local_4;
+        tile@[][]@ local_3;
+        tile@ local_6;
+        if ((arg0 < 0) || (arg1 < 0)) {
+            return;
+        }
+        @local_4 = current_map.world;
+        @local_3 = local_4;
+        @local_6 = local_3[arg0][arg1];
+        @local_6 = local_3[xpos][ypos];
+        if ((local_6 == 27) && (local_6 != 27)) {
+            leave_deep_water();
+        }
+    }
+
+    void serialize(dictionary@ arg0, string arg1)
+    {
+        string local_6;
+        dictionary@ local_7;
+        arg0.set((arg1 + "type"), int64(this.type));
+        local_6 = arg1;
+        @local_7 = arg0;
+        interact::save_position(local_7, local_6);
+    }
+
+    void deserialize(dictionary@ arg0, string arg1)
+    {
+        int64 __nvgt_out_4_21;
+        string local_7;
+        dictionary@ local_8;
+        arg0.get((arg1 + "type"), __nvgt_out_4_21);
+        this.type = int(__nvgt_out_4_21);
+        local_7 = arg1;
+        @local_8 = arg0;
+        interact::load_position(local_8, local_7);
+    }
+
+    void set_examined()
+    {
+    }
+
+    void get_examine_information()
+    {
+    }
+
+    bool can_collide(interact@ arg0)
+    {
+        return false;
+    }
+
+}

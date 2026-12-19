@@ -1,0 +1,861 @@
+// includes/functions/part_16.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+void faith_room_tablet_1(interact@ arg0)
+{
+    string local_3;
+    sound@ local_8;
+    string local_7;
+    local_3 = string("");
+    @local_8 = play_se("lock_crack", true, 0.0, 0, local_3, false);
+    local_7 = string("");
+    set_connection_lock(faith_room_door_1_slot, false, local_7, -1, false);
+    arg0.add_mode(1);
+}
+
+void battle_zeognioss(interact@ arg0)
+{
+    character@[]@ local_5;
+    character@ local_4;
+    battle@ local_7;
+    string local_11;
+    string local_10;
+    play_manamon_sfx(155, true, 0);
+    @local_5 = enemy_party;
+    @local_4 = create_manamon(155, local_5, 70, false);
+    local_4.intellect = 100;
+    @local_7 = normal_battle(false);
+    local_11 = ("The feral " + local_4.name);
+    local_10 = (local_11 + " looks meaningfully at you and begins to advance closer.");
+    local_7.feral_text_override = local_10;
+    local_7.bgm = "mythic_battle";
+    local_7.set_feral_victory_music();
+    local_7.start();
+    arg0.set_inactive();
+    add_to_postgame_counter();
+}
+
+void climb_to_shadow_rest_area(interact@ arg0)
+{
+    map@ local_11;
+    storyline_scroll("Its a metal post.", true, true, false);
+    if (!has_rope()) {
+        return;
+    }
+    if (multiple_choice("Would you like to use your rope to climb it?", "Climb post[nc]Stay here", "question", false, true, true) == 2) {
+        return;
+    }
+    @local_11 = map_from_name("manalith_rest_area");
+    teleport(48, 7, local_11, "interacts/climb_tree", true, 500);
+}
+
+void climb_down_from_shadow_rest_area(interact@ arg0)
+{
+    string local_6;
+    map@ local_10;
+    local_6 = "question";
+    if (multiple_choice("Ready to climb down?", "Yes[nc]No", local_6, false, true, true) == 2) {
+        return;
+    }
+    @local_10 = map_from_name("manalith_prison");
+    teleport(7, 11, local_10, "interacts/climb_tree", true, 500);
+}
+
+void irroadium_block(interact@ arg0)
+{
+    if (!beat_game) {
+        storyline_scroll("You may not pass.[/]Irroadium will not have weak worthless tamers in his inner-chamber, so you must prove yourself to be worthy first.", true, true, false);
+        restore_player_position();
+        return;
+    }
+    storyline_scroll("You have proven your value by becoming the master.[/]Irroadium beckons you onward.", true, true, false);
+    arg0.add_mode(1);
+}
+
+void battle_irroadium(interact@ arg0)
+{
+    character@[]@ local_8;
+    character@ local_7;
+    battle@ local_10;
+    play_manamon_sfx(161, true, 0);
+    storyline_scroll("Irroadium is still in his god form![/]Your going to have to subdue him once more before you have the means to capture him.", true, true, false);
+    irroadium_boss_battle(65, "Irroadium appears to be preparing for vengance.");
+    rest(2000);
+    play_manamon_sfx(156, true, 0);
+    rest(2000);
+    @local_8 = enemy_party;
+    @local_7 = create_manamon(156, local_8, 70, false);
+    local_7.intellect = 100;
+    @local_10 = normal_battle(false);
+    local_10.feral_text_override = (("The feral " + local_7.name) + " looks meaningfully at you and begins to advance toward you.");
+    local_10.bgm = "mythic_battle";
+    local_10.set_feral_victory_music();
+    local_10.start();
+    arg0.set_inactive();
+    add_to_postgame_counter();
+}
+
+void introducing_the_postgame(interact@ arg0)
+{
+    string local_3;
+    sound@ local_8;
+    int local_14;
+    local_3 = string("");
+    @local_8 = play_se("notice", false, 0.0, 0, local_3, false);
+    change_music("home", true, double(default_volume), true, true);
+    local_3 = (("Hey " + player.name) + "! Doctor Murettes and Sierra greeted me.[/]Oh, good morning, you two. I said.[/]I've been waiting for you to wake up and leave the house.");
+    storyline_scroll(local_3, true, true, false);
+    local_14 = multiple_choice("Why'd you sleep so late?", "I'm the master, I can do whatever I like[nc]I didn't sleep that late.[nc]Just shut up, would you?[nc]I've had a long journey, don't I deserve some shut-eye?", "question", false, true, true);
+    if (local_14 == 1) {
+        storyline_scroll("Well I like that! Sierra said sarcastically, but it was easy to tell she took it as a joke.", true, true, false);
+    }
+    if (local_14 == 2) {
+        storyline_scroll("Yeah, cause two hours past lunch time isn't late. Sierra said sarcastically.", true, true, false);
+    }
+    if (local_14 == 3) {
+        storyline_scroll("Shut up? Sierra said, her voice going unnaturally high for a moment.[/]I'll show you shut up!", true, true, false);
+    }
+    if (local_14 == 4) {
+        storyline_scroll("Getting some shut-eye is one thing, going into a frigglin coma is another. Sierra retorted.", true, true, false);
+    }
+    local_3 = (("Oh cut it out, children! Doctor Murettes exclaimed.[/]God, you send them on a life changing journey and they come back just the same.[/]Aw well.[/]Anyway, " + player.name) + ", we're here to tell you about conyoray city.[/]You won't have been there on your journey, no reason to.[/]But I and Sierra are going there to watch Tangeria's first voyage into space![/]The vibrogen rocket is launching in a few hours, do you want to come along with us?[/]Sounds great. I said.[/]Right then, I've already been there, so I'm just going to copter there.[/]You've never been there, though, so your going to have to take the long way.[/]You need to head west of Brightwater City in order to get there.[/]There's a tree you can climb in the southwest area of Brightwater.[/]Good luck!");
+    storyline_scroll(local_3, true, true, false);
+    arg0.add_mode(1);
+    global_interacts[crescent_walk_block_slot].set_inactive();
+}
+
+void climb_to_crescent_walk(interact@ arg0)
+{
+    string local_5;
+    string local_6;
+    string local_2;
+    map@ local_3;
+    local_5 = string("");
+    local_6 = string("");
+    local_2 = "crescent_walk";
+    @local_3 = map_from_name(local_2);
+    climb_rope(90, 90, local_3, true, local_6, local_5);
+}
+
+void climb_down_from_crescent_walk(interact@ arg0)
+{
+    string local_5;
+    string local_6;
+    string local_2;
+    map@ local_3;
+    local_5 = "Do you want to climb down to Brightwater City?";
+    local_6 = string("");
+    local_2 = "brightwater_city";
+    @local_3 = map_from_name(local_2);
+    climb_rope(1, 4, local_3, false, local_6, local_5);
+}
+
+void shadow_shop(interact@ arg0)
+{
+    string local_9;
+    int local_7;
+    shop@ local_11;
+    storyline_scroll("Hey there, kid![/]I'm trying to raise money to leave the Shadow Warrior organization.[/]As long as you promise to keep closed lips about this, I'll sell you some merchandise.", true, true, false);
+    local_9 = "What do you say?";
+    local_7 = multiple_choice(local_9, "I'll have a look[nc]Not now, thanks", "question", false, true, true);
+    if (local_7 == 1) {
+        @local_11 = shop();
+        local_11.add_item(2, -1);
+        local_11.add_item(16, -1);
+        local_11.add_item(37, -1);
+        local_11.add_item(43, -1);
+        local_11.add_item(45, -1);
+        local_11.add_item(35, -1);
+        local_11.add_item(19, -1);
+        local_11.add_equipment(53, -1);
+        local_11.add_equipment(54, -1);
+        local_11.add_equipment(55, -1);
+        local_11.add_equipment(59, -1);
+        local_11.run();
+        storyline_scroll("Provided I don't get caught, I'll be here if you want my services in the future.", true, true, false);
+    }
+    if (local_7 == 2) {
+        storyline_scroll("I understand.", true, true, false);
+    }
+}
+
+void getting_the_gamanet(interact@ arg0)
+{
+    string local_7;
+    sound@ local_10;
+    string local_9;
+    item@ local_14;
+    change_music("world04", true, double(default_volume), true, true);
+    rest(200);
+    local_7 = string("");
+    @local_10 = play_se("notice", true, 0.0, 0, local_7, false);
+    local_9 = (("Oh hello " + player.name) + ", remember me? Eleazar said as he approached me.[/]Oh, hello. I greeted.[/]I thought you didn't leave your house in Brightwater Trail ever.[/]No I do, I do. Eleazar replied.[/]This is my mother's house, I come to see her once a month.[/]Apart from that, I'm really in my house 90 percent of the time.[/]My research is very important.[/]Take my latest breakthrough, for example.[/]There is a very powerful Mananet called the Gamanet.[/]I've spent the last two years trying to replicate the Gamanet's amazing capabilities.[/]Just a week ago, I succeeded.[/]In fact, I don't have any need for it any more.[/]Here, you take it.[/]I'd wager you'd have more use for it than an old retired tamer like me.");
+    storyline_scroll(local_9, true, true, false);
+    local_7 = string("");
+    @local_14 = generate_item(68, 1);
+    get_item(local_14, local_7, false, true);
+    storyline_scroll("This highly rare and highly complicated Mananet will never fail to capture a Manamon, so use it carefully.[/]Well anyway, I just wanted to say hi.[/]I'm just about to head back to my house in Brightwater Trail, so I'll see you later!", true, true, false);
+    current_map.play_map_music();
+    arg0.add_mode(1);
+}
+
+void welcome_to_the_space_center(interact@ arg0)
+{
+    string local_9;
+    string local_6;
+    storyline_scroll("Hello![/]Welcome to the Conyoray Space Center!", true, true, false);
+    local_9 = "I take it your hear to watch the Vibrogen Rocket blast off?";
+    if (multiple_choice(local_9, "Yes[nc]No", "question", false, true, true) == 2) {
+        storyline_scroll("Oh.[/]Well alright, then.[/]I don't know why else you'd be here.", true, true, false);
+        return;
+    }
+    storyline_scroll("Of course you are, of course.[/]We're very proud of our work here, and we're happy Tangerian citizens, especially citizens as distinguished as yourself, our interested in our extraterestrial endeavors.[/]We hope to discover life on other planets and explore all of our magnificent world.[/]Well, you don't need to listen to me ramble like a bored receptionest.[/]I'll unlock the door to the yard out back where you'll have a front seat to the action as it were.", true, true, false);
+    local_6 = string("");
+    set_connection_lock(space_center_back_door_slot, false, local_6, -1, false);
+    arg0.add_mode(1);
+}
+
+void vibrogen_blast_off(interact@ arg0)
+{
+    string local_3;
+    sound@ local_8;
+    string local_7;
+    local_3 = string("");
+    @local_8 = play_se("notice", true, 0.0, 0, local_3, false);
+    storyline_scroll("Do you always have to show up late for everything? Sierra griped.[/]Well someone could have offered me a ride on her Pocket copter. I quipped.[/]My model of pocket copter can only carry one person at a time. She countered.[/]Right. I grunted.[/]Shhhh, it's about to launch!", true, true, false);
+    rest(2500);
+    local_3 = string("");
+    @local_8 = play_se("scene/vibrogen_rocket", true, 0.0, 0, local_3, false);
+    rest(2500);
+    local_3 = (("Wow " + player.name) + ", we've really witnessed history today. Sierra said.[/]Tangeria's first steps into outer space!");
+    storyline_scroll(local_3, true, true, false);
+    change_music("moment_of_peace", true, double(default_volume), true, true);
+    rest(5000);
+    local_3 = string("");
+    @local_8 = play_se("notice", true, 0.0, 0, local_3, false);
+    rest(250);
+    local_3 = (((((player.name + ", what are ya looking like that for? Sierra asked.[/]I was looking sadly at the spot where the Vibrogen rocket had just blasted off from.[/]Sorry Sierra. I said.[/]Your thinking about your Manamon journey, aren't you? Sierra asked.[/]Well, yeah. I said.[/]Why? She asked.[/]What about this event reminds you of your journey?[/]Well getting here for a start. I said.[/]Traveling along a path with tamers and feral Manamon to fight.[/]But really, I'm just remembering that time we stood on Paladin Point.[/]I was worried that if I didn't stop Octoross that he'd some day not only stop at our world, but maybe even try and expand his legacy to the stars.[/]I remember. Sierra said.[/]But you stopped him ") + player.name) + ".[/]Just barely. I said.[/]I keep wondering what might have happened if I had failed.[/]What if I had just chosen one attack differently against Irroadium, what if Irroadium had killed Yavon and Octoross was still alive.[/]You can't live your life thinking about what ifs ") + player.name) + ". Sierra said.[/]Just be thankful things turned out the way they did.[/]It could have been a lot worse.");
+    storyline_scroll(local_3, true, true, false);
+    play_map_music();
+    local_7 = (("Well, hate to break up the catch up, but we've got to go Sierra. Doctor Murettes said.[/]Alright mom. Sierra replied.[/]See ya " + player.name) + ".[/]Bye Sierra. I said.");
+    storyline_scroll(local_7, true, true, false);
+    arg0.add_mode(1);
+    add_to_postgame_counter();
+}
+
+void tabalus_block(interact@ arg0)
+{
+    if (manamon_table[155].caught && manamon_table[156].caught) {
+        storyline_scroll("There is a powerful mythic Manamon behind this door.[/]I'll leave now, so you can go through it.", true, true, false);
+        arg0.set_inactive();
+        return;
+    }
+    storyline_scroll("I'm not moving away from this door, ever!", true, true, false);
+}
+
+void battle_tabalus(interact@ arg0)
+{
+    character@[]@ local_5;
+    character@ local_4;
+    battle@ local_7;
+    string local_11;
+    string local_10;
+    play_manamon_sfx(157, true, 0);
+    @local_5 = enemy_party;
+    @local_4 = create_manamon(157, local_5, 80, false);
+    local_4.intellect = 100;
+    @local_7 = normal_battle(false);
+    local_11 = ("The feral " + local_4.name);
+    local_10 = (local_11 + " looks meaningfully at you and begins to advance closer.");
+    local_7.feral_text_override = local_10;
+    local_7.bgm = "mythic_battle";
+    local_7.set_feral_victory_music();
+    local_7.start();
+    arg0.set_inactive();
+    add_to_postgame_counter();
+}
+
+void battle_peggisen(interact@ arg0)
+{
+    character@[]@ local_5;
+    character@ local_4;
+    battle@ local_7;
+    string local_11;
+    string local_10;
+    play_manamon_sfx(158, true, 0);
+    @local_5 = enemy_party;
+    @local_4 = create_manamon(158, local_5, 80, false);
+    local_4.intellect = 100;
+    @local_7 = normal_battle(false);
+    local_11 = ("The feral " + local_4.name);
+    local_10 = (local_11 + " looks meaningfully at you and begins to advance closer.");
+    local_7.feral_text_override = local_10;
+    local_7.bgm = "mythic_battle";
+    local_7.set_feral_victory_music();
+    local_7.start();
+    arg0.set_inactive();
+}
+
+void victory_over_seinarus(interact@ arg0)
+{
+    character@[]@ local_1;
+    sound@ local_4;
+    string local_13;
+    battle@ local_18;
+    @local_1 = your_party;
+    if (has_species_in_party(155, local_1)) {
+        @local_4 = music;
+        fade(local_4, music.get_volume(), -60.0, 1000.0, true);
+        change_music("trapped", false, -60.0, false, true);
+        @local_4 = music;
+        audio.fade(local_4, int(music.get_volume()), default_volume, 5000);
+        rest(500);
+        play_manamon_sfx(155, true, 0);
+        local_13 = (("Oh my god. Seinarus said.[/]Zeognioss.[/]Zeognioss, it is you.[/]What manner of illusion is this, " + player.name) + "? He scowled.[/]Zeognioss picked me as its tamer. I said.[/]I captured it farely, after it admitted me into its inner chamber.[/]I told you once, along time ago that Zeognioss chose me to win our stadium battle.[/]And now Zeognioss respects me enough to obey me as its tamer.[/]Seinarus' face turned red.[/]It![/]Is![/]A trick! He shouted.[/]No Seinarus Cranvel, this is real, this is the truth you've blinded yourself to for so long! I said angrily.[/]You've been misled, you are not acting according to Zeognioss' wishes![/]My whole life has surrounded following Zeognioss, what you are saying is completely an untruth! Seinarus yelled.[/]I shall prove it to you.[/]Come on, you sacroligious Manamon Master, prove yourself!");
+        storyline_scroll(local_13, true, true, false);
+        @local_18 = battle_tamer(11, "seinarus", 1, 1, false);
+        local_18.bgm = "boss";
+        local_18.start();
+        local_13 = (("I don't understand what is going on! Seinarus said, grimacing.[/]I know you are some how tricking me, but I don't understand how.[/]Seinarus' face was twisted with anguish.[/]Leave! He said, but the former authority he used to convey was lacking.[/]Leave me now![/]You've taken my daughter, my dignity, and now my faith![/]Blast you![/]Blast you to a million little peaces![/]Blast you " + player.name) + "!");
+        storyline_scroll(local_13, true, true, false);
+        arg0.add_mode(1);
+        add_to_postgame_counter();
+        return;
+    }
+    storyline_scroll("It would be smart for us never to speak again.[/]Good day, sir!", true, true, false);
+}
+
+void preston_battles_you(interact@ arg0)
+{
+    tamer@ local_11;
+    int local_12;
+    character@ local_13;
+    tamer@ local_14;
+    battle@ local_15;
+    string local_9;
+    equipment@ local_16;
+    string local_8;
+    storyline_scroll("Hey man! A teenager said.[/]What's up? I asked.[/]Hold on, speak again! The teen requested.[/]OK, what should I say? I asked bewildered.[/]Your the guy from the phone, aren't ya? The guy exclaimed.[/]The name's preston, don't you remember?[/]You called my number earlier.", true, true, false);
+    if (multiple_choice("What do you want to say in reply?", "Yes, I remember[nc]No, I'm drawing a blank man.", "question", false, true, true) == 1) {
+        storyline_scroll("Great![/]Where'd you get my number?{/]Well it doesn't matter.", true, true, false);
+    } else {
+        storyline_scroll("Well I guess it doesn't really matter.", true, true, false);
+    }
+    storyline_scroll("But hey, since your here, how about a Manamon battle?[/]A Manamon battle? I asked.[/]Sure! He said.", true, true, false);
+    if (multiple_choice("Want to battle?", "Yes[nc]No", "question", false, true, true) == 2) {
+        storyline_scroll("Well darn it.[/]I hang out in the park alot, so come talk to me when your not so chicken.", true, true, false);
+        return;
+    }
+    storyline_scroll("Then come on!", true, true, false);
+    @local_11 = tamer();
+    local_11.create(10, "Preston", 0, 0);
+    local_11.defeat_text = "Congratz.";
+    local_12 = get_highest_level_owned(false);
+    @local_13 = local_11.add_manamon(3, local_12, true, 20);
+    @local_13 = local_11.add_manamon(6, local_12, true, 20);
+    @local_13 = local_11.add_manamon(9, local_12, true, 20);
+    @local_13 = local_11.add_manamon(146, local_12, true, 20);
+    @local_13 = local_11.add_manamon(11, local_12, true, 20);
+    @local_13 = local_11.add_manamon(116, local_12, true, 20);
+    @local_14 = local_11;
+    @local_15 = battle_tamer(local_14, -1, true);
+    storyline_scroll("Well done, well done! He said.[/]Let me give you a little reward.", true, true, false);
+    local_9 = string("");
+    @local_16 = create_equipment(4);
+    get_item(local_16, local_9, true, true);
+    local_8 = string("");
+    @local_16 = create_equipment(5);
+    get_item(local_16, local_8, true, true);
+    local_8 = string("");
+    @local_16 = create_equipment(6);
+    get_item(local_16, local_8, true, true);
+    storyline_scroll("These things are fantastic![/]Enjoy!", true, true, false);
+    arg0.add_mode(1);
+}
+
+void placebot_equipment_salesman(interact@ arg0)
+{
+    string local_10;
+    arcade_shop@ local_12;
+    if (!manamon_table[144].caught) {
+        storyline_scroll("I develop add ons for a robotic Manamon called Placebot.[/]If you have a Placebot, I can sell you some of my goods.", true, true, false);
+        return;
+    }
+    storyline_scroll("Heya heya, beautiful day, isn't it?[/]Noh, you don't think so?[/]Well regardless, I've got some great murchandise for you to behold.[/]I develop add ons for the Manamon Placebot, so none of the equipment I sell works on species other than Placebot.[/]I'm only interested in selling my products for Arcade Credits.", true, true, false);
+    local_10 = "Wanna have a look?";
+    if (multiple_choice(local_10, "Yes[nc]No", "question", false, true, true) == 2) {
+        storyline_scroll("Well well your missing a treat, a real treat, you won't find hand crafted equipment of this quality anywhere else, guaranteed!", true, true, false);
+        return;
+    }
+    @local_12 = arcade_shop();
+    local_12.add_equipment(46, 3500);
+    local_12.add_equipment(47, 3500);
+    local_12.add_equipment(48, 3500);
+    local_12.add_equipment(49, 3500);
+    local_12.add_equipment(50, 3500);
+    local_12.add_equipment(51, (3500 + 2000));
+    local_12.run();
+    storyline_scroll("Come again, and I know you will except my invitation, oh sure you will, my quality equipment speaks for itself, yes-sirree.", true, true, false);
+}
+
+void stadium_sonika(interact@ arg0)
+{
+    string local_6;
+    sound@ local_9;
+    string local_8;
+    battle@ local_12;
+    storyline_scroll("Excuse me, Sonika? I asked the woman standing where Oden used to stand.", true, true, false);
+    local_6 = string("");
+    @local_9 = play_se("notice", true, 0.0, 0, local_6, false);
+    local_8 = (player.name + "! She said.[/]To what do I owe the pleasure?[/]I believe Matthew did not get around to testing your skill as Stadium Leader before I defeated him. I said.[/]He just didn't have time.[/]So, as his successor, it is my job to evaluate your performance as a Manamon Tamer.[/]You will, of course, be using a stronger team against me than on the rest of your challengers.[/]I am here to evaluate your skill as a tamer, and not to judge your individual Manamon.[/]Are you ready?[/]Yes Stadium Master, I am!");
+    storyline_scroll(local_8, true, true, false);
+    @local_12 = battle_tamer(11, "sonika", 0, 2, false);
+    local_12.bgm = "boss";
+    local_12.bgs = "stadium_battle";
+    local_12.stadium_battle = true;
+    local_12.start();
+    local_8 = (("You were spectacular in my opinion " + player.name) + ". Sonika praised.");
+    storyline_scroll(local_8, true, true, false);
+    add_to_postgame_counter();
+    if (multiple_choice("So how did I do?", "You were excellent, and you may continue to be Hazeldale's own Stadium Leader.[nc]You were pathetic, you are fired!", "question", false, true, true) == 2) {
+        storyline_scroll("Oh. She said, looking at the floor with embarrassment.[/]Well I won't keep you any longer.", true, true, false);
+        arg0.set_inactive();
+        return;
+    }
+    storyline_scroll("Really? She asked.[/]Really. I afirmed.[/]Thank you Stadium Master! She grinned.", true, true, false);
+    arg0.add_mode(1);
+}
+
+void stadium_cosmo(interact@ arg0)
+{
+    battle@ local_7;
+    string local_11;
+    storyline_scroll("Oh hello Stadium Master, what brings you to Brightwater Stadium? Cosmo asked.[/]You've been stadium leader here for a bit now, so I think it is time for your official evaluation. I said.[/]Alright. Cosmo said apprehensively.[/]Let's go.", true, true, false);
+    @local_7 = battle_tamer(11, "cosmo", 0, 1, false);
+    local_7.bgm = "boss";
+    local_7.bgs = "stadium_battle";
+    local_7.stadium_battle = true;
+    local_7.start();
+    storyline_scroll("Great job. Cosmo said to me.", true, true, false);
+    add_to_postgame_counter();
+    local_11 = "You were terrific, and you may continue leading the Brightwater Stadium.[nc]You were less than adequate, and I feel we can do better than you.";
+    if (multiple_choice("So how did I do?", local_11, "question", false, true, true) == 2) {
+        storyline_scroll("Oh dear. He said, looking perplexed.[/]Well uh, well I see.[/]I'll just be going then, terribly busy.[/]Uh, happy stadium mastering or what ever the hell it is you do.[/]Uh, bye.[/]Unless you change your mind.[/]Well, bye now.", true, true, false);
+        arg0.set_inactive();
+        return;
+    }
+    storyline_scroll("Oh thank you thank you! Cosmo said.[/]You won't regret your decision.[/]Well I see a challenger now, so I'll see you later.", true, true, false);
+    arg0.add_mode(1);
+}
+
+void deactivate_oden_stadium_objects()
+{
+    string local_6;
+    map@ local_4;
+    global_interacts[oden_leader_slot].set_inactive();
+    local_6 = "hazeldale_stadium";
+    @local_4 = map_from_name(local_6);
+    local_4.deactivate_interacts_of_type(6);
+}
+
+void deactivate_dustin_stadium_objects()
+{
+    string local_3;
+    map@ local_1;
+    local_3 = "brightwater_stadium";
+    @local_1 = map_from_name(local_3);
+    local_1.deactivate_interacts_of_type(6);
+}
+
+void welcome_to_the_arcade(interact@ arg0)
+{
+    string local_6;
+    item@ local_7;
+    storyline_scroll("Hey there![/]Welcome to the Hansha Arcade.[/]I've not seen you around here before, this must be your first time.[/]I'll give you 10 free tokens you can use to play our arcade games.[/]Oh wait a second.[/]You don't have an arcade case![/]Let me give you one.", true, true, false);
+    local_6 = string("");
+    @local_7 = generate_item(71, 1);
+    get_item(local_7, local_6, false, true);
+    tokens += 10;
+    storyline_scroll("If you select the Arcade Case from your Other Item's Pocket, it will tell you how many tokens you have.[/]It will also tell you how many credits you have.[/]Credits can be earned by playing arcade games and can be redeemed for neat prises![/]I'll let you explore for yourself.", true, true, false);
+    arg0.add_mode(1);
+}
+
+void unlocked_stronger_master_stadium(interact@ arg0)
+{
+    string local_3;
+    sound@ local_8;
+    string local_7;
+    local_3 = string("");
+    @local_8 = play_se("notice", true, 0.0, 0, local_3, false);
+    local_7 = (("Hold on a second " + player.name) + ".[/]you've been playing for a while now, and I'd like to tell you about something.[/]You can enable a stronger version of the Master's Stadium which will allow you to train very high leveled Manamon much quicker.[/]I'll be waiting near the door leading into the main stadium.[/]Just talk to me to enable and disable the stronger Master Stadium.");
+    storyline_scroll(local_7, true, true, false);
+    global_interacts[master_stadium_difficulty_slot].set_active();
+    arg0.add_mode(1);
+}
+
+void manipulate_master_stadium_difficulty(interact@ arg0)
+{
+    string local_1;
+    string local_9;
+    string local_11;
+    string local_12;
+    local_1 = "original mode";
+    if (int(master_stadium_mode) == 1) {
+        local_1 = "upgraded mode";
+    }
+    local_9 = (("Hi.[/]I can let you switch the Master Stadium between its original mode and a version of the master stadium with higher levels.[/]Your currently set to battle the Master Stadium in " + local_1) + ".");
+    storyline_scroll(local_9, true, true, false);
+    local_11 = "Original Mode[nc]Upgraded mode";
+    local_12 = "Which Master Stadium mode do you wish to challenge?";
+    if (multiple_choice(local_12, local_11, "question", false, true, true) == 1) {
+        master_stadium_mode = 0;
+    } else {
+        master_stadium_mode = 1;
+    }
+    storyline_scroll("Alright, you're all set to go!", true, true, false);
+}
+
+void headstone_amulet_guy(interact@ arg0)
+{
+    interact@[]@ local_2;
+    interact@[]@ local_1;
+    int local_3;
+    int local_5;
+    int local_6;
+    string local_12;
+    equipment@ local_13;
+    @local_2 = current_map.interacts;
+    @local_1 = local_2;
+    local_3 = 1;
+    local_5 = local_1.get_length();
+    local_6 = 0;
+    for (; local_6 < local_5; local_6++) {
+        if ((local_1[local_6].type != 4) && (local_1[local_6].sound_file != "tombstone")) {
+            continue;
+        }
+        if (local_1[local_6].total_examines > 0) {
+            continue;
+        }
+        local_3 = 0;
+        break;
+    }
+    if (local_3 == 0) {
+        storyline_scroll("I like to look at all the tombstones and imagine the stories each of these people could have told us if only they were still alive.", true, true, false);
+        return;
+    }
+    storyline_scroll("These tombstones tell us such interesting stories, don't they?[/]Let me give you something I found next to one of the tombstones.", true, true, false);
+    local_12 = string("");
+    @local_13 = create_equipment(59);
+    get_item(local_13, local_12, false, true);
+    storyline_scroll("This would be a great piece of equipment for a Ghoulad.", true, true, false);
+    arg0.add_mode(1);
+}
+
+void prepare_audio()
+{
+    if (get_SCRIPT_COMPILED()) {
+        set_sound_decryption_key(get("\x00\x00able to\x00\x00learn\x00\x00unrecognized alphanumeric string\x00storyline\x000x80000000\x00tower\x000x00000000\x00irgjeoijeiorjgiojriorjegiore\x00\x00"), false);
+        set_sound_storage("data.dat");
+    }
+}
+
+string get(string arg0)
+{
+    string local_2;
+    string local_1;
+    string local_3;
+    int local_4;
+    int local_6;
+    int local_9;
+    int local_10;
+    local_2 = string_base64_decode(arg0);
+    local_1 = local_2;
+    local_4 = 0;
+    for (local_6 = 0; local_6 < 218; local_6++) {
+        local_2 = string_hash(local_1, 2, true);
+        local_1 = local_2;
+        if ((local_6 > 100) && ((local_6 % 84) == 0)) {
+            local_2 = string_reverse(local_1);
+            local_1 = local_2;
+        }
+        local_9 = 0;
+        for (local_10 = 0; local_10 < 64; local_10++) {
+            local_2 = local_1[local_10];
+            if (local_2 == "\x00") {
+                local_9++;
+            }
+        }
+        if (local_9 >= local_4) {
+            local_4 = local_9;
+            local_3 = local_1;
+        }
+    }
+    return local_3;
+}
+
+void amica_shop(interact@ arg0)
+{
+    shop@ local_1;
+    string local_5;
+    shop@ local_6;
+    @local_1 = shop();
+    local_1.add_item(10, -1);
+    local_1.add_item(2, -1);
+    local_1.add_item(3, -1);
+    local_1.add_item(4, -1);
+    local_1.add_item(5, -1);
+    local_1.add_item(15, -1);
+    local_1.add_item(0, -1);
+    local_5 = "Hi there! How can I help you?";
+    @local_6 = local_1;
+    launch_shop(local_6, local_5);
+}
+
+void hazeldale_shop(interact@ arg0)
+{
+    shop@ local_1;
+    string local_5;
+    shop@ local_6;
+    @local_1 = shop();
+    local_1.add_item(10, -1);
+    local_1.add_item(2, -1);
+    local_1.add_item(3, -1);
+    local_1.add_item(4, -1);
+    local_1.add_item(5, -1);
+    local_1.add_item(15, -1);
+    local_1.add_item(29, -1);
+    local_1.add_equipment(0, -1);
+    local_1.add_item(0, -1);
+    local_5 = "Hi there! How can I help you?";
+    @local_6 = local_1;
+    launch_shop(local_6, local_5);
+}
+
+void hansha_shop(interact@ arg0)
+{
+    shop@ local_1;
+    string local_5;
+    shop@ local_6;
+    @local_1 = shop();
+    local_1.add_item(10, -1);
+    local_1.add_item(23, -1);
+    local_1.add_item(2, -1);
+    local_1.add_item(16, -1);
+    local_1.add_item(3, -1);
+    local_1.add_item(4, -1);
+    local_1.add_item(5, -1);
+    local_1.add_item(15, -1);
+    local_1.add_item(29, -1);
+    local_1.add_equipment(3, -1);
+    local_1.add_equipment(32, -1);
+    local_1.add_equipment(8, -1);
+    local_5 = "Hi there! How can I help you?";
+    @local_6 = local_1;
+    launch_shop(local_6, local_5);
+}
+
+void avalette_shop(interact@ arg0)
+{
+    shop@ local_1;
+    string local_5;
+    shop@ local_6;
+    @local_1 = shop();
+    local_1.add_item(10, -1);
+    local_1.add_item(23, -1);
+    local_1.add_item(2, -1);
+    local_1.add_item(16, -1);
+    local_1.add_item(3, -1);
+    local_1.add_item(4, -1);
+    local_1.add_item(5, -1);
+    local_1.add_item(15, -1);
+    local_1.add_item(29, -1);
+    local_1.add_equipment(3, -1);
+    local_1.add_equipment(14, -1);
+    local_1.add_equipment(12, -1);
+    local_1.add_equipment(13, -1);
+    local_1.add_equipment(8, -1);
+    local_5 = "Hi there! How can I help you?";
+    @local_6 = local_1;
+    launch_shop(local_6, local_5);
+}
+
+void sancot_shop(interact@ arg0)
+{
+    shop@ local_1;
+    string local_5;
+    shop@ local_6;
+    @local_1 = shop();
+    local_1.add_item(10, -1);
+    local_1.add_item(23, -1);
+    local_1.add_item(2, -1);
+    local_1.add_item(16, -1);
+    local_1.add_item(3, -1);
+    local_1.add_item(4, -1);
+    local_1.add_item(5, -1);
+    local_1.add_item(15, -1);
+    local_1.add_item(35, -1);
+    local_1.add_item(29, -1);
+    local_1.add_equipment(17, -1);
+    local_1.add_equipment(18, -1);
+    local_1.add_equipment(19, -1);
+    local_1.add_equipment(13, -1);
+    local_1.add_equipment(8, -1);
+    local_5 = "Hi there! How can I help you?";
+    @local_6 = local_1;
+    launch_shop(local_6, local_5);
+}
+
+void brightwater_general_shop(interact@ arg0)
+{
+    shop@ local_1;
+    string local_5;
+    shop@ local_6;
+    @local_1 = shop();
+    local_1.add_item(10, -1);
+    local_1.add_item(23, -1);
+    local_1.add_item(24, -1);
+    local_1.add_item(0, -1);
+    local_1.add_item(29, -1);
+    local_1.add_item(40, -1);
+    local_1.add_item(44, -1);
+    local_1.add_item(18, 1000);
+    local_5 = "Welcome to the general goods department. How can I help you?";
+    @local_6 = local_1;
+    launch_shop(local_6, local_5);
+}
+
+void brightwater_medicinal_shop(interact@ arg0)
+{
+    shop@ local_1;
+    string local_5;
+    shop@ local_6;
+    @local_1 = shop();
+    local_1.add_item(2, -1);
+    local_1.add_item(16, -1);
+    local_1.add_item(37, -1);
+    local_1.add_item(43, -1);
+    local_1.add_item(4, -1);
+    local_1.add_item(5, -1);
+    local_1.add_item(15, -1);
+    local_1.add_item(35, -1);
+    local_1.add_item(45, -1);
+    local_1.add_item(19, -1);
+    local_5 = "Welcome to the medicinal goods department. How can I help you?";
+    @local_6 = local_1;
+    launch_shop(local_6, local_5);
+}
+
+void brightwater_equipment_shop(interact@ arg0)
+{
+    shop@ local_1;
+    string local_5;
+    shop@ local_6;
+    @local_1 = shop();
+    local_1.add_equipment(0, -1);
+    local_1.add_equipment(2, 4000);
+    local_1.add_equipment(3, -1);
+    local_1.add_equipment(14, -1);
+    local_1.add_equipment(20, 6000);
+    local_1.add_equipment(17, -1);
+    local_1.add_equipment(18, -1);
+    local_1.add_equipment(19, -1);
+    local_1.add_equipment(16, 7000);
+    local_1.add_equipment(8, -1);
+    local_1.add_equipment(12, -1);
+    local_1.add_equipment(13, -1);
+    local_5 = "Welcome to the equipment department. How can I help you?";
+    @local_6 = local_1;
+    launch_shop(local_6, local_5);
+}
+
+void orianda_shop(interact@ arg0)
+{
+    shop@ local_1;
+    string local_5;
+    shop@ local_6;
+    @local_1 = shop();
+    local_1.add_item(10, -1);
+    local_1.add_item(23, -1);
+    local_1.add_item(24, -1);
+    local_1.add_item(2, -1);
+    local_1.add_item(16, -1);
+    local_1.add_item(37, -1);
+    local_1.add_item(43, -1);
+    local_1.add_item(35, -1);
+    local_1.add_item(45, -1);
+    local_1.add_item(19, -1);
+    local_1.add_item(29, -1);
+    local_1.add_item(40, -1);
+    local_1.add_item(44, -1);
+    local_1.add_equipment(20, 6000);
+    local_1.add_equipment(17, -1);
+    local_1.add_equipment(18, -1);
+    local_1.add_equipment(19, -1);
+    local_5 = "Hi there! How can I help you?";
+    @local_6 = local_1;
+    launch_shop(local_6, local_5);
+}
+
+void snowstar_shop(interact@ arg0)
+{
+    shop@ local_1;
+    string local_5;
+    shop@ local_6;
+    @local_1 = shop();
+    local_1.add_item(10, -1);
+    local_1.add_item(23, -1);
+    local_1.add_item(24, -1);
+    local_1.add_item(2, -1);
+    local_1.add_item(16, -1);
+    local_1.add_item(37, -1);
+    local_1.add_item(43, -1);
+    local_1.add_item(35, -1);
+    local_1.add_item(45, -1);
+    local_1.add_item(19, -1);
+    local_1.add_item(29, -1);
+    local_1.add_item(40, -1);
+    local_1.add_item(44, -1);
+    local_1.add_equipment(20, 6000);
+    local_1.add_equipment(4, -1);
+    local_1.add_equipment(5, -1);
+    local_1.add_equipment(6, -1);
+    local_1.add_equipment(27, -1);
+    local_1.add_equipment(29, -1);
+    local_1.add_equipment(30, -1);
+    local_5 = "Hi there! How can I help you?";
+    @local_6 = local_1;
+    launch_shop(local_6, local_5);
+}
+
+void opal_bay_shop(interact@ arg0)
+{
+    shop@ local_1;
+    string local_5;
+    shop@ local_6;
+    @local_1 = shop();
+    local_1.add_item(10, -1);
+    local_1.add_item(23, -1);
+    local_1.add_item(24, -1);
+    local_1.add_item(2, -1);
+    local_1.add_item(16, -1);
+    local_1.add_item(37, -1);
+    local_1.add_item(43, -1);
+    local_1.add_item(35, -1);
+    local_1.add_item(45, -1);
+    local_1.add_item(19, -1);
+    local_1.add_item(29, -1);
+    local_1.add_item(40, -1);
+    local_1.add_item(44, -1);
+    local_1.add_equipment(20, 6000);
+    local_1.add_equipment(4, -1);
+    local_1.add_equipment(5, -1);
+    local_1.add_equipment(6, -1);
+    local_1.add_equipment(30, -1);
+    local_1.add_equipment(31, -1);
+    local_1.add_equipment(7, -1);
+    local_5 = "Hi there! How can I help you?";
+    @local_6 = local_1;
+    launch_shop(local_6, local_5);
+}

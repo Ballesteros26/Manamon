@@ -1,0 +1,46 @@
+// includes/classes/fiendour.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class fiendour : character {
+
+    fiendour() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_4;
+        string local_5;
+        character::reset();
+        this.set_type(72);
+        local_3 = string("");
+        local_4 = string("");
+        this.set_name("Fiendour", false, local_4, local_3);
+        this.set_initial_stats(90.0, 67.0, 97.0, 50.0, 87.0, 60.0, 0.0);
+        this.base_experience = 190.0;
+        this.base_gold = 38.0;
+        this.add_elements(10, -1);
+        local_5 = (this.name + " is covered in a thin layer of light blue fur. Its teeth are filed to a sharp point and its horns are long and spirally. It carries a dark blue wand made of dragon bone. The wand has a strangely shaped handle.");
+        this.set_description(local_5);
+        local_5 = (((((((this.name + " is known as the Devil's right hand man due to its general malicious activities combined with its cunning and power. College kids have been known to cheekily call ") + this.name) + ", \"Death Breath.\" ") + this.name) + " uses powerful spells to regenerate life and curse enemies. It draws its power from moonlight. It is said a ") + this.name) + " is most dangerous at the full moon.");
+        this.set_manapedia_entry(local_5);
+        this.set_rareness(40);
+        this.set_height(125.6);
+        this.set_weight(96.0);
+        this.add_skill(146, 1);
+        this.add_skill(134, 7);
+        this.add_skill(137, 13);
+        this.add_skill(48, 18);
+        this.add_skill(147, 23);
+        this.add_skill(148, 29);
+        this.add_skill(149, 35);
+        this.add_skill(135, 41);
+        this.add_skill(116, 47);
+        this.add_skill(61, 51);
+    }
+
+}

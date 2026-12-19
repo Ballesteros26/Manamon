@@ -1,0 +1,333 @@
+// includes/classes/item.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class item : collect {
+    string name;
+    string internal_name;
+    int quantity;
+    int type;
+    int cost;
+    int item_classification;
+    character@ user;
+    bool select_user;
+    bool battle_item;
+    bool select_enemy;
+    bool act_in_turn;
+    string custom_obtain_text;
+    string description;
+    bool target_self;
+    bool field_item;
+    int runs;
+    character@ holder;
+    object_info@ info;
+    bool include_a;
+    bool can_be_held;
+    bool exit_bag;
+    bool static_quantity;
+    int[] linked_items;
+    bool silent;
+
+    item() {
+        name = string();
+        internal_name = string();
+        custom_obtain_text = string();
+        description = string();
+        exit_bag = false;
+        this.reset();
+        exit_bag = false;
+    }
+
+    void reset()
+    {
+        name = "";
+        internal_name = "";
+        type = 0;
+        quantity = 1;
+        cost = 0;
+        item_classification = 0;
+        select_user = false;
+        battle_item = false;
+        select_enemy = false;
+        act_in_turn = false;
+        custom_obtain_text = "";
+        description = "";
+        field_item = true;
+        target_self = true;
+        runs = 14;
+        @holder = null;
+        @info = null;
+        include_a = true;
+        can_be_held = true;
+        static_quantity = false;
+        silent = false;
+        linked_items.resize(0);
+    }
+
+    bool use()
+    {
+        return false;
+    }
+
+    bool battle_use()
+    {
+        return this.use();
+    }
+
+    bool hold_use()
+    {
+        return false;
+    }
+
+    bool is_equipment()
+    {
+        return false;
+    }
+
+    void set_name(string arg0)
+    {
+        name = arg0;
+        internal_name = create_internal_name(arg0);
+    }
+
+    string get_name()
+    {
+        return name;
+    }
+
+    void serialize(dictionary@ arg0, string arg1)
+    {
+        string local_2;
+        local_2 = (arg1 + "quantity");
+        arg0.set(local_2, int64(quantity));
+        local_2 = (arg1 + "type");
+        arg0.set(local_2, int64(type));
+        local_2 = (arg1 + "is_equipment");
+        arg0.set(local_2, false);
+    }
+
+    void deserialize(dictionary@ arg0, string arg1)
+    {
+        string local_2;
+        int64 __nvgt_out_4_21;
+        int64 __nvgt_out_4_52;
+        local_2 = (arg1 + "quantity");
+        arg0.get(local_2, __nvgt_out_4_21);
+        quantity = int(__nvgt_out_4_21);
+        local_2 = (arg1 + "type");
+        arg0.get(local_2, __nvgt_out_4_52);
+        type = int(__nvgt_out_4_52);
+    }
+
+    int get_item_classification()
+    {
+        return item_classification;
+    }
+
+    int get_item_type()
+    {
+        return type;
+    }
+
+    character@ equipped_by()
+    {
+        return null;
+    }
+
+    void set_quantity(int arg0)
+    {
+        quantity = arg0;
+        if (quantity <= 0) {
+            bag[item_classification].cleanup();
+        }
+    }
+
+    void add_quantity(int arg0)
+    {
+        this.set_quantity((quantity + arg0));
+    }
+
+    void subtract_quantity(int arg0)
+    {
+        this.set_quantity((quantity - arg0));
+    }
+
+    int get_quantity()
+    {
+        return quantity;
+    }
+
+    string get_additional_display_information()
+    {
+        string local_3;
+        if (!static_quantity) {
+            local_3 = string(quantity);
+            return local_3;
+        }
+        return "";
+    }
+
+    int get_cost()
+    {
+        return cost;
+    }
+
+    void take_away_quantity()
+    {
+        if (static_quantity) {
+            return;
+        }
+        this.subtract_quantity(1);
+    }
+
+    bool is_battle_item()
+    {
+        return battle_item;
+    }
+
+    void set_obtain_text(string arg0)
+    {
+        custom_obtain_text = arg0;
+    }
+
+    string get_obtain_text()
+    {
+        return custom_obtain_text;
+    }
+
+    void play_use_sfx()
+    {
+    }
+
+    string get_description()
+    {
+        return description;
+    }
+
+    void set_info(object_info@ arg0)
+    {
+        @info = arg0;
+    }
+
+    void reset_helper_values()
+    {
+        @info = null;
+    }
+
+    bool include_a_or_an()
+    {
+        return include_a;
+    }
+
+    void upon_sell(int arg0)
+    {
+    }
+
+    bool monitor()
+    {
+        return false;
+    }
+
+    bool is_encounter_modifier()
+    {
+        return false;
+    }
+
+    bool is_healer_item()
+    {
+        return false;
+    }
+
+    void link_item(int arg0)
+    {
+        linked_items.insert_last(arg0);
+    }
+
+    void item_speak(string arg0)
+    {
+        string local_4;
+        if (silent) {
+            return;
+        }
+        local_4 = arg0;
+        speak(local_4, true, true, false);
+    }
+
+    void play_item_se(string arg0, bool arg1 = false)
+    {
+        string local_2;
+        if (silent) {
+            return;
+        }
+        local_2 = arg0;
+        play_item_sound(local_2, arg1);
+    }
+
+    void use_linked_items()
+    {
+        int local_1;
+        int local_3;
+        item@ local_4;
+        character@ local_7;
+        local_1 = linked_items.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_4 = generate_item(linked_items[local_3], 1);
+            @local_7 = user;
+            @local_4.user = local_7;
+            local_4.silent = true;
+            local_4.use();
+        }
+    }
+
+    bool is_action_item()
+    {
+        return false;
+    }
+
+    bool is_key_item()
+    {
+        return false;
+    }
+
+    bool is_creature_container()
+    {
+        return false;
+    }
+
+    bool can_choose_quantity()
+    {
+        return true;
+    }
+
+    bool is_exp_sharing_item()
+    {
+        return false;
+    }
+
+    string get_quantity_adjective()
+    {
+        return "";
+    }
+
+    bool speak_highlighted()
+    {
+        return false;
+    }
+
+    bool will_affect(character@ arg0)
+    {
+        return true;
+    }
+
+    bool check_highlighted(character@ arg0)
+    {
+        character@ local_2;
+        @local_2 = arg0;
+        if (this.speak_highlighted() && this.will_affect(local_2)) {
+            return true;
+        }
+        return false;
+    }
+
+}

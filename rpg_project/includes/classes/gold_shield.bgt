@@ -1,0 +1,27 @@
+// includes/classes/gold_shield.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class gold_shield : equipment, collect {
+
+    gold_shield() {
+        super();
+    }
+
+    void reset()
+    {
+        string local_6;
+        equipment::reset();
+        this.kind = 3;
+        this.type = 39;
+        this.set_stat_boost(2, 30, -1.0);
+        this.set_stat_boost(4, 30, -1.0);
+        this.set_stat_boost(5, 0, 0.8);
+        local_6 = "Gold Shield";
+        this.set_name(local_6);
+        this.cost = 15000;
+        this.description = "The shield increases the wearers defenses by 30 points, but lowers their speed by 20 percent.";
+    }
+
+}

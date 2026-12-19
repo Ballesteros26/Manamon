@@ -1,0 +1,142 @@
+// includes/classes/tts_voice_manager.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class tts_voice_manager {
+    tts_voice sapi_voice;
+    int volume;
+    int rate;
+    int pitch;
+    int voice_id;
+    int reader;
+    bool sapi_only;
+
+    tts_voice_manager() {
+        reader = -1;
+        this.reset();
+    }
+
+    void reset()
+    {
+    }
+
+    bool speak(string arg0)
+    {
+        int local_5;
+        this.before_voice();
+        if (!use_screen_reader()) {
+            return sapi_voice.speak(arg0);
+        }
+        local_5 = (screen_reader_speak(reader, arg0) ? 1 : 0);
+        if ((local_5 == 0) || (reader < 0)) {
+            set_screen_reader(false);
+            ::speak("Your screen reader has malfunctioned and you've been returned to SAPI.", true, true, false);
+            return this.speak(arg0);
+        }
+        return local_5 != 0;
+    }
+
+    bool speak_interrupt(string arg0)
+    {
+        string local_4;
+        this.before_voice();
+        if (!use_screen_reader()) {
+            local_4 = arg0;
+            return sapi_voice.speak_interrupt(local_4);
+        }
+        return screen_reader_speak_interrupt(reader, arg0);
+    }
+
+    bool speaking()
+    {
+        if (use_screen_reader()) {
+            return false;
+        }
+        if (sapi_voice.get_speaking()) {
+            return true;
+        }
+        return false;
+    }
+
+    void stop()
+    {
+        if (use_screen_reader()) {
+            screen_reader_stop_speech(reader);
+            return;
+        }
+        sapi_voice.stop();
+    }
+
+    void before_voice()
+    {
+        if (screen_reader && ((reader <= -1) || !screen_reader_is_running(reader))) {
+            reader = this.get_active_reader();
+        }
+        if (pitch != sapi_voice.get_pitch()) {
+            sapi_voice.set_pitch(pitch);
+        }
+        if (rate != sapi_voice.get_rate()) {
+            sapi_voice.set_rate(rate);
+        }
+        if (volume != sapi_voice.get_volume()) {
+            sapi_voice.set_volume(volume);
+        }
+    }
+
+    bool set_current_voice(int arg0)
+    {
+        return sapi_voice.set_current_voice(arg0);
+    }
+
+    string[] get_voice_names()
+    {
+        string[]@ local_1;
+        @local_1 = sapi_voice.get_voice_names();
+        return local_1;
+    }
+
+    bool speak_wait(string arg0)
+    {
+        string local_4;
+        this.before_voice();
+        if (!use_screen_reader()) {
+            local_4 = arg0;
+            return sapi_voice.speak_wait(local_4);
+        }
+        return screen_reader_speak(reader, arg0);
+    }
+
+    int get_active_reader()
+    {
+        int local_1;
+        local_1 = -2;
+        if (screen_reader_is_running(NVDA)) {
+            local_1 = NVDA;
+        } else {
+            if (screen_reader_is_running(SYSTEM_ACCESS)) {
+                local_1 = SYSTEM_ACCESS;
+            } else {
+                if (screen_reader_is_running(JAWS)) {
+                    local_1 = JAWS;
+                } else {
+                    if (screen_reader_is_running(WINDOW_EYES)) {
+                        local_1 = WINDOW_EYES;
+                    }
+                }
+            }
+        }
+        return local_1;
+    }
+
+    void speak_sapi_only()
+    {
+        sapi_only = true;
+    }
+
+    void revert_to_old_reader()
+    {
+        sapi_only = false;
+    }
+
+}

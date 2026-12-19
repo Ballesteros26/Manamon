@@ -1,0 +1,122 @@
+// includes/classes/field_effect.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class field_effect {
+    int type;
+    string set_effect_text;
+    string set_uneffect_text;
+    int turn_counter;
+    field@ owner_field;
+    character@[]@ relevant_party;
+    int minimum_turns;
+    int maximum_turns;
+    int duration;
+    int targets;
+
+    field_effect() {
+        set_effect_text = string();
+        set_uneffect_text = string();
+        this.reset();
+    }
+
+    void reset()
+    {
+        type = 0;
+        set_effect_text = "";
+        set_uneffect_text = "";
+        turn_counter = 0;
+        @relevant_party = null;
+        minimum_turns = 0;
+        maximum_turns = 0;
+        duration = 0;
+        targets = 0;
+    }
+
+    bool effects_party(character@[]@ arg0)
+    {
+        character@[]@ local_1;
+        character@[]@ local_2;
+        character@[]@ local_6;
+        character@[]@ local_7;
+        @local_1 = relevant_party;
+        @local_2 = null;
+        if (local_1 is local_2) {
+            alert("null", "nullzers>");
+            return true;
+        }
+        @local_6 = relevant_party;
+        @local_7 = arg0;
+        if (local_6 is local_7) {
+            return true;
+        }
+        return false;
+    }
+
+    void set_effect(character@ arg0)
+    {
+        string local_2;
+        this.calculate_duration();
+        local_2 = string_replace(set_effect_text, "%possessive_user%", get_possessive(arg0.display_name), true);
+        battle_message(local_2, false);
+    }
+
+    void unset_effect()
+    {
+        string local_3;
+        local_3 = set_uneffect_text;
+        battle_message(local_3, false);
+        turn_counter = 0;
+    }
+
+    void set_texts(string arg0, string arg1)
+    {
+        set_effect_text = arg0;
+        set_uneffect_text = arg1;
+    }
+
+    void set_duration(int arg0, int arg1 = - 1)
+    {
+        if (arg1 < 0) {
+            arg1 = arg0;
+        }
+        minimum_turns = arg0;
+        maximum_turns = arg1;
+    }
+
+    bool end_of_round()
+    {
+        field_effect@ local_3;
+        turn_counter += 1;
+        if (turn_counter >= duration) {
+            @local_3 = this;
+            fight.battlefield.remove_effect(local_3);
+            return true;
+        }
+        return false;
+    }
+
+    void calculate_duration()
+    {
+        duration = random(minimum_turns, maximum_turns);
+    }
+
+    bool can_be_placed(character@[]@ arg0)
+    {
+        int local_1;
+        character@[]@ local_3;
+        local_1 = 1;
+        @local_3 = arg0;
+        if (fight.effect_on_party(type, local_3)) {
+            local_1 = 0;
+        }
+        return local_1 != 0;
+    }
+
+    bool is_element_modifier()
+    {
+        return false;
+    }
+
+}

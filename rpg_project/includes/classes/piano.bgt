@@ -1,0 +1,121 @@
+// includes/classes/piano.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class piano {
+    private note@[] notes;
+    string filepath;
+    sound_pool piano_pool(500);
+
+    piano() {
+        filepath = string();
+        this.reset();
+    }
+
+    void reset()
+    {
+        notes.resize(0);
+        garbage_collect(0);
+    }
+
+    void play(string arg0)
+    {
+        int local_1;
+        local_1 = this.new_note();
+        notes[local_1].set_filepath(filepath);
+        if (!notes[local_1].set(arg0)) {
+            return;
+        }
+        notes[local_1].play();
+    }
+
+    void stop(string arg0)
+    {
+        string local_2;
+        int local_1;
+        local_2 = arg0;
+        local_1 = this.find_note(local_2);
+        if (local_1 == -1) {
+            return;
+        }
+        notes[local_1].stop();
+    }
+
+    void stop_all()
+    {
+        int local_1;
+        int local_3;
+        local_1 = notes.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            notes[local_3].stop();
+        }
+    }
+
+    void check()
+    {
+        int local_1;
+        int local_4;
+        for (local_1 = 0; local_1 < notes.length(); local_1++) {
+            notes[local_1].check();
+            local_4 = notes[local_1].get_state();
+            if (local_4 == 0) {
+                notes.remove_at(local_1);
+                local_1--;
+            }
+        }
+    }
+
+    bool concluded()
+    {
+        int local_1;
+        int local_3;
+        int local_5;
+        local_1 = notes.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            local_5 = notes[local_3].get_state();
+            if (local_5 != 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    int find_note(string arg0)
+    {
+        string local_1;
+        int local_3;
+        local_1 = string_to_lower_case(arg0);
+        for (local_3 = 0; local_3 < notes.length(); local_3++) {
+            if ((local_1 == string_to_lower_case(notes[local_3].get_name())) && (notes[local_3].get_state() == 2)) {
+                return local_3;
+            }
+        }
+        return -1;
+    }
+
+    int new_note()
+    {
+        int local_1;
+        note@ local_5;
+        sound_pool@ local_6;
+        note@ local_3;
+        for (local_1 = 0; local_1 < notes.length(); local_1++) {
+            if (notes[local_1].get_state() == 0) {
+                return local_1;
+            }
+        }
+        @local_5 = note();
+        @local_6 = @piano_pool;
+        @local_5.music_pool = local_6;
+        @local_3 = local_5;
+        notes.insert_last(local_3);
+        return notes.length() - 1;
+    }
+
+    void set_filepath(string arg0)
+    {
+        filepath = arg0;
+    }
+
+}

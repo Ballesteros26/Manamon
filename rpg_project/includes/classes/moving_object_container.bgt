@@ -1,0 +1,59 @@
+// includes/classes/moving_object_container.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class moving_object_container {
+    int left_sight;
+    int right_sight;
+    int behind_sight;
+    int front_sight;
+    vector[] current_path;
+    timer move_timer;
+    int speed;
+    int left_range;
+    int right_range;
+    int forward_range;
+    int backward_range;
+    int facing;
+
+    moving_object_container() {
+        this.reset();
+    }
+
+    void reset()
+    {
+        left_sight = 0;
+        right_sight = 0;
+        behind_sight = 0;
+        front_sight = 0;
+        current_path.resize(0);
+        move_timer.restart();
+        speed = -1;
+        left_range = 0;
+        right_range = 0;
+        forward_range = 0;
+        backward_range = 0;
+        facing = 2;
+    }
+
+    void set_sight(int arg0, int arg1, int arg2, int arg3)
+    {
+        left_sight = arg0;
+        right_sight = arg1;
+        front_sight = arg2;
+        behind_sight = arg3;
+    }
+
+    void set_path(int arg0, int arg1, int arg2, int arg3, int arg4 = - 1)
+    {
+        left_range = arg0;
+        right_range = arg1;
+        forward_range = arg2;
+        backward_range = arg3;
+        if (arg4 >= 0) {
+            speed = arg4;
+        }
+    }
+
+}

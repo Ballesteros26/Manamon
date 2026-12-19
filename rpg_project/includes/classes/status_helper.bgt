@@ -1,0 +1,23 @@
+// includes/classes/status_helper.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class status_helper {
+    int status_id;
+    int probability;
+    bool target_self;
+    bool after_ongoing_end;
+    double trap_damage_percent;
+    bool trap_damage_disallow_switching;
+    element_modifier[] element_modifiers;
+    stat_change_helper[] stat_changes;
+    int minimum_turns;
+    int maximum_turns;
+
+    status_helper() {
+        target_self = false;
+        after_ongoing_end = false;
+    }
+
+}

@@ -1,0 +1,792 @@
+// includes/classes/foreign_battle.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class foreign_battle {
+    wireless_manager wireless;
+    online_tamer_container@[] tamer_containers;
+    int self_slot;
+    bool received_self_slot;
+    bool received_seed;
+    string random_seed;
+    int battle_background;
+    int allowed_creatures;
+    int side;
+
+    foreign_battle() {
+        random_seed = string();
+        self_slot = 0;
+        received_self_slot = false;
+        received_seed = false;
+    }
+
+    void reset()
+    {
+        int local_1;
+        int local_3;
+        int local_5;
+        local_1 = tamer_containers.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @tamer_containers[local_3] = null;
+        }
+        tamer_containers.resize(0);
+        self_slot = 0;
+        received_self_slot = false;
+        received_seed = false;
+        random_seed = "";
+        local_3 = online.peers.get_length();
+        for (local_5 = 0; local_5 < local_3; local_5++) {
+            @online.peers[local_5].the_tamer = null;
+        }
+        battle_background = -1;
+        allowed_creatures = -1;
+        side = 0;
+    }
+
+    void start()
+    {
+        wireless_manager@ local_2;
+        character@[]@ local_5;
+        string local_9;
+        string local_10;
+        string local_11;
+        random_seed = "";
+        network_port = battle_port;
+        wireless.set_allowed_peers(1);
+        @local_2 = @wireless;
+        @online = local_2;
+        if (wireless.setup()) {
+            this.setup_connections();
+            wireless.started = true;
+        }
+        if (!wireless.peers.is_empty()) {
+            while (true) {
+                if (false) {
+                    break;
+                }
+                @local_5 = your_party;
+                heal_all(local_5);
+                this.setup_parties();
+                if (online.communication_terminated()) {
+                    break;
+                }
+                menu_reset(false);
+                menu_check_for_disconnects = false;
+                local_9 = "question";
+                local_10 = "Yes[nc]No";
+                local_11 = "Do you want to save the battle recording?";
+                if (multiple_choice(local_11, local_10, local_9, false, true, false) == 1) {
+                    save_recording_screen();
+                    @recorder = null;
+                }
+                if (!this.rematch()) {
+                    break;
+                }
+            }
+        }
+        wireless.shutdown();
+        current_map.play_map_music();
+    }
+
+    void setup_connections()
+    {
+        initialize_connections(@wireless);
+    }
+
+    void setup_parties()
+    {
+        int local_1;
+        string local_9;
+        battle_recorder@ local_11;
+        battle_recorder@ local_12;
+        tamer@ local_14;
+        network_event@ local_15;
+        for (local_1 = 0; local_1 < your_party.get_length(); local_1++) {
+            if (!your_party[local_1].already_checked_deviant) {
+                local_9 = (((("error dev " + local_1) + " - ") + your_party[local_1].name) + ". Invalid dev state");
+                speak(local_9, true, true, false);
+            }
+            your_party[local_1].set_deviant(false);
+        }
+        this.reset();
+        @local_11 = battle_recorder();
+        @local_12 = local_11;
+        @recorder = local_12;
+        side = 0;
+        if (!online.is_server) {
+            side = 1;
+        }
+        local_1 = 0;
+        if (!online.is_server) {
+            local_1 = online.get_server_peer_id();
+        }
+        @local_14 = player;
+        this.send_tamer_data(local_1, 0, side, local_14);
+        @local_14 = player;
+        recorder.give_tamer(local_14, side);
+        if (online.is_server) {
+            received_self_slot = true;
+            received_seed = true;
+        }
+        while (true) {
+            if (false) {
+                break;
+            }
+            online.request_event(false);
+            @local_15 = network_event();
+            local_15 = online.event;
+            online.handle_disconnect_event(local_15, true);
+            if (online.communication_terminated()) {
+                return;
+            }
+            @local_15 = network_event();
+            local_15 = online.event;
+            this.handle_tamer_setup_events(local_15);
+            waiting(true, true);
+            online.handle_last_event_disconnect();
+            this.handle_queued_tamer_setup_events();
+            if (((this.all_tamers_received() && received_self_slot) && received_seed) && this.received_all_settings()) {
+                break;
+            }
+        }
+        if (online.is_server) {
+            this.send_out_collected_tamer_infos();
+            this.send_out_seeds();
+            this.select_battle_background();
+            this.select_allowed_creatures();
+            if (online.communication_terminated()) {
+                return;
+            }
+            local_9 = ("battlebackground:" + battle_background);
+            online.send_event(0, local_9);
+            local_9 = ("allowedcreatures:" + allowed_creatures);
+            online.send_event(0, local_9);
+            rest(500);
+        }
+        this.wireless_battle();
+    }
+
+    void send_tamer_data(int arg0, int arg1, int arg2, tamer@ arg3)
+    {
+        tamer@ local_1;
+        string local_3;
+        @local_1 = arg3;
+        local_3 = this.formulate_tamer_message(arg1, arg2, local_1);
+        online.send_event(arg0, local_3);
+    }
+
+    string formulate_tamer_message(int arg0, int arg1, tamer@ arg2)
+    {
+        tamer@ local_4;
+        @local_4 = arg2;
+        return (((("tamer:" + arg0) + ":side:") + arg1) + ":tamerdata:") + this.get_tamer_data(local_4);
+    }
+
+    string get_tamer_data(tamer@ arg0)
+    {
+        dictionary@ local_1;
+        string local_4;
+        dictionary@ local_2;
+        @local_1 = dictionary();
+        local_4 = string("");
+        @local_2 = local_1;
+        arg0.serialize(local_2, local_4);
+        @local_2 = local_1;
+        return serialize(local_2);
+    }
+
+    tamer@ deserialize_received_tamer(string arg0)
+    {
+        dictionary@ local_1;
+        tamer@ local_3;
+        string local_6;
+        dictionary@ local_2;
+        character@[]@ local_7;
+        int local_8;
+        int local_9;
+        character@ local_10;
+        @local_1 = deserialize(arg0);
+        @local_3 = tamer();
+        local_6 = string("");
+        @local_2 = local_1;
+        local_3.deserialize(local_2, local_6, false);
+        local_3.foreign_tamer = true;
+        @local_7 = local_3.party;
+        local_8 = local_7.get_length();
+        for (local_9 = 0; local_9 < local_8; local_9++) {
+            @local_10 = local_7[local_9];
+            this.fix_opponent_manamon(local_10);
+        }
+        return local_3;
+    }
+
+    void handle_queued_tamer_setup_events()
+    {
+        int local_1;
+        int local_3;
+        network_event@ local_6;
+        local_1 = online.queue.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_6 = network_event();
+            local_6 = online.queue[local_3];
+            if (this.handle_tamer_setup_events(local_6)) {
+                online.queue.remove_at(local_3);
+                local_3--;
+                local_1--;
+            }
+        }
+    }
+
+    bool handle_tamer_setup_events(network_event arg0)
+    {
+        string local_5;
+        string local_3;
+        network_event@ local_9;
+        if (arg0.get_type() == event_receive) {
+            local_5 = arg0.get_message();
+            local_3 = get_message_type(local_5);
+            if (!online.is_server && (local_3 == "giveslot")) {
+                local_5 = arg0.get_message();
+                self_slot = int(string_to_number(get_message_contents(local_5)));
+                received_self_slot = true;
+                return true;
+            }
+            if ((!received_seed && !online.is_server) && (local_3 == "randomseed")) {
+                local_5 = arg0.get_message();
+                local_5 = get_message_contents(local_5);
+                this.deserialize_seed(local_5, true);
+                received_seed = true;
+                return true;
+            }
+            if (local_3 == "battlebackground") {
+                local_5 = arg0.get_message();
+                battle_background = int(string_to_number(get_message_contents(local_5)));
+                return true;
+            }
+            if (local_3 == "allowedcreatures") {
+                local_5 = arg0.get_message();
+                allowed_creatures = int(string_to_number(get_message_contents(local_5)));
+                return true;
+            }
+            if (local_3 == "tamer") {
+                @local_9 = network_event();
+                local_9 = arg0;
+                this.handle_tamer_message(local_9);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void handle_tamer_message(network_event arg0)
+    {
+        string[]@ local_5;
+        string[]@ local_3;
+        online_tamer_container@ local_8;
+        wireless_manager_item@ local_12;
+        string local_7;
+        tamer@ local_15;
+        @local_5 = string_split(arg0.get_message(), ":", true);
+        @local_3 = array<string>();
+        @local_3 = local_5;
+        if (local_3.get_length() != 6) {
+            error("Invalid tamer message.");
+        }
+        @local_8 = online_tamer_container();
+        @local_12 = online.peers[online.get_peer_index(arg0.get_peer_id())];
+        @local_8.peer_info = local_12;
+        local_8.side = int(string_to_number(local_3[3]));
+        local_8.side_slot = int(string_to_number(local_3[1]));
+        local_7 = local_3[(local_3.get_length() - 1)];
+        @local_15 = this.deserialize_received_tamer(local_7);
+        @local_8.peer_info.the_tamer = local_15;
+        tamer_containers.insert_last(local_8);
+        @local_15 = local_8.peer_info.the_tamer;
+        recorder.give_tamer(local_15, this.get_other_side(side));
+    }
+
+    bool all_tamers_received()
+    {
+        int local_2;
+        int local_3;
+        tamer@ local_4;
+        tamer@ local_5;
+        if (tamer_containers.is_empty()) {
+            return false;
+        }
+        local_2 = tamer_containers.get_length();
+        for (local_3 = 0; local_3 < local_2; local_3++) {
+            @local_4 = tamer_containers[local_3].peer_info.the_tamer;
+            @local_5 = null;
+            if (local_4 is local_5) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    void send_out_collected_tamer_infos()
+    {
+        int local_1;
+        int local_3;
+        int local_4;
+        int local_5;
+        int local_6;
+        int local_7;
+        tamer@ local_8;
+        string local_10;
+        local_1 = 1;
+        local_3 = 0;
+        local_4 = tamer_containers.get_length();
+        local_5 = 0;
+        for (; local_5 < local_4; local_5++) {
+            local_6 = tamer_containers[local_5].side;
+            local_7 = local_1;
+            if (local_6 == 1) {
+                local_7 = local_3;
+            }
+            @local_8 = tamer_containers[local_5].peer_info.the_tamer;
+            local_10 = this.formulate_tamer_message(local_7, local_6, local_8);
+            this.send_to_all_peers_except(local_10, tamer_containers[local_5].peer_info.peer_id);
+            local_10 = ("giveslot:" + local_7);
+            online.send_event(tamer_containers[local_5].peer_info.peer_id, local_10);
+            if (local_6 == 0) {
+                local_1++;
+                continue;
+            }
+            local_3++;
+        }
+    }
+
+    void send_to_all_peers_except(string arg0, int arg1)
+    {
+        int local_1;
+        int local_3;
+        string local_5;
+        local_1 = online.peers.get_length();
+        local_3 = 0;
+        for (; local_3 < local_1; local_3++) {
+            if (online.peers[local_3].peer_id == arg1) {
+                continue;
+            }
+            local_5 = arg0;
+            online.send_event(online.peers[local_3].peer_id, local_5);
+        }
+    }
+
+    void send_out_seeds()
+    {
+        string local_4;
+        local_4 = ("randomseed:" + this.serialize_seed());
+        online.send_event(0, local_4);
+    }
+
+    void wireless_battle()
+    {
+        int local_2;
+        tamer@ local_12;
+        battle@ local_10;
+        foreign_battle@ local_14;
+        if (!online.is_server) {
+            if (!random_set_state(random_seed)) {
+                alert("failed", ((("Failed to seed random generator with \"" + random_seed) + "\"\n") + get_last_error_text()));
+                exit();
+            }
+            assert((random_seed == random_get_state()));
+        }
+        local_2 = online.count_queued_items_of_type("randomseed");
+        if (local_2 > 0) {
+            alert("data", ("This number should be 0 but it actually is " + local_2));
+        }
+        this.verify_seed_equality();
+        recorder.give_battle_setup_values(random_seed, battle_background, allowed_creatures);
+        @local_12 = tamer_containers[0].peer_info.the_tamer;
+        @local_10 = battle_tamer(local_12, 1, false);
+        @local_14 = this;
+        @local_10.online_battle = local_14;
+        local_10.debug_battle = false;
+        if (battle_background == 1) {
+            local_10.bgs = "stadium";
+            local_10.stadium_battle = true;
+            local_10.bgm = "boss";
+            local_10.set_tamer_victory_music();
+        }
+        tamer_containers[0].peer_info.the_tamer.allowed_creatures_on_field = allowed_creatures;
+        player.allowed_creatures_on_field = allowed_creatures;
+        allow_inventory_access = false;
+        local_10.allow_loss = true;
+        if (!online.is_server) {
+            local_10.you_send_first = true;
+        }
+        local_10.start();
+        allow_inventory_access = true;
+    }
+
+    void fix_opponent_manamon(character@ arg0)
+    {
+        arg0.controlled = false;
+        arg0.foreign_battler = true;
+    }
+
+    turn@ wait_for_opponent(character@ arg0)
+    {
+        network_event@ local_4;
+        character@ local_6;
+        turn@ local_7;
+        turn@ local_1;
+        while (true) {
+            if (false) {
+                break;
+            }
+            online.text_messaging();
+            online.request_event(false);
+            @local_4 = network_event();
+            local_4 = online.event;
+            online.handle_disconnect_event(local_4, true);
+            @local_6 = arg0;
+            @local_4 = network_event();
+            local_4 = online.event;
+            @local_7 = this.handle_next_move_event(local_4, local_6);
+            @local_1 = local_7;
+            @local_7 = null;
+            if (local_1 !is local_7) {
+                return local_1;
+            }
+            if (online.communication_terminated()) {
+                return local_7;
+            }
+            waiting(true, true);
+            online.handle_queued_disconnect_events();
+            if (online.communication_terminated()) {
+                return local_7;
+            }
+            @local_6 = arg0;
+            @local_7 = this.handle_queued_move_events(local_6);
+            @local_1 = local_7;
+            @local_7 = null;
+            if (local_1 !is local_7) {
+                return local_1;
+            }
+        }
+        return local_7;
+    }
+
+    turn@ handle_queued_move_events(character@ arg0)
+    {
+        int local_2;
+        int local_4;
+        character@ local_6;
+        network_event@ local_7;
+        turn@ local_8;
+        turn@ local_1;
+        local_2 = online.queue.get_length();
+        for (local_4 = 0; local_4 < local_2; local_4++) {
+            @local_6 = arg0;
+            @local_7 = network_event();
+            local_7 = online.queue[local_4];
+            @local_8 = this.handle_next_move_event(local_7, local_6);
+            @local_1 = local_8;
+            @local_8 = null;
+            if (local_1 !is local_8) {
+                online.queue.remove_at(local_4);
+                return local_1;
+            }
+        }
+        return local_8;
+    }
+
+    turn@ handle_next_move_event(network_event arg0, character@ arg1)
+    {
+        string local_5;
+        turn@ local_6;
+        dictionary@ local_8;
+        dictionary@ local_7;
+        character@ local_9;
+        turn@ local_10;
+        turn@ local_12;
+        if (arg0.get_type() == event_receive) {
+            local_5 = arg0.get_message();
+            if (get_message_type(local_5) == "move") {
+                @local_6 = turn();
+                local_5 = arg0.get_message();
+                @local_8 = deserialize(get_message_contents(local_5));
+                @local_7 = local_8;
+                @local_9 = arg1;
+                local_5 = string("");
+                @local_8 = local_7;
+                local_6.deserialize(local_8, local_5, local_9);
+                @local_10 = turn();
+                local_10 = local_6;
+                recorder.add_move(this.get_other_side(side), local_10);
+                @local_12 = local_6;
+                return local_12;
+            }
+        }
+        return null;
+    }
+
+    void send_move(turn@ arg0)
+    {
+        turn@ local_1;
+        dictionary@ local_4;
+        string local_6;
+        dictionary@ local_7;
+        @local_1 = turn();
+        local_1 = arg0;
+        recorder.add_move(side, local_1);
+        @local_4 = dictionary();
+        local_6 = string("");
+        @local_7 = local_4;
+        arg0.serialize(local_7, local_6);
+        @local_7 = local_4;
+        local_6 = ("move:" + serialize(local_7));
+        online.send_event(0, local_6);
+    }
+
+    int get_next_manamon(tamer@ arg0)
+    {
+        int local_5;
+        character@[]@ local_1;
+        character@ local_2;
+        character@ local_3;
+        network_event@ local_7;
+        @local_1 = arg0.party;
+        @local_2 = get_next_inactive_manamon(local_1);
+        @local_3 = null;
+        if (local_2 is local_3) {
+            return -1;
+        }
+        while (true) {
+            if (false) {
+                break;
+            }
+            online.request_event(false);
+            @local_7 = network_event();
+            local_7 = online.event;
+            online.handle_disconnect_event(local_7, true);
+            if (online.communication_terminated()) {
+                return -2;
+            }
+            @local_7 = network_event();
+            local_7 = online.event;
+            local_5 = this.handle_next_manamon_event(local_7);
+            if (local_5 >= 0) {
+                recorder.add_replacement(this.get_other_side(side), local_5);
+                return local_5;
+            }
+            waiting(true, true);
+            online.handle_queued_disconnect_events();
+            if (online.communication_terminated()) {
+                return -2;
+            }
+            local_5 = this.handle_queued_next_manamon_events();
+            if (local_5 >= 0) {
+                return local_5;
+            }
+        }
+        return -2;
+    }
+
+    int handle_queued_next_manamon_events()
+    {
+        int local_3;
+        int local_1;
+        int local_4;
+        network_event@ local_6;
+        local_1 = online.queue.get_length();
+        for (local_4 = 0; local_4 < local_1; local_4++) {
+            @local_6 = network_event();
+            local_6 = online.queue[local_4];
+            local_3 = this.handle_next_manamon_event(local_6);
+            if (local_3 > -1) {
+                online.queue.remove_at(local_4);
+                return local_3;
+            }
+        }
+        return -1;
+    }
+
+    int handle_next_manamon_event(network_event arg0)
+    {
+        string local_6;
+        if (arg0.get_type() == event_receive) {
+            local_6 = arg0.get_message();
+            if (get_message_type(local_6) == "newmanamon") {
+                local_6 = arg0.get_message();
+                return int(string_to_number(get_message_contents(local_6)));
+            }
+        }
+        return -1;
+    }
+
+    void last_error_check()
+    {
+        string local_6;
+        if (get_last_error() != 0) {
+            local_6 = ("Last error is " + get_last_error_text());
+            error(local_6);
+        }
+    }
+
+    string serialize_seed()
+    {
+        string local_1;
+        dictionary@ local_3;
+        dictionary@ local_4;
+        local_1 = random_get_state();
+        @local_3 = dictionary();
+        local_3.set("random_seed", local_1);
+        random_seed = local_1;
+        @local_4 = local_3;
+        return serialize(local_4);
+    }
+
+    string deserialize_seed(string arg0, bool arg1 = true)
+    {
+        string __nvgt_out_4_26;
+        deserialize(arg0).get("random_seed", __nvgt_out_4_26);
+        if (arg1) {
+            random_seed = __nvgt_out_4_26;
+        }
+        return __nvgt_out_4_26;
+    }
+
+    bool rematch()
+    {
+        string local_6;
+        int local_1;
+        int local_11;
+        int local_12;
+        string local_7;
+        local_6 = "question";
+        local_1 = multiple_choice("Do you want to have a rematch?", "Yes[nc]No", local_6, false, true, true);
+        if ((local_1 == 2) || (local_1 == -10)) {
+            return false;
+        }
+        online.send_event(0, "rebattle:0");
+        while (true) {
+            if (false) {
+                break;
+            }
+            waiting(true, true);
+            online.handle_queued_disconnect_events();
+            if (online.communication_terminated()) {
+                return false;
+            }
+            local_11 = online.queue.get_length();
+            for (local_12 = 0; local_12 < local_11; local_12++) {
+                local_7 = online.queue[local_12].get_message();
+                if (get_message_type(local_7) == "rebattle") {
+                    online.queue.remove_at(local_12);
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    void verify_seed_equality()
+    {
+        string local_4;
+        int local_8;
+        int local_9;
+        network_event@ local_12;
+        network_event@ local_10;
+        string local_14;
+        local_4 = ("seedverify:" + this.serialize_seed());
+        online.send_event(0, local_4);
+        while (true) {
+            if (false) {
+                break;
+            }
+            waiting(true, true);
+            local_8 = online.queue.get_length();
+            local_9 = 0;
+            for (; local_9 < local_8; local_9++) {
+                @local_12 = online.queue[local_9];
+                @local_10 = local_12;
+                if (local_10.get_type() != event_receive) {
+                    continue;
+                }
+                local_4 = local_10.get_message();
+                if (get_message_type(local_4) != "seedverify") {
+                    continue;
+                }
+                local_4 = local_10.get_message();
+                local_4 = get_message_contents(local_4);
+                local_14 = this.deserialize_seed(local_4, false);
+                if (local_14 != random_get_state()) {
+                    speak("Error! The RNG seeds have become desynchronized! This is a bug that effectively ruins the battle. An alert box will pop up after this message. Press enter to close the message box and then press f10. If the game says \"Debug log exported\", then you did it correctly. After this, take the wireless_battle.txt file from the Manamon folder and send it to me.", true, true, true);
+                    alert("Seed error", (("The seeds no longer are equivalent. Seed fingerprint: " + crc32(local_14)) + ". An attempt has been made to reunify the seeds, so see if the battle is synchronized or whether the damage to the battle session is irreversible."));
+                    if (!online.is_server) {
+                        random_seed = local_14;
+                        random_set_state(random_seed);
+                    }
+                }
+                online.remove_queued_item(local_9);
+                return;
+            }
+        }
+    }
+
+    void select_battle_background()
+    {
+        string local_6;
+        string local_7;
+        string local_8;
+        int local_1;
+        int local_10;
+        local_6 = "question";
+        local_7 = "Normal battlefield[nc]Stadium battlefield";
+        local_8 = "Please select the battle background.";
+        local_1 = multiple_choice(local_8, local_7, local_6, false, true, true);
+        local_10 = 0;
+        if (local_1 == 2) {
+            local_10 = 1;
+        }
+        if (local_1 == -10) {
+            return;
+        }
+        battle_background = local_10;
+    }
+
+    void select_allowed_creatures()
+    {
+        int local_2;
+        string local_3;
+        string local_6;
+        menu_reset(false);
+        for (local_2 = 1; local_2 <= 6; local_2++) {
+            local_3 = ((local_2 + " on ") + local_2);
+            if (local_2 == 6) {
+                local_3 = "Full Party Brawl";
+            }
+            local_6 = string(local_2);
+            menu_add_item(local_3, local_6, false);
+        }
+        menu.allow_escape = false;
+        local_3 = menu_get_item_name(menu_run_extended("Select the type of battle.", true, 1, true, false, true));
+        allowed_creatures = int(string_to_number(local_3));
+    }
+
+    bool received_all_settings()
+    {
+        if (online.is_server) {
+            return true;
+        }
+        if ((battle_background > -1) && (allowed_creatures > -1)) {
+            return true;
+        }
+        return false;
+    }
+
+    int get_other_side(int arg0)
+    {
+        if (arg0 == 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+}

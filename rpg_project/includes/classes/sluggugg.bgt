@@ -1,0 +1,46 @@
+// includes/classes/sluggugg.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class sluggugg : character {
+
+    sluggugg() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_4;
+        string local_5;
+        character::reset();
+        this.set_type(79);
+        local_3 = string("");
+        local_4 = string("");
+        this.set_name("Sluggugg", false, local_4, local_3);
+        this.set_initial_stats(15.0, 70.0, 80.0, 80.0, 110.0, 50.0, 0.0);
+        this.base_experience = 103.0;
+        this.base_gold = 23.0;
+        this.add_elements(1, -1);
+        local_5 = (this.name + " is a fire slug. Rings of red skin cover its body. It has an overlarge mouth with no teeth, but can exert superhuman strength with its bite. Any time its mouth is open, smoke is bellowing out. The smoke is often accompanied by small flames.");
+        this.set_description(local_5);
+        local_5 = (((((this.name + " secretes a 200 Degrees celsius liquid when it feels it is in danger. ") + this.name) + " can swim around in fire as if it were water. Neither extreme high nor extreme low temperatures seem to phaze ") + this.name) + ".");
+        this.set_manapedia_entry(local_5);
+        this.set_rareness(115);
+        this.set_height(0.97);
+        this.set_weight(55.0);
+        this.add_ability(15);
+        this.add_skill(13, 1);
+        this.add_skill(140, 8);
+        this.add_skill(103, 14);
+        this.add_skill(156, 20);
+        this.add_skill(116, 26);
+        this.add_skill(50, 32);
+        this.add_skill(38, 39);
+        this.add_skill(69, 45);
+        this.add_skill(205, 51);
+    }
+
+}

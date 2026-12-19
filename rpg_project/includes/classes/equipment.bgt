@@ -1,0 +1,591 @@
+// includes/classes/equipment.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class equipment : collect {
+    int kind;
+    string name;
+    string internal_name;
+    accessory_stat[] stat_changes;
+    int[] class_ids;
+    int critical_rate;
+    int type;
+    int cost;
+    character@ owner;
+    string sound_filepath;
+    string custom_obtain_text;
+    string description;
+    element_modifier[] element_modifiers;
+    int[] status_immunities;
+    require_element required_elements;
+    int[] forbidden_elements;
+    bool critical_hit_protection;
+    immunity_negation[] immunity_negations;
+    skill_giver[] skill_givers;
+    int[] required_species;
+    int[] forbidden_species;
+
+    equipment() {
+        name = string();
+        internal_name = string();
+        sound_filepath = string();
+        custom_obtain_text = string();
+        description = string();
+        this.reset();
+    }
+
+    void reset()
+    {
+        kind = 0;
+        name = "";
+        internal_name = "";
+        type = 0;
+        stat_changes.resize(0);
+        cost = 0;
+        sound_filepath = "default";
+        custom_obtain_text = "";
+        critical_rate = 0;
+        description = "";
+        required_elements.reset();
+        forbidden_elements.resize(0);
+        critical_hit_protection = false;
+        immunity_negations.resize(0);
+        required_species.resize(0);
+        forbidden_species.resize(0);
+    }
+
+    bool can_be_equipped(character@ arg0)
+    {
+        int local_1;
+        int local_3;
+        character@ local_6;
+        local_1 = arg0.accessories.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (arg0.accessories[local_3].kind == kind) {
+                return false;
+            }
+        }
+        @local_6 = arg0;
+        if (!this.can_wear(local_6)) {
+            return false;
+        }
+        return true;
+    }
+
+    bool can_wear(character@ arg0)
+    {
+        int local_1;
+        int local_4;
+        int local_5;
+        int local_6;
+        character@ local_7;
+        local_1 = 1;
+        if (!class_ids.is_empty()) {
+            local_4 = class_ids.get_length();
+            local_5 = 0;
+            for (local_6 = 0; local_6 < local_4; local_6++) {
+                if (class_ids[local_6] == arg0.kind) {
+                    local_5 = 1;
+                }
+            }
+            if (local_5 == 0) {
+                local_1 = 0;
+            }
+        }
+        @local_7 = arg0;
+        if (!this.can_element_equip(local_7)) {
+            local_1 = 0;
+        }
+        @local_7 = arg0;
+        if (this.element_is_forbidden(local_7)) {
+            local_1 = 0;
+        }
+        if (!this.can_species_wield(arg0.type)) {
+            local_1 = 0;
+        }
+        return local_1 != 0;
+    }
+
+    void add_class_id(int arg0)
+    {
+        class_ids.insert_last(arg0);
+    }
+
+    void add_required_species(int arg0)
+    {
+        required_species.insert_last(arg0);
+    }
+
+    void add_forbidden_species(int arg0)
+    {
+        forbidden_species.insert_last(arg0);
+    }
+
+    bool can_species_wield(int arg0)
+    {
+        int local_3;
+        int local_4;
+        int local_5;
+        if (!required_species.is_empty()) {
+            local_3 = 0;
+            local_4 = required_species.get_length();
+            for (local_5 = 0; local_5 < local_4; local_5++) {
+                if (required_species[local_5] == arg0) {
+                    local_3 = 1;
+                    break;
+                }
+            }
+            if (local_3 == 0) {
+                return false;
+            }
+        }
+        local_5 = forbidden_species.get_length();
+        for (local_3 = 0; local_3 < local_5; local_3++) {
+            if (forbidden_species[local_3] == arg0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    bool is_equipment()
+    {
+        return true;
+    }
+
+    void set_name(string arg0)
+    {
+        name = arg0;
+        internal_name = create_internal_name(arg0);
+    }
+
+    string get_name()
+    {
+        return name;
+    }
+
+    void serialize(dictionary@ arg0, string arg1)
+    {
+        character@ local_6;
+        character@ local_7;
+        int local_9;
+        int local_10;
+        string local_11;
+        dictionary@ local_12;
+        arg0.set((arg1 + "type"), int64(type));
+        arg0.set((arg1 + "is_equipment"), true);
+        @local_6 = owner;
+        @local_7 = null;
+        if (local_6 !is local_7) {
+            arg0.set((arg1 + "owner.internal_name"), owner.internal_name);
+        }
+        local_9 = skill_givers.get_length();
+        arg0.set((arg1 + "skill_givers_length"), int64(local_9));
+        for (local_10 = 0; local_10 < local_9; local_10++) {
+            local_11 = ((arg1 + "skill_givers_") + local_10);
+            @local_12 = arg0;
+            skill_givers[local_10].serialize(local_12, local_11);
+        }
+    }
+
+    void deserialize(dictionary@ arg0, string arg1)
+    {
+        int local_7;
+        int64 __nvgt_out_4_21;
+        int64 __nvgt_out_4_89;
+        int local_8;
+        string local_9;
+        dictionary@ local_10;
+        arg0.get((arg1 + "type"), __nvgt_out_4_21);
+        type = int(__nvgt_out_4_21);
+        if (arg0.exists((arg1 + "skill_givers_length"))) {
+            arg0.get((arg1 + "skill_givers_length"), __nvgt_out_4_89);
+            local_7 = int(__nvgt_out_4_89);
+            for (local_8 = 0; local_8 < local_7; local_8++) {
+                local_9 = ((arg1 + "skill_givers_") + local_8);
+                @local_10 = arg0;
+                skill_givers[local_8].deserialize(local_10, local_9);
+            }
+        }
+    }
+
+    int get_item_classification()
+    {
+        return 2;
+    }
+
+    int get_item_type()
+    {
+        return type;
+    }
+
+    character@ equipped_by()
+    {
+        return owner;
+    }
+
+    void set_quantity(int arg0)
+    {
+    }
+
+    void add_quantity(int arg0)
+    {
+    }
+
+    void subtract_quantity(int arg0)
+    {
+    }
+
+    int get_quantity()
+    {
+        return 1;
+    }
+
+    string get_additional_display_information()
+    {
+        character@ local_1;
+        character@ local_2;
+        string local_6;
+        @local_1 = owner;
+        @local_2 = null;
+        if (local_1 is local_2) {
+            return "";
+        }
+        local_6 = ("" + owner.display_name);
+        return local_6;
+    }
+
+    int get_cost()
+    {
+        return cost;
+    }
+
+    bool is_battle_item()
+    {
+        return false;
+    }
+
+    void set_obtain_text(string arg0)
+    {
+        custom_obtain_text = arg0;
+    }
+
+    string get_obtain_text()
+    {
+        return custom_obtain_text;
+    }
+
+    string get_description()
+    {
+        return description;
+    }
+
+    int get_stat_bonus(int arg0)
+    {
+        int local_1;
+        int local_3;
+        double local_5;
+        local_1 = stat_changes.get_length();
+        local_3 = 0;
+        for (; local_3 < local_1; local_3++) {
+            if (stat_changes[local_3].stat_type != arg0) {
+                continue;
+            }
+            local_5 = double(stat_changes[local_3].change);
+            if (stat_changes[local_3].change_multiplier > -1.0) {
+                local_5 += ((owner.stat[arg0].base * stat_changes[local_3].change_multiplier) - owner.stat[arg0].base);
+            }
+            return int(round(local_5, 0));
+        }
+        return 0;
+    }
+
+    accessory_stat@ get_stat_change_object(int arg0)
+    {
+        int local_1;
+        int local_3;
+        accessory_stat@ local_4;
+        local_1 = stat_changes.get_length();
+        local_3 = 0;
+        for (; local_3 < local_1; local_3++) {
+            if (stat_changes[local_3].stat_type != arg0) {
+                continue;
+            }
+            @local_4 = @stat_changes[local_3];
+            return local_4;
+        }
+        return null;
+    }
+
+    void add_element_modifier(int arg0, double arg1, bool arg2 = true)
+    {
+        element_modifier@ local_1;
+        @local_1 = element_modifier();
+        local_1.element = arg0;
+        local_1.multiplier = arg1;
+        local_1.target_self = arg2;
+        element_modifiers.insert_last(local_1);
+    }
+
+    void upon_equip()
+    {
+        int local_1;
+        int local_3;
+        skill@ local_7;
+        int local_9;
+        skill@ local_8;
+        local_1 = skill_givers.get_length();
+        local_3 = 0;
+        for (; local_3 < local_1; local_3++) {
+            if (owner.knows_skill(skill_givers[local_3].id, true)) {
+                continue;
+            }
+            @local_7 = create_skill(skill_givers[local_3].id);
+            local_9 = local_7.base_usage_points;
+            if (skill_givers[local_3].usage_points >= 0) {
+                local_9 = skill_givers[local_3].usage_points;
+            }
+            local_7.usage_points = local_9;
+            local_7.temporary = true;
+            @local_8 = local_7;
+            owner.add_attack(local_8, -1);
+        }
+    }
+
+    void upon_unequip()
+    {
+        int local_1;
+        int local_3;
+        skill@ local_9;
+        skill@ local_11;
+        local_1 = skill_givers.get_length();
+        local_3 = 0;
+        for (; local_3 < local_1; local_3++) {
+            if (!owner.knows_skill(skill_givers[local_3].id, true)) {
+                continue;
+            }
+            @local_9 = owner.skills[owner.get_skill_index(skill_givers[local_3].id)];
+            if (!local_9.temporary) {
+                continue;
+            }
+            skill_givers[local_3].usage_points = local_9.usage_points;
+            @local_11 = local_9;
+            owner.forget_skill(local_11);
+        }
+    }
+
+    void set_stat_boost(int arg0, int arg1, double arg2 = - 1)
+    {
+        accessory_stat@ local_1;
+        @local_1 = accessory_stat();
+        local_1.stat_type = arg0;
+        local_1.change = arg1;
+        local_1.change_multiplier = arg2;
+        stat_changes.insert_last(local_1);
+    }
+
+    void enter_battle()
+    {
+        int local_1;
+        int local_3;
+        element_modifier@ local_4;
+        local_1 = element_modifiers.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            @local_4 = @element_modifiers[local_3];
+            owner.element_modifiers.insert_last(local_4);
+        }
+    }
+
+    void speak_info(int arg0)
+    {
+        int local_17;
+        float local_12;
+        float local_3;
+        accessory_stat@ local_1;
+        accessory_stat@ local_2;
+        accessory_stat@ local_4;
+        string local_5;
+        int local_6;
+        string local_16;
+        string local_22;
+        @local_1 = this.get_stat_change_object(arg0);
+        @local_2 = null;
+        if (local_1 is local_2) {
+            @local_4 = accessory_stat();
+            local_4.stat_type = arg0;
+            @local_2 = local_4;
+            @local_1 = local_2;
+        }
+        local_6 = 0;
+        if ((local_1.change_multiplier <= -1.0) || (local_1.change != 0)) {
+            local_6 = 1;
+            local_5 += ((plus_or_minus_number(local_1.change) + " ") + get_stat_name(arg0));
+            if (local_1.change_multiplier > -1.0) {
+                local_5 += " and ";
+            }
+        }
+        if ((local_1.change_multiplier > -1.0) && (local_1.change_multiplier != 1.0)) {
+            if (local_1.change_multiplier > 1.0) {
+                local_17 = float(((local_1.change_multiplier * 100.0) - 100.0));
+                local_12 = local_17;
+                local_16 = (("plus " + double(local_12)) + " percent");
+            } else {
+                local_17 = float(((local_1.change_multiplier * 100.0) - 100.0));
+                local_3 = local_17;
+                local_16 = (("minus " + absolute(double(local_3))) + " percent");
+            }
+            local_5 += local_16;
+            if (local_6 == 0) {
+                local_5 += (" " + get_stat_name(arg0));
+            }
+        }
+        local_22 = local_5;
+        speak(local_22, false, true, true);
+    }
+
+    bool include_a_or_an()
+    {
+        return true;
+    }
+
+    void add_status_immunity(int arg0)
+    {
+        status_immunities.insert_last(arg0);
+    }
+
+    bool prevents_status(int arg0)
+    {
+        int local_1;
+        int local_3;
+        local_1 = status_immunities.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            if (status_immunities[local_3] == arg0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void upon_sell(int arg0)
+    {
+    }
+
+    void add_required_element(int arg0)
+    {
+        required_elements.elements.insert_last(arg0);
+    }
+
+    void add_forbidden_element(int arg0)
+    {
+        forbidden_elements.insert_last(arg0);
+    }
+
+    void add_required_element(int[] arg0)
+    {
+        int local_1;
+        int local_3;
+        local_1 = arg0.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            this.add_required_element(arg0[local_3]);
+        }
+    }
+
+    void set_required_elements_mode(bool arg0 = false)
+    {
+        required_elements.must_have_all = arg0;
+    }
+
+    bool can_element_equip(character@ arg0)
+    {
+        int[]@ local_2;
+        @local_2 = arg0.get_elements(false);
+        return required_elements.has_required_elements(local_2);
+    }
+
+    bool element_is_forbidden(character@ arg0)
+    {
+        int local_1;
+        int local_3;
+        int local_4;
+        int local_5;
+        local_1 = forbidden_elements.get_length();
+        for (local_3 = 0; local_3 < local_1; local_3++) {
+            local_4 = arg0.elements.get_length();
+            for (local_5 = 0; local_5 < local_4; local_5++) {
+                if (forbidden_elements[local_3] == arg0.elements[local_5]) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    double negate_immunity(int arg0)
+    {
+        int local_1;
+        int local_3;
+        local_1 = immunity_negations.get_length();
+        local_3 = 0;
+        for (; local_3 < local_1; local_3++) {
+            if (immunity_negations[local_3].element != arg0) {
+                continue;
+            }
+            return immunity_negations[local_3].effectiveness;
+        }
+        return 0.0;
+    }
+
+    void add_immunity_negation(int arg0, double arg1 = weak_element)
+    {
+        immunity_negation@ local_1;
+        @local_1 = immunity_negation();
+        local_1.element = arg0;
+        local_1.effectiveness = arg1;
+        immunity_negations.insert_last(local_1);
+    }
+
+    double get_damage_multiplier(character@ arg0, skill@ arg1)
+    {
+        return 1.0;
+    }
+
+    double get_defending_damage_multiplier(character@ arg0, skill@ arg1)
+    {
+        return 1.0;
+    }
+
+    bool can_choose_quantity()
+    {
+        return true;
+    }
+
+    bool is_creature_container()
+    {
+        return false;
+    }
+
+    void add_skill(int arg0)
+    {
+        skill_giver@ local_1;
+        @local_1 = skill_giver();
+        local_1.id = arg0;
+        local_1.usage_points = -1;
+        skill_givers.insert_last(local_1);
+    }
+
+    string get_quantity_adjective()
+    {
+        string local_3;
+        string local_4;
+        local_3 = name;
+        local_4 = a_or_an(local_3, false, true);
+        return local_4;
+    }
+
+    string get_has_or_have()
+    {
+        return "has";
+    }
+
+}

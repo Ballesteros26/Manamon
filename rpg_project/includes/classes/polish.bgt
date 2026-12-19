@@ -1,0 +1,30 @@
+// includes/classes/polish.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class polish : skill {
+
+    polish() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        string local_3;
+        string local_10;
+        skill::reset();
+        this.effect = 4;
+        this.set_max_up(15);
+        this.target_self = true;
+        this.set_type(127);
+        this.add_element(20);
+        this.set_description("The user polishes its body and increases the power of steel type moves for five turns.");
+        this.add_element_boost(100, 20, 1.7500000000000002, true, 5, 5);
+        local_3 = string("");
+        local_10 = "Polish";
+        this.set_name(local_10, local_3);
+    }
+
+}

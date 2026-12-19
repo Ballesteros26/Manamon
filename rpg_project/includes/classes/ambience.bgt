@@ -1,0 +1,43 @@
+// includes/classes/ambience.bgt
+// Recovered from rpg.exe. Original file names are not recoverable
+// for a game's own code (a release build of BGT strips the debug information);
+// this file is named for what it holds.
+
+class ambience : interact {
+
+    ambience() {
+        super();
+        this.reset();
+    }
+
+    void reset()
+    {
+        interact::reset();
+        this.sound_file = "";
+        this.type = 1;
+        this.solid = false;
+        pool.destroy_sound(this.slot);
+        this.slot = -1;
+        this.volume_step = 2.5;
+        this.pan_step = 2.994999885559082;
+        this.importance = -1;
+        this.has_artificial_loop = false;
+    }
+
+    void set_examined()
+    {
+        if (!this.has_something_to_do()) {
+            return;
+        }
+        interact::set_examined();
+    }
+
+    void get_examine_information()
+    {
+        if (!this.has_something_to_do()) {
+            return;
+        }
+        interact::get_examine_information();
+    }
+
+}
